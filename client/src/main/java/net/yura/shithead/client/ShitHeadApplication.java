@@ -50,6 +50,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
     private Properties properties;
 
     ShitheadGame singlePlayerGame;
+    int aiTurnDelay = 2000;
 
     private MiniLobbyClient minilobby;
     Game pendingOpenGame;
@@ -274,7 +275,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
             public void run() {
                 while (singlePlayerGame != null && !game.isFinished() && game.isPlaying() && game.getCurrentPlayer() != me) {
                     try {
-                        Thread.sleep(2000);
+                        Thread.sleep(aiTurnDelay);
                     } catch (InterruptedException e) {
                         break;
                     }

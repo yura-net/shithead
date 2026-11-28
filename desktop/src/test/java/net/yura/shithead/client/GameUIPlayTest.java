@@ -33,25 +33,22 @@ class GameUIPlayTest {
         await().atMost(5, TimeUnit.SECONDS).until(() -> !DesktopPane.getDesktopPane().getAllFrames().isEmpty());
         EventQueue.invokeAndWait(new Thread());
 
-        // Navigate to the game setup screen via the "Single Player" button.
         assertTrue(RemoteTest.clickText(DesktopPane.getDesktopPane().getSelectedFrame(), "Single Player"));
 
-        // Wait for the game setup dialog (a second frame) to appear.
         await().atMost(5, TimeUnit.SECONDS).until(() -> DesktopPane.getDesktopPane().getAllFrames().size() >= 2);
         EventQueue.invokeAndWait(new Thread());
 
-        // Start the game by clicking "Create".
         assertTrue(RemoteTest.clickText(DesktopPane.getDesktopPane().getSelectedFrame(), "Create"));
         EventQueue.invokeAndWait(new Thread());
 
         ShitHeadApplication app = (ShitHeadApplication) Application.getInstance();
+        app.aiTurnDelay = 0;
         await().atMost(5, TimeUnit.SECONDS).until(() -> app.singlePlayerGame != null);
 
         ShitheadGame game = app.singlePlayerGame;
         GameView gameView = findGameView(DesktopPane.getDesktopPane().getSelectedFrame());
         gameView.doLayout();
 
-        // Click "Ready" to end the card-rearranging phase for our player.
         if (game.isRearranging()) {
             assertTrue(RemoteTest.clickText(gameView, "Ready"));
             EventQueue.invokeAndWait(new Thread());
@@ -120,7 +117,6 @@ class GameUIPlayTest {
             for (UICard uiCard : hand.getUiCards()) {
                 if (best.get(0).equals(uiCard.getCard())) {
                     clickCard(gameView, uiCard);
-                    // Clicking may select rather than immediately play; submit if so.
                     if (!gameView.getSelectedCards().isEmpty()) {
                         RemoteTest.clickText(gameView, "Play");
                     }
@@ -146,11 +142,6 @@ class GameUIPlayTest {
 
     private void clickCard(GameView gameView, UICard uiCard) {
         int cx = uiCard.getX() + CardImageManager.cardWidth / 2;
-        // Click near the top of the card rather than the center. In the multi-row hand
-        // layout, rows are spaced cardHeight/2 apart and vertically overlap. Clicking at
-        // the center hits the row below (which has a higher list index and thus wins
-        // the reverse-order hit-test). Clicking near the top stays in the unique upper
-        // portion of this card's row, so the correct card is targeted.
         int cy = uiCard.getY() + 1;
         gameView.processMouseEvent(DesktopPane.RELEASED, cx, cy, null);
     }
