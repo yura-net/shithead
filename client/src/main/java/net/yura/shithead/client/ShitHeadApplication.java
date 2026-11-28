@@ -222,7 +222,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
         frame.repaint();
     }
 
-    protected void createNewSinglePlayerGame(int numPlayers, int numDecks, boolean sevenGoLow) {
+    private void createNewSinglePlayerGame(int numPlayers, int numDecks, boolean sevenGoLow) {
 
         ShitheadGame singlePlayerGame = new ShitheadGame(numPlayers, numDecks);
         singlePlayerGame.setSevenGoLow(sevenGoLow);
@@ -239,7 +239,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
         openSinglePlayerGame(singlePlayerGame);
     }
 
-    protected void openSinglePlayerGame(ShitheadGame game) {
+    private void openSinglePlayerGame(ShitheadGame game) {
         this.singlePlayerGame = game;
 
         final GameUI gameUI = new GameUI(properties, singlePlayerGame, new ActionListener() {
@@ -266,7 +266,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
         }
     }
 
-    protected void doAITurn() {
+    private void doAITurn() {
         ShitheadGame game = singlePlayerGame;
         Player me = game.getPlayer(SINGLE_PLAYER_NAME);
         new Thread() {
