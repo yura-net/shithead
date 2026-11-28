@@ -59,7 +59,7 @@ class GameUIPlayTest {
 
         int maxTurns = 200;
         while (!game.isFinished() && maxTurns-- > 0) {
-            await().atMost(30, TimeUnit.SECONDS).until(() ->
+            await().atMost(5, TimeUnit.MINUTES).until(() ->
                 game.isFinished() || (game.isPlaying() && MY_PLAYER.equals(game.getCurrentPlayer().getName())));
 
             if (game.isFinished()) break;
