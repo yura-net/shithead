@@ -1,7 +1,6 @@
 package net.yura.shithead.client;
 
 import net.yura.cardsengine.Card;
-import net.yura.cardsengine.Deck;
 import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.util.RemoteTest;
@@ -17,7 +16,6 @@ import org.junit.jupiter.api.Test;
 
 import java.awt.EventQueue;
 import java.util.List;
-import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
@@ -28,42 +26,9 @@ class GameUIPlayTest {
 
     private static final String MY_PLAYER = ShitHeadApplication.SINGLE_PLAYER_NAME;
 
-    public static class TestApp extends ShitHeadApplicationTest.TestApp {
-
-        @Override
-        protected void createNewSinglePlayerGame(int numPlayers, int numDecks, boolean sevenGoLow) {
-            // Use a fixed random seed so the game is deterministic regardless of which tests
-            // ran before this one. Two players keeps the game short.
-            Deck deck = new Deck(1);
-            deck.setRandom(new Random(42L));
-            ShitheadGame game = new ShitheadGame(2, deck);
-            game.setSevenGoLow(sevenGoLow);
-            game.deal();
-
-            Player me = game.getPlayer(SINGLE_PLAYER_NAME);
-            for (Player player : game.getPlayers()) {
-                if (me != player) {
-                    game.playerReady(player);
-                }
-            }
-
-            openSinglePlayerGame(game);
-        }
-
-        @Override
-        protected void doAITurn() {
-            ShitheadGame game = singlePlayerGame;
-            if (game == null) return;
-            Player me = game.getPlayer(SINGLE_PLAYER_NAME);
-            while (singlePlayerGame != null && !game.isFinished() && game.isPlaying() && game.getCurrentPlayer() != me) {
-                parser.parse(game, AutoPlay.getValidGameCommand(game));
-            }
-        }
-    }
-
     @Test
     public void playGameToEnd() throws Exception {
-        HeadlessRunner.runApplication(TestApp.class);
+        HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
         await().atMost(5, TimeUnit.SECONDS).until(() -> !DesktopPane.getDesktopPane().getAllFrames().isEmpty());
         EventQueue.invokeAndWait(new Thread());
 
