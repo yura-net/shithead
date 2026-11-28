@@ -44,7 +44,6 @@ class ShitHeadApplicationTest {
                 throw new RuntimeException(e);
             }
         }
-
     }
 
     @Test
