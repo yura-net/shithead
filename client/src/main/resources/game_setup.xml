@@ -29,7 +29,7 @@
     <checkbox colspan="2" i18n="true" name="sevenGoLow" text="newgame.sevengolow" selected="true"/>
 
     <label i18n="true" text="newgame.invisible"/>
-    <combobox editable="false" name="invisibleRank" selected="0" text="newgame.invisible.none">
+    <combobox editable="false" name="invisibleRank" selected="4" text="8">
         <choice i18n="true" name="none" text="newgame.invisible.none"/>
         <choice name="3" text="3"/>
         <choice name="4" text="4"/>
