@@ -27,7 +27,7 @@ public class ShitheadGame {
 
     private int currentPlayer = -1;
     private boolean sevenGoLow = false;
-    private boolean threeInvisible = false;
+    private Rank invisibleRank;
 
     public void setPlayers(List<Player> players) {
         this.players = players;
@@ -351,7 +351,7 @@ public class ShitheadGame {
     }
 
     public boolean isPlayable(Rank rank, Card top) {
-        if (rank == Rank.TWO || rank == Rank.TEN || (threeInvisible && rank == Rank.THREE) || top == null) {
+        if (rank == Rank.TWO || rank == Rank.TEN || rank.equals(invisibleRank) || top == null) {
             return true;
         }
         if (sevenGoLow && top.getRank() == Rank.SEVEN) {
@@ -368,23 +368,26 @@ public class ShitheadGame {
         this.sevenGoLow = sevenGoLow;
     }
 
-    public boolean isThreeInvisible() {
-        return threeInvisible;
+    /**
+     * @return the rank that is invisible (also known as transparent or glass), or null if no rank is invisible
+     */
+    public Rank getInvisibleRank() {
+        return invisibleRank;
     }
 
-    public void setThreeInvisible(boolean threeInvisible) {
-        this.threeInvisible = threeInvisible;
+    public void setInvisibleRank(Rank invisibleRank) {
+        this.invisibleRank = invisibleRank;
     }
 
     /**
      * Returns the card that the next card played must beat.
-     * When threeInvisible is enabled, threes are skipped as if they were not there,
-     * so this returns the first non three card below them, or null if there is none.
+     * Invisible cards are skipped as if they were not there,
+     * so this returns the first visible card below them, or null if there is none.
      */
     public Card getTopCard() {
         for (int i = wastePile.size() - 1; i >= 0; i--) {
             Card card = wastePile.get(i);
-            if (!threeInvisible || card.getRank() != Rank.THREE) {
+            if (!card.getRank().equals(invisibleRank)) {
                 return card;
             }
         }

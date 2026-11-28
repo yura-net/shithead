@@ -134,7 +134,7 @@ public class AutoPlayTest {
     @Test
     public void testFindBestVisibleCardsSavesInvisibleThree() {
         ShitheadGame game = new ShitheadGame(Arrays.asList("player1", "player2"));
-        game.setThreeInvisible(true);
+        game.setInvisibleRank(Rank.THREE);
         game.playerReady(game.getPlayers().get(0));
         game.playerReady(game.getPlayers().get(1));
         game.setCurrentPlayer(0);

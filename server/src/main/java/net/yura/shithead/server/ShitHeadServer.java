@@ -35,7 +35,7 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
         int numDecks = options.containsKey("numDecks") ? Integer.parseInt(options.get("numDecks")) : 1;
         game = new ShitheadGame(Arrays.asList(players), numDecks);
         game.setSevenGoLow("true".equals(options.get("sevenGoLow")));
-        game.setThreeInvisible("true".equals(options.get("threeInvisible")));
+        game.setInvisibleRank(SerializerUtil.rankFromString(options.get("invisibleRank")));
         game.deal();
         // we are in re-arrange mode, anyone can go
 

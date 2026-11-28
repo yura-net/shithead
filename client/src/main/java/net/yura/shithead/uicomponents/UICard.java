@@ -70,7 +70,7 @@ public class UICard {
             else if (game != null && game.isSevenGoLow() && Rank.SEVEN.equals(card.getRank())) {
                 text = "Go Low";
             }
-            else if (game != null && game.isThreeInvisible() && Rank.THREE.equals(card.getRank())) {
+            else if (game != null && card.getRank().equals(game.getInvisibleRank())) {
                 text = "Invisible";
             }
         }

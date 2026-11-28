@@ -48,6 +48,14 @@ public class SerializerUtil {
     }
 
     /**
+     * @param s the rank char, as used in card strings, e.g. "8"
+     * @return the rank or null if the string is null or not a rank (e.g. "none")
+     */
+    public static Rank rankFromString(String s) {
+        return s == null || s.length() != 1 ? null : RANK_MAP.get(s.charAt(0));
+    }
+
+    /**
      * @see Card#valueOf(String)
      */
     public static Card cardFromString(String s) {

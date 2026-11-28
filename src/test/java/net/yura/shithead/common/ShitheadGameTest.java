@@ -458,8 +458,8 @@ class ShitheadGameTest {
     }
 
     @Test
-    void testThreeInvisible_threeIsPlayableOnAnything() {
-        game.setThreeInvisible(true);
+    void testInvisibleThree_threeIsPlayableOnAnything() {
+        game.setInvisibleRank(Rank.THREE);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -469,14 +469,14 @@ class ShitheadGameTest {
         p1.getHand().add(three);
         p1.getUpcards().add(Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS));
 
-        assertTrue(game.playCards(Collections.singletonList(three)), "A Three should be playable on an Ace when threeInvisible is enabled");
+        assertTrue(game.playCards(Collections.singletonList(three)), "A Three should be playable on an Ace when Three is invisible");
         assertEquals(2, game.getWastePile().size());
         assertEquals(Card.getCardByRankSuit(Rank.ACE, Suit.SPADES), game.getTopCard());
     }
 
     @Test
-    void testThreeInvisible_nextPlayerMustBeatCardUnderneath() {
-        game.setThreeInvisible(true);
+    void testInvisibleThree_nextPlayerMustBeatCardUnderneath() {
+        game.setInvisibleRank(Rank.THREE);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -492,8 +492,8 @@ class ShitheadGameTest {
     }
 
     @Test
-    void testThreeInvisible_multipleThreesAreAllSkipped() {
-        game.setThreeInvisible(true);
+    void testInvisibleThree_multipleThreesAreAllSkipped() {
+        game.setInvisibleRank(Rank.THREE);
 
         game.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.SEVEN, Suit.SPADES),
                 Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS), Card.getCardByRankSuit(Rank.THREE, Suit.CLUBS))));
@@ -502,8 +502,8 @@ class ShitheadGameTest {
     }
 
     @Test
-    void testThreeInvisible_onlyThreesMeansAnyCardIsPlayable() {
-        game.setThreeInvisible(true);
+    void testInvisibleThree_onlyThreesMeansAnyCardIsPlayable() {
+        game.setInvisibleRank(Rank.THREE);
         game.setWastePile(new ArrayList<>(Collections.singletonList(Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS))));
 
         assertNull(game.getTopCard());
@@ -511,8 +511,8 @@ class ShitheadGameTest {
     }
 
     @Test
-    void testThreeInvisible_sevenGoLowStillAppliesUnderThree() {
-        game.setThreeInvisible(true);
+    void testInvisibleThree_sevenGoLowStillAppliesUnderThree() {
+        game.setInvisibleRank(Rank.THREE);
         game.setSevenGoLow(true);
         game.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.SEVEN, Suit.SPADES), Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS))));
 
@@ -521,8 +521,8 @@ class ShitheadGameTest {
     }
 
     @Test
-    void testThreeInvisible_fourThreesBurnThePile() {
-        game.setThreeInvisible(true);
+    void testInvisibleThree_fourThreesBurnThePile() {
+        game.setInvisibleRank(Rank.THREE);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -538,11 +538,40 @@ class ShitheadGameTest {
     }
 
     @Test
-    void testThreeInvisible_ruleDoesNotApplyWhenDisabled() {
+    void testInvisibleThree_ruleDoesNotApplyWhenDisabled() {
         game.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.NINE, Suit.SPADES), Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS))));
 
         assertEquals(Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS), game.getTopCard());
         assertTrue(game.isPlayable(Rank.FOUR, game.getTopCard()));
         assertFalse(game.isPlayable(Rank.THREE, Card.getCardByRankSuit(Rank.NINE, Suit.SPADES)));
+    }
+
+    @Test
+    void testInvisibleEight_nextPlayerMustBeatCardUnderneath() {
+        game.setInvisibleRank(Rank.EIGHT);
+        game.playerReady(p1);
+        game.playerReady(p2);
+
+        game.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.QUEEN, Suit.SPADES), Card.getCardByRankSuit(Rank.EIGHT, Suit.HEARTS))));
+
+        Card nine = Card.getCardByRankSuit(Rank.NINE, Suit.HEARTS);
+        Card king = Card.getCardByRankSuit(Rank.KING, Suit.HEARTS);
+        p1.getHand().addAll(Arrays.asList(nine, king));
+        p1.getUpcards().add(Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS));
+
+        assertFalse(game.playCards(Collections.singletonList(nine)), "A Nine should NOT beat a Queen hidden under an invisible Eight");
+        assertTrue(game.playCards(Collections.singletonList(king)), "A King should beat a Queen hidden under an invisible Eight");
+    }
+
+    @Test
+    void testInvisibleEight_eightIsPlayableOnAnythingAndThreeIsNormal() {
+        game.setInvisibleRank(Rank.EIGHT);
+        Card ace = Card.getCardByRankSuit(Rank.ACE, Suit.SPADES);
+
+        assertTrue(game.isPlayable(Rank.EIGHT, ace));
+        assertFalse(game.isPlayable(Rank.THREE, ace));
+
+        game.setWastePile(new ArrayList<>(Arrays.asList(ace, Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS))));
+        assertEquals(Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS), game.getTopCard());
     }
 }
