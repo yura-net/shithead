@@ -24,7 +24,7 @@ class GameUIPlayTest {
     @Test
     public void playGameToEnd() {
         HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
-        await().ignoreExceptions().until(() -> RemoteTest.clickText(DesktopPane.getDesktopPane().getSelectedFrame(), "Single Player"));
+        await().until(() -> RemoteTest.clickText(DesktopPane.getDesktopPane().getSelectedFrame(), "Single Player"));
         ShitHeadApplication app = (ShitHeadApplication) Application.getInstance();
         app.aiTurnDelay = 0;
         assertTrue(RemoteTest.clickText(DesktopPane.getDesktopPane().getSelectedFrame(), "Create"));
