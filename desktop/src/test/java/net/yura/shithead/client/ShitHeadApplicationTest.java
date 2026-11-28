@@ -13,8 +13,6 @@ import net.yura.mobile.gui.components.TextPane;
 import net.yura.mobile.gui.plaf.Style;
 import net.yura.mobile.gui.plaf.nimbus.NimbusLookAndFeel;
 import net.yura.mobile.util.RemoteTest;
-import net.yura.shithead.common.AutoPlay;
-import net.yura.shithead.common.Player;
 import org.junit.jupiter.api.Test;
 import java.awt.Component;
 import java.awt.EventQueue;
@@ -47,14 +45,6 @@ class ShitHeadApplicationTest {
             }
         }
 
-        @Override
-        protected void doAITurn() {
-            if (singlePlayerGame == null) return;
-            Player me = singlePlayerGame.getPlayer(SINGLE_PLAYER_NAME);
-            while (singlePlayerGame != null && !singlePlayerGame.isFinished() && singlePlayerGame.isPlaying() && singlePlayerGame.getCurrentPlayer() != me) {
-                parser.parse(singlePlayerGame, AutoPlay.getValidGameCommand(singlePlayerGame));
-            }
-        }
     }
 
     @Test

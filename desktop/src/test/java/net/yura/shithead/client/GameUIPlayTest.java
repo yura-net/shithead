@@ -56,18 +56,17 @@ class GameUIPlayTest {
             EventQueue.invokeAndWait(new Thread());
         }
 
-        int maxTurns = 2000;
+        int maxTurns = 200;
         while (!game.isFinished() && maxTurns-- > 0) {
-            if (!game.isPlaying()) break;
-            Player current = game.getCurrentPlayer();
-            if (current == null) break;
+            await().atMost(30, TimeUnit.SECONDS).until(() ->
+                game.isFinished() || (game.isPlaying() && MY_PLAYER.equals(game.getCurrentPlayer().getName())));
 
-            if (MY_PLAYER.equals(current.getName())) {
-                gameView.doLayout();
-                settleAnimations(gameView, game);
-                playTurnViaUI(game, gameView);
-                EventQueue.invokeAndWait(new Thread());
-            }
+            if (game.isFinished()) break;
+
+            gameView.doLayout();
+            settleAnimations(gameView, game);
+            playTurnViaUI(game, gameView);
+            EventQueue.invokeAndWait(new Thread());
         }
 
         assertTrue(game.isFinished(), "Game should have finished within the turn limit");
