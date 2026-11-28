@@ -3,6 +3,7 @@ package net.yura.shithead.client;
 import net.yura.cardsengine.Card;
 import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.DesktopPane;
+import net.yura.mobile.gui.components.Panel;
 import net.yura.mobile.util.RemoteTest;
 import net.yura.shithead.common.AutoPlay;
 import net.yura.shithead.common.Player;
@@ -47,7 +48,7 @@ class GameUIPlayTest {
         await().atMost(5, TimeUnit.SECONDS).until(() -> app.singlePlayerGame != null);
 
         ShitheadGame game = app.singlePlayerGame;
-        GameView gameView = app.singlePlayerGameUI.gameView;
+        GameView gameView = findGameView(DesktopPane.getDesktopPane().getSelectedFrame());
         gameView.doLayout();
 
         // Click "Ready" to end the card-rearranging phase for our player.
@@ -70,6 +71,17 @@ class GameUIPlayTest {
         }
 
         assertTrue(game.isFinished(), "Game should have finished within the turn limit");
+    }
+
+    private static GameView findGameView(net.yura.mobile.gui.components.Component root) {
+        if (root instanceof GameView) return (GameView) root;
+        if (root instanceof Panel) {
+            for (net.yura.mobile.gui.components.Component child : (List<net.yura.mobile.gui.components.Component>) ((Panel) root).getComponents()) {
+                GameView result = findGameView(child);
+                if (result != null) return result;
+            }
+        }
+        return null;
     }
 
     private void settleAnimations(GameView gameView, ShitheadGame game) {

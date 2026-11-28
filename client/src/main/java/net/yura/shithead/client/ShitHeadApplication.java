@@ -50,7 +50,6 @@ public class ShitHeadApplication extends Application implements ActionListener {
     private Properties properties;
 
     ShitheadGame singlePlayerGame;
-    GameUI singlePlayerGameUI;
 
     private MiniLobbyClient minilobby;
     Game pendingOpenGame;
@@ -255,12 +254,10 @@ public class ShitHeadApplication extends Application implements ActionListener {
             }
         });
         gameUI.setMyUsername(SINGLE_PLAYER_NAME);
-        singlePlayerGameUI = gameUI;
         gameUI.closeActionListener = new ActionListener() {
             @Override
             public void actionPerformed(String actionCommand) {
                 singlePlayerGame = null;
-                singlePlayerGameUI = null;
             }
         };
 
