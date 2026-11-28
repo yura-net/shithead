@@ -45,6 +45,7 @@ public class GameDeserializer extends StdDeserializer<ShitheadGame> {
         List<Card> deckCards = null;
         List<Card> wastePile = null;
         boolean sevenGoLow = false;
+        boolean threeInvisible = false;
 
         while (jp.nextToken() != JsonToken.END_OBJECT) {
             String fieldName = jp.getCurrentName();
@@ -62,6 +63,8 @@ public class GameDeserializer extends StdDeserializer<ShitheadGame> {
                 wastePile = readCardsOrCount(jp);
             } else if ("sevenGoLow".equals(fieldName)) {
                 sevenGoLow = jp.getBooleanValue();
+            } else if ("threeInvisible".equals(fieldName)) {
+                threeInvisible = jp.getBooleanValue();
             } else {
                 jp.skipChildren();
             }
@@ -98,6 +101,7 @@ public class GameDeserializer extends StdDeserializer<ShitheadGame> {
         game.setPlayers(players);
         game.setWastePile(wastePile);
         game.setSevenGoLow(sevenGoLow);
+        game.setThreeInvisible(threeInvisible);
 
         // Set the current player index
         if (currentPlayerName != null) {

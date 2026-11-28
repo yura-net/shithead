@@ -144,7 +144,8 @@ public class ShitHeadApplication extends Application implements ActionListener {
                 int numPlayers = (Integer)players.getValue();
                 int numDecks = (Integer)((Spinner)loader.find("numDecks")).getValue();
                 boolean sevenGoLow = ((Button)loader.find("sevenGoLow")).isSelected();
-                createNewSinglePlayerGame(numPlayers, numDecks, sevenGoLow);
+                boolean threeInvisible = ((Button)loader.find("threeInvisible")).isSelected();
+                createNewSinglePlayerGame(numPlayers, numDecks, sevenGoLow, threeInvisible);
             });
 
             gameSetupLoader.find("gamenameLabel").setVisible(false);
@@ -223,10 +224,11 @@ public class ShitHeadApplication extends Application implements ActionListener {
         frame.repaint();
     }
 
-    private void createNewSinglePlayerGame(int numPlayers, int numDecks, boolean sevenGoLow) {
+    private void createNewSinglePlayerGame(int numPlayers, int numDecks, boolean sevenGoLow, boolean threeInvisible) {
 
         ShitheadGame singlePlayerGame = new ShitheadGame(numPlayers, numDecks);
         singlePlayerGame.setSevenGoLow(sevenGoLow);
+        singlePlayerGame.setThreeInvisible(threeInvisible);
         singlePlayerGame.deal();
 
         // TODO maybe we want to use AutoPlay for this also?

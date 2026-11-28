@@ -273,7 +273,7 @@ public class GameView extends Panel {
         hand.isLocalPlayer = isLocalPlayer;
         hand.setWaitingForInput(game.isRearranging() ? !game.getPlayersReady().contains(player) : game.getCurrentPlayer() == player);
 
-        Card top = game.getWastePile().isEmpty() ? null : game.getWastePile().get(game.getWastePile().size() - 1);
+        Card top = game.getTopCard();
 
         // find as many available (not in use) UICards at the start, so we can reuse these when we need a new UICard
         List<UICard> oldDownUiCards = hand.getUiCards(CardLocation.DOWN_CARDS);

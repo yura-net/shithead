@@ -27,6 +27,7 @@
     </combobox>
 
     <checkbox colspan="2" i18n="true" name="sevenGoLow" text="newgame.sevengolow" selected="true"/>
+    <checkbox colspan="2" i18n="true" name="threeInvisible" text="newgame.threeinvisible"/>
 
     <checkbox action="private" i18n="true" name="private" text="newgame.private"/>
     <textfield name="password" enabled="false" property="hint=newgame.password"/>

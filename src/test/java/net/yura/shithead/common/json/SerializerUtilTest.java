@@ -112,6 +112,22 @@ public class SerializerUtilTest {
     }
 
     @Test
+    public void testThreeInvisibleDeserializationRoundtrip() throws Exception {
+        game.setThreeInvisible(true);
+        String json = SerializerUtil.toJSON(game, null);
+        assertTrue(json.contains("\"threeInvisible\" : true"), "Expected threeInvisible to be true in serialized JSON");
+        ShitheadGame deserialized = SerializerUtil.fromJSON(json);
+        assertTrue(deserialized.isThreeInvisible());
+    }
+
+    @Test
+    public void testThreeInvisibleDefaultIsFalseAfterDeserialization() throws IOException {
+        String jsonSnapshot = loadResourceAsString("/testgame.json");
+        ShitheadGame deserialized = SerializerUtil.fromJSON(jsonSnapshot);
+        assertFalse(deserialized.isThreeInvisible());
+    }
+
+    @Test
     void testDeserializationPlayerSpecific() throws Exception {
         // Load the player-specific JSON file
         String json = loadResourceAsString("/testgame_alice.json");

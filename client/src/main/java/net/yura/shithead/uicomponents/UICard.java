@@ -70,6 +70,9 @@ public class UICard {
             else if (game != null && game.isSevenGoLow() && Rank.SEVEN.equals(card.getRank())) {
                 text = "Go Low";
             }
+            else if (game != null && game.isThreeInvisible() && Rank.THREE.equals(card.getRank())) {
+                text = "Invisible";
+            }
         }
         else {
             icon = CardImageManager.getCardBackImage();

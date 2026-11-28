@@ -5,6 +5,7 @@ import net.yura.cardsengine.Rank;
 import net.yura.cardsengine.Suit;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -72,7 +73,7 @@ public class AutoPlayTest {
         ShitheadGame game = mock(ShitheadGame.class);
         Player player = mock(Player.class);
         when(game.getCurrentPlayer()).thenReturn(player);
-        when(game.getWastePile()).thenReturn(Collections.singletonList(Card.getCardByRankSuit(Rank.FOUR, Suit.HEARTS)));
+        when(game.getTopCard()).thenReturn(Card.getCardByRankSuit(Rank.FOUR, Suit.HEARTS));
 
         List<Card> hand = Arrays.asList(
                 Card.getCardByRankSuit(Rank.FIVE, Suit.CLUBS),
@@ -128,5 +129,27 @@ public class AutoPlayTest {
 
         String command = AutoPlay.getValidGameCommand(game, "player1");
         assertEquals("swap player1 3S 6S", command);
+    }
+
+    @Test
+    public void testFindBestVisibleCardsSavesInvisibleThree() {
+        ShitheadGame game = new ShitheadGame(Arrays.asList("player1", "player2"));
+        game.setThreeInvisible(true);
+        game.playerReady(game.getPlayers().get(0));
+        game.playerReady(game.getPlayers().get(1));
+        game.setCurrentPlayer(0);
+        game.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.NINE, Suit.HEARTS), Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS))));
+
+        Player player = game.getCurrentPlayer();
+        Card three = Card.getCardByRankSuit(Rank.THREE, Suit.CLUBS);
+        Card four = Card.getCardByRankSuit(Rank.FOUR, Suit.CLUBS);
+        Card jack = Card.getCardByRankSuit(Rank.JACK, Suit.CLUBS);
+        player.getHand().addAll(Arrays.asList(three, four, jack));
+
+        // four can not beat the nine under the three, jack can, and three is kept for later
+        assertEquals(Collections.singletonList(jack), AutoPlay.findBestVisibleCards(game));
+
+        player.getHand().remove(jack);
+        assertEquals(Collections.singletonList(three), AutoPlay.findBestVisibleCards(game));
     }
 }
