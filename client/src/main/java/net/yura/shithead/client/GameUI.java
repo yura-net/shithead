@@ -1,6 +1,6 @@
 package net.yura.shithead.client;
 
-import net.yura.cardsengine.Card;
+import net.yura.shithead.cardsengine.Card;
 import net.yura.mobile.gui.ActionListener;
 import net.yura.mobile.gui.Application;
 import net.yura.mobile.gui.components.Button;

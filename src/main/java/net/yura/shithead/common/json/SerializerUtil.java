@@ -7,7 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.deser.std.FromStringDeserializer;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
-import net.yura.cardsengine.Card;
+import net.yura.shithead.cardsengine.Card;
 import net.yura.cardsengine.Rank;
 import net.yura.cardsengine.Suit;
 import net.yura.shithead.common.Player;

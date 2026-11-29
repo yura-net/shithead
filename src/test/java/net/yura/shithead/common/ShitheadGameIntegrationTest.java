@@ -1,7 +1,7 @@
 package net.yura.shithead.common;
 
-import net.yura.cardsengine.Card;
-import net.yura.cardsengine.Deck;
+import net.yura.shithead.cardsengine.Card;
+import net.yura.shithead.cardsengine.Deck;
 import org.junit.jupiter.api.Test;
 import java.util.Collections;
 import java.util.List;

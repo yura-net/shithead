@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
-import net.yura.cardsengine.Card;
+import net.yura.shithead.cardsengine.Card;
 import net.yura.cardsengine.Rank;
 import org.apache.commons.collections4.iterators.ReverseListIterator;
 

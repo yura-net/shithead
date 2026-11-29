@@ -1,6 +1,6 @@
 package net.yura.shithead.uicomponents;
 
-import net.yura.cardsengine.Card;
+import net.yura.shithead.cardsengine.Card;
 
 import java.util.List;
 

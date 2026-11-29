@@ -1,8 +1,8 @@
 package net.yura.shithead.common;
 
-import net.yura.cardsengine.Card;
+import net.yura.shithead.cardsengine.Card;
 import net.yura.cardsengine.CardDeckEmptyException;
-import net.yura.cardsengine.Deck;
+import net.yura.shithead.cardsengine.Deck;
 import net.yura.cardsengine.Rank;
 import java.util.ArrayList;
 import java.util.Collection;

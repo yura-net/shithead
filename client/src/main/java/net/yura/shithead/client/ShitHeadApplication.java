@@ -11,7 +11,7 @@ import java.util.Scanner;
 import java.util.function.Consumer;
 import java.util.jar.Attributes;
 import java.util.jar.Manifest;
-import net.yura.cardsengine.Deck;
+import net.yura.shithead.cardsengine.Deck;
 import net.yura.cardsengine.Rank;
 import net.yura.lobby.client.PushLobbyClient;
 import net.yura.lobby.mini.GameRenderer;

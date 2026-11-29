@@ -1,7 +1,7 @@
 package net.yura.shithead.common.json;
 
-import net.yura.cardsengine.Card;
-import net.yura.cardsengine.Deck;
+import net.yura.shithead.cardsengine.Card;
+import net.yura.shithead.cardsengine.Deck;
 import net.yura.cardsengine.Rank;
 import net.yura.cardsengine.Suit;
 import net.yura.shithead.common.Player;

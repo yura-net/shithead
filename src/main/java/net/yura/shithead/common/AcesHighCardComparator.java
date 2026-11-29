@@ -1,6 +1,6 @@
 package net.yura.shithead.common;
 
-import net.yura.cardsengine.Card;
+import net.yura.shithead.cardsengine.Card;
 import net.yura.cardsengine.Rank;
 import java.util.Comparator;
 

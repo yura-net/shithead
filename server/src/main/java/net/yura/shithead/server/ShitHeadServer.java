@@ -1,6 +1,6 @@
 package net.yura.shithead.server;
 
-import net.yura.cardsengine.Deck;
+import net.yura.shithead.cardsengine.Deck;
 import net.yura.lobby.server.AbstractTurnBasedServerGame;
 import net.yura.lobby.server.LobbySession;
 import net.yura.shithead.common.AutoPlay;

@@ -1,8 +1,11 @@
 // Copied from the net.yura:playing-cards 1.0.0 library (LGPL 3.0)
 // https://sourceforge.net/p/lobby/code/HEAD/tree/trunk/src_blackjack/net/yura/cardsengine/
 // Updated to support jokers
-package net.yura.cardsengine;
+package net.yura.shithead.cardsengine;
 
+import net.yura.cardsengine.CardDeckEmptyException;
+import net.yura.cardsengine.Rank;
+import net.yura.cardsengine.Suit;
 import java.util.Random;
 import java.util.Stack;
 import java.util.Vector;
