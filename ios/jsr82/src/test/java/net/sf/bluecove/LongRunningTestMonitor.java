@@ -21,6 +21,8 @@
  *
  *  @author vlads
  *  @version $Id$
+ *
+ *  Modified for the Shithead iOS JSR-82 implementation: replaced deprecated Java APIs.
  */
 package net.sf.bluecove;
 
@@ -100,8 +102,8 @@ public class LongRunningTestMonitor extends Thread {
                 System.out.println(buf.toString());
                 count++;
                 if (count > 4) {
-                    System.out.println("Sending ThreadDeath");
-                    testThread.stop();
+                    // Thread.stop() is deprecated (and throws on Java 20+), give up on the test thread
+                    System.out.println("Test thread does not stop");
                     break;
                 } else {
                     System.out.println("Sending InterruptedException");

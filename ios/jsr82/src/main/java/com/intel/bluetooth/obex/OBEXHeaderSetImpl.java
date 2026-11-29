@@ -20,6 +20,8 @@
  *  under the License.
  *
  *  @version $Id$
+ *
+ *  Modified for the Shithead iOS JSR-82 implementation: replaced deprecated Java APIs.
  */
 package com.intel.bluetooth.obex;
 
@@ -175,7 +177,7 @@ class OBEXHeaderSetImpl implements HeaderSet {
 	public void setHeader(int headerID, Object headerValue) {
 		validateHeaderID(headerID);
 		if (headerValue == null) {
-			headerValues.remove(new Integer(headerID));
+			headerValues.remove(Integer.valueOf(headerID));
 		} else {
 			// Validate Java value Type
 			if ((headerID == OBEX_HDR_TIME) || (headerID == OBEX_HDR_TIME2)) {
@@ -216,13 +218,13 @@ class OBEXHeaderSetImpl implements HeaderSet {
 					throw new IllegalArgumentException("Unsupported encoding " + (headerID & OBEX_HDR_HI_MASK));
 				}
 			}
-			headerValues.put(new Integer(headerID), headerValue);
+			headerValues.put(Integer.valueOf(headerID), headerValue);
 		}
 	}
 
 	public Object getHeader(int headerID) throws IOException {
 		validateHeaderID(headerID);
-		return headerValues.get(new Integer(headerID));
+		return headerValues.get(Integer.valueOf(headerID));
 	}
 
 	/*
@@ -251,8 +253,8 @@ class OBEXHeaderSetImpl implements HeaderSet {
 	}
 
 	boolean hasIncommingData() {
-		return headerValues.contains(new Integer(OBEX_HDR_BODY))
-				|| headerValues.contains(new Integer(OBEX_HDR_BODY_END));
+		return headerValues.contains(Integer.valueOf(OBEX_HDR_BODY))
+				|| headerValues.contains(Integer.valueOf(OBEX_HDR_BODY_END));
 	}
 
 	static OBEXHeaderSetImpl cloneHeaders(HeaderSet headers) throws IOException {
@@ -500,7 +502,7 @@ class OBEXHeaderSetImpl implements HeaderSet {
 				break;
 			case OBEX_BYTE:
 				len = 2;
-				hs.setHeader(hi, new Byte(buf[off + 1]));
+				hs.setHeader(hi, Byte.valueOf(buf[off + 1]));
 				break;
 			case OBEX_INT:
 				len = 5;
@@ -510,7 +512,7 @@ class OBEXHeaderSetImpl implements HeaderSet {
 					cal.setTime(new Date(intValue * 1000));
 					hs.setHeader(hi, cal);
 				} else {
-					hs.setHeader(hi, new Long(intValue));
+					hs.setHeader(hi, Long.valueOf(intValue));
 				}
 				break;
 			default:

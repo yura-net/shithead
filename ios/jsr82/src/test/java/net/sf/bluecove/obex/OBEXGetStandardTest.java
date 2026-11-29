@@ -21,6 +21,8 @@
  *
  *  @author vlads
  *  @version $Id$
+ *
+ *  Modified for the Shithead iOS JSR-82 implementation: replaced deprecated Java APIs.
  */
 package net.sf.bluecove.obex;
 
@@ -58,7 +60,7 @@ public class OBEXGetStandardTest extends OBEXBaseEmulatorTestCase {
 				}
 
 				HeaderSet hs = createHeaderSet();
-				hs.setHeader(HeaderSet.LENGTH, new Long(simpleData.length));
+				hs.setHeader(HeaderSet.LENGTH, Long.valueOf(simpleData.length));
 				DebugLog.debug("==TEST== Server sendHeaders");
 				op.sendHeaders(hs);
 
@@ -135,7 +137,7 @@ public class OBEXGetStandardTest extends OBEXBaseEmulatorTestCase {
 
 		assertEquals("invocations", 1, serverRequestHandlerInvocations);
 		assertEquals("NAME", name, serverHeaders.getHeader(HeaderSet.NAME));
-		assertEquals("LENGTH", new Long(serverData.length), headers.getHeader(HeaderSet.LENGTH));
+		assertEquals("LENGTH", Long.valueOf(serverData.length), headers.getHeader(HeaderSet.LENGTH));
 		assertEquals("data", simpleData, serverData);
 
 		// see TCK Operation0401

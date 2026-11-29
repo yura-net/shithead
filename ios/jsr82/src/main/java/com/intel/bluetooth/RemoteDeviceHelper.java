@@ -21,6 +21,8 @@
  *
  *  @author vlads
  *  @version $Id$
+ *
+ *  Modified for the Shithead iOS JSR-82 implementation: replaced deprecated Java APIs.
  */
 package com.intel.bluetooth;
 
@@ -334,7 +336,7 @@ public abstract class RemoteDeviceHelper {
     }
 
     private static RemoteDeviceWithExtendedInfo getCashedDeviceWithExtendedInfo(BluetoothStack bluetoothStack, long address) {
-        Object key = new Long(address);
+        Object key = Long.valueOf(address);
         return (RemoteDeviceWithExtendedInfo) devicesCashed(bluetoothStack).get(key);
     }
 
@@ -361,7 +363,7 @@ public abstract class RemoteDeviceHelper {
                     BlueCoveImpl.setThreadBluetoothStackID(saveID);
                 }
             }
-            devicesCashed(bluetoothStack).put(new Long(address), dev);
+            devicesCashed(bluetoothStack).put(Long.valueOf(address), dev);
             DebugLog.debug0x("new devicesCashed", address);
         } else if (!Utils.isStringSet(dev.name)) {
             // name found

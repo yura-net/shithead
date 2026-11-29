@@ -21,6 +21,8 @@
  *
  *  @author vlads
  *  @version $Id$
+ *
+ *  Modified for the Shithead iOS JSR-82 implementation: replaced deprecated Java APIs.
  */
 package net.sf.bluecove.obex;
 
@@ -118,7 +120,7 @@ public class OBEXPutConditionsTest extends OBEXBaseEmulatorTestCase {
 
 		HeaderSet hsOperation = clientSession.createHeaderSet();
 
-		hsOperation.setHeader(HeaderSet.LENGTH, new Long(length));
+		hsOperation.setHeader(HeaderSet.LENGTH, Long.valueOf(length));
 
 		DebugLog.debug("==TEST== client start put");
 		// Create PUT Operation
@@ -157,7 +159,7 @@ public class OBEXPutConditionsTest extends OBEXBaseEmulatorTestCase {
 		clientSession.close();
 
 		assertEquals("invocations", 1, serverRequestHandlerInvocations);
-		assertEquals("LENGTH", new Long(length), serverHeaders.getHeader(HeaderSet.LENGTH));
+		assertEquals("LENGTH", Long.valueOf(length), serverHeaders.getHeader(HeaderSet.LENGTH));
 		assertEquals("data.length", data1.length, serverDataLength);
 
 		assertEquals("ResponseCodes." + BlueCoveOBEX.obexResponseCodes(serverResponseCode), serverResponseCode,
@@ -302,7 +304,7 @@ public class OBEXPutConditionsTest extends OBEXBaseEmulatorTestCase {
 		HeaderSet hs = clientSession.createHeaderSet();
 		String name = "Hello.txt";
 		hs.setHeader(HeaderSet.NAME, name);
-		hs.setHeader(HeaderSet.LENGTH, new Long(LENGTH_NO_DATA));
+		hs.setHeader(HeaderSet.LENGTH, Long.valueOf(LENGTH_NO_DATA));
 
 		// Create PUT Operation
 		Operation putOperation = clientSession.put(hs);

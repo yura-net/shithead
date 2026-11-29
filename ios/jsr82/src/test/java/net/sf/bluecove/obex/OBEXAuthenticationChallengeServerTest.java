@@ -21,6 +21,8 @@
  *
  *  @author vlads
  *  @version $Id$
+ *
+ *  Modified for the Shithead iOS JSR-82 implementation: replaced deprecated Java APIs.
  */
 package net.sf.bluecove.obex;
 
@@ -207,7 +209,7 @@ public class OBEXAuthenticationChallengeServerTest extends OBEXAuthenticationBas
 
         clientSession.setAuthenticator(auth);
         HeaderSet hsConnect = clientSession.createHeaderSet();
-        hsConnect.setHeader(testHeaderID, new Long(whenChallenge.ordinal()));
+        hsConnect.setHeader(testHeaderID, Long.valueOf(whenChallenge.ordinal()));
         now = When.onConnect;
         if (whenChallenge == now) {
             createClientAuthenticationChallenge(hsConnect);
@@ -220,7 +222,7 @@ public class OBEXAuthenticationChallengeServerTest extends OBEXAuthenticationBas
         HeaderSet hsOperation = clientSession.createHeaderSet();
         String name = "Hello.txt";
         hsOperation.setHeader(HeaderSet.NAME, name);
-        hsOperation.setHeader(testHeaderID, new Long(whenChallenge.ordinal()));
+        hsOperation.setHeader(testHeaderID, Long.valueOf(whenChallenge.ordinal()));
 
         int responseCode;
         if (whenChallenge == When.onGet) {

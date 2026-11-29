@@ -21,6 +21,8 @@
  *
  *  @author vlads
  *  @version $Id$
+ *
+ *  Modified for the Shithead iOS JSR-82 implementation: replaced deprecated Java APIs.
  */
 package com.intel.bluetooth;
 
@@ -97,7 +99,7 @@ public abstract class DebugLog {
 		if (useLog4j) {
 			try {
 				LoggerAppenderExt log4jAppender = (LoggerAppenderExt) Class.forName(
-						"com.intel.bluetooth.DebugLog4jAppender").newInstance();
+						"com.intel.bluetooth.DebugLog4jAppender").getDeclaredConstructor().newInstance();
 				System.out.println("BlueCove log redirected to log4j");
 				addAppender(log4jAppender);
 				if (log4jAppender.isLogEnabled(DEBUG)) {
@@ -226,7 +228,7 @@ public abstract class DebugLog {
 					if (i != off) {
 						buf.append(", ");
 					}
-					buf.append((new Byte(data[i])).toString());
+					buf.append((Byte.valueOf(data[i])).toString());
 				}
 				buf.append("]");
 				if (len > 4) {

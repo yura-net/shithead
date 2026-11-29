@@ -23,6 +23,8 @@
  *  under the License.
  *  
  *  @version $Id$
+ *
+ *  Modified for the Shithead iOS JSR-82 implementation: replaced deprecated Java APIs.
  */
 package javax.bluetooth;
 
@@ -165,7 +167,7 @@ public class RemoteDevice {
 	 * @return the hash code for this object
 	 */
 	public int hashCode() {
-		return new Long(addressLong).hashCode();
+		return Long.valueOf(addressLong).hashCode();
 	}
 
 	/**

@@ -24,14 +24,10 @@
  *  @author vlads
  *  @version $Id$
  *
- *  Modified for the Shithead iOS JSR-82 implementation: removed the Windows, Linux and OS X native stacks and NativeLibLoader, added the iOS stack.
+ *  Modified for the Shithead iOS JSR-82 implementation: removed the Windows, Linux and OS X native stacks and NativeLibLoader, added the iOS stack, replaced deprecated Java APIs.
  */
 package com.intel.bluetooth;
 
-import java.security.AccessControlContext;
-import java.security.AccessController;
-import java.security.PrivilegedActionException;
-import java.security.PrivilegedExceptionAction;
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.Vector;
@@ -162,9 +158,6 @@ public class BlueCoveImpl {
     private static final String FQCN = BlueCoveImpl.class.getName();
 
     private static final Vector fqcnSet = new Vector();
-
-    /* The context to be used when loading native DLL */
-    private Object accessControlContext;
 
     private static ShutdownHookThread shutdownHookRegistered;
 
@@ -307,10 +300,7 @@ public class BlueCoveImpl {
     }
 
     private BlueCoveImpl() {
-        try {
-            accessControlContext = AccessController.getContext();
-        } catch (Throwable javaME) {
-        }
+        // iOS: the AccessController context for loading native DLLs in WebStart was removed
         // Initialization in WebStart.
         DebugLog.isDebugEnabled();
         copySystemProperties(null);
@@ -373,10 +363,8 @@ public class BlueCoveImpl {
     private BluetoothStack newStackInstance(Class ctackClass) throws BluetoothStateException {
         String className = ctackClass.getName();
         try {
-            return (BluetoothStack) ctackClass.newInstance();
-        } catch (InstantiationException e) {
-            DebugLog.error(className, e);
-        } catch (IllegalAccessException e) {
+            return (BluetoothStack) ctackClass.getDeclaredConstructor().newInstance();
+        } catch (Exception e) {
             DebugLog.error(className, e);
         }
         throw new BluetoothStateException("BlueCove " + className + " can't instantiate");
@@ -856,6 +844,7 @@ public class BlueCoveImpl {
      * @return stack ID
      * @throws BluetoothStateException
      */
+    @Deprecated
     public String setBluetoothStack(String stack) throws BluetoothStateException {
         return setBluetoothStack(stack, null).getStackID();
     }
@@ -954,29 +943,7 @@ public class BlueCoveImpl {
             throw new BluetoothStateException("No BluetoothStack or Adapter for current thread");
         }
 
-        BluetoothStack stack;
-        if (accessControlContext == null) {
-            stack = detectStack();
-        } else {
-            stack = detectStackPrivileged();
-        }
-        return stack;
-    }
-
-    private BluetoothStack detectStackPrivileged() throws BluetoothStateException {
-        try {
-            return (BluetoothStack) AccessController.doPrivileged(new PrivilegedExceptionAction() {
-                public Object run() throws BluetoothStateException {
-                    return detectStack();
-                }
-            }, (AccessControlContext) accessControlContext);
-        } catch (PrivilegedActionException e) {
-            Throwable cause = UtilsJavaSE.getCause(e);
-            if (cause instanceof BluetoothStateException) {
-                throw (BluetoothStateException) cause;
-            }
-            throw (BluetoothStateException) UtilsJavaSE.initCause(new BluetoothStateException(e.getMessage()), cause);
-        }
+        return detectStack();
     }
 
 }

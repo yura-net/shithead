@@ -234,7 +234,7 @@ public class BluetoothStackIOS implements BluetoothStack, BLETransport.Listener 
             transportClass = "net.yura.ios.bluetooth.CoreBluetoothTransport";
         }
         try {
-            transport = (BLETransport) Class.forName(transportClass).newInstance();
+            transport = (BLETransport) Class.forName(transportClass).getDeclaredConstructor().newInstance();
         }
         catch (Throwable e) {
             throw (BluetoothStateException) UtilsJavaSE.initCause(new BluetoothStateException("BLE transport " + transportClass + " not available"), e);

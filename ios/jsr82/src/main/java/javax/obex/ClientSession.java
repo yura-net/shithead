@@ -23,6 +23,8 @@
  *  under the License.
  *  
  *  @version $Id$  
+ *
+ *  Modified for the Shithead iOS JSR-82 implementation: replaced deprecated Java APIs.
  */
 package javax.obex;
 
@@ -72,7 +74,7 @@ import javax.microedition.io.Connection;
  * void putObjectViaOBEX(ClientSession conn, HeaderSet head, byte[] obj) throws IOException {
  * 
  * 	// Include the length header
- * 	head.setHeader(HeaderSet.LENGTH, new Long(obj.length));
+ * 	head.setHeader(HeaderSet.LENGTH, Long.valueOf(obj.length));
  * 
  * 	// Initiate the PUT request
  * 	Operation op = conn.put(head);

@@ -74,7 +74,7 @@ discoverable mode, but a known address can always be connected to. The initial m
   all access codes, cancel, service search and `populateRecord`, `selectService`, RFCOMM, L2CAP (MTUs,
   packet boundaries, truncation, empty packets), `UNKNOWN_PSM`/`SECURITY_BLOCK`/`UNACCEPTABLE_PARAMS`,
   authentication, `updateRecord` and device service classes, notifier close and OBEX PUT/GET.
-* BlueCove's own tests, unchanged:
+* BlueCove's own tests (only deprecated Java APIs replaced):
   * The unit tests: `UUIDTest`, `SDPStreamTest`, `UtilsTest`, `UtilsStringTokenizerTest`, OBEX
     `HeaderTest`, `OBEXAuthenticationTest` and `OBEXUtilsTest`.
   * Its emulator-based OBEX suite (`net.sf.bluecove.obex.*`). `EmulatorTestsHelper` gives it
@@ -102,6 +102,14 @@ https://github.com/machaval/bluecove at commit `250f37497eccd00404e698291619631a
   * the IBM J9/CDC/MIDP connection glue;
   * `javax.microedition.io`, which swingme provides.
 * `BlueCoveImpl`, `BlueCoveConfigProperties` and `UtilsJavaSE` are modified for iOS, and
-  `BluetoothConnectionNotifierBase` has a fix for a race in BlueCove's shutdown. All four say so in
-  their headers.
-* `src/test` has BlueCove's tests from `bluecove/src/test` and `bluecove-tests`, unchanged.
+  `BluetoothConnectionNotifierBase` has a fix for a race in BlueCove's shutdown.
+* Deprecated Java APIs are replaced with their Java 5 equivalents, which MOE has: wrapper
+  constructors such as `new Long(x)` became `Long.valueOf(x)`, `Class.newInstance()` became
+  `getDeclaredConstructor().newInstance()`, and the WebStart-only `AccessController` code was
+  removed.
+  * The two `finalize()` methods that close leaked connections stay. Their replacement,
+    `java.lang.ref.Cleaner`, needs Java 9 and is not in MOE.
+* Every modified file says so in its header.
+* `src/test` has BlueCove's tests from `bluecove/src/test` and `bluecove-tests`. Only deprecated APIs
+  are replaced: wrapper constructors, `junit.framework.Assert`, and `Thread.stop()`, which throws on
+  Java 20+.

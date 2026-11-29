@@ -22,7 +22,7 @@
  *  @author vlads
  *  @version $Id$
  *
- *  Modified for the Shithead iOS JSR-82 implementation: removed the IBM J9 MIDP shutdown hook support.
+ *  Modified for the Shithead iOS JSR-82 implementation: removed the IBM J9 MIDP shutdown hook support, replaced deprecated Java APIs.
  */
 package com.intel.bluetooth;
 
@@ -105,7 +105,7 @@ public class UtilsJavaSE {
 		detectJava5Helper = false;
 		try {
 			Class klass = Class.forName("com.intel.bluetooth.UtilsJavaSE5");
-			java5Helper = (JavaSE5Features) klass.newInstance();
+			java5Helper = (JavaSE5Features) klass.getDeclaredConstructor().newInstance();
 			DebugLog.debug("Use java 1.5+ features:", vmInfo());
 		} catch (Throwable e) {
 		}

@@ -23,6 +23,8 @@
  *  under the License.
  *
  *  @version $Id$
+ *
+ *  Modified for the Shithead iOS JSR-82 implementation: replaced deprecated Java APIs.
  */
 package javax.bluetooth;
 
@@ -415,7 +417,7 @@ public class DataElement {
 			throw new IllegalArgumentException("type " + typeToString(valueType) + " can't be represented long");
 		}
 
-		this.value = new Long(value);
+		this.value = Long.valueOf(value);
 		this.valueType = valueType;
 	}
 
@@ -878,6 +880,7 @@ public class DataElement {
 	 * @deprecated Use ((Object)dataElement).toString() if you want your
 	 *             application to run in MDIP profile
 	 */
+	@Deprecated
 	public String toString() {
 		switch (valueType) {
 		case U_INT_1:

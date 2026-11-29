@@ -21,6 +21,8 @@
  *
  *  @author vlads
  *  @version $Id$
+ *
+ *  Modified for the Shithead iOS JSR-82 implementation: replaced deprecated Java APIs.
  */
 package com.intel.bluetooth.obex;
 
@@ -51,8 +53,8 @@ public class HeaderTest extends TestCase {
 	
 	public void testHeaderWriteLength() throws IOException {
 		validateWriteLength(3 + 12, HeaderSet.NAME, "Jumar");
-		validateWriteLength(2, OBEXHeaderSetImpl.OBEX_HDR_USER | OBEXHeaderSetImpl.OBEX_BYTE, new Byte((byte)1));
-		validateWriteLength(1 + 4, HeaderSet.LENGTH, new Long(1));
+		validateWriteLength(2, OBEXHeaderSetImpl.OBEX_HDR_USER | OBEXHeaderSetImpl.OBEX_BYTE, Byte.valueOf((byte)1));
+		validateWriteLength(1 + 4, HeaderSet.LENGTH, Long.valueOf(1));
 		validateWriteLength(1 + 2 + 3, HeaderSet.HTTP, new byte[]{1, 2, 3});
 		validateWriteLength(1 + 4, HeaderSet.TIME_4_BYTE,  new GregorianCalendar());
 		validateWriteLength(1 + 2 + 16, HeaderSet.TIME_ISO_8601,  new GregorianCalendar());
@@ -90,13 +92,13 @@ public class HeaderTest extends TestCase {
 	
 	public void testHeaderByteReadWrite() throws IOException {
 		HeaderSet hs = new OBEXHeaderSetImpl();
-		hs.setHeader(OBEXHeaderSetImpl.OBEX_HDR_USER | OBEXHeaderSetImpl.OBEX_BYTE, new Byte((byte)1));
+		hs.setHeader(OBEXHeaderSetImpl.OBEX_HDR_USER | OBEXHeaderSetImpl.OBEX_BYTE, Byte.valueOf((byte)1));
 		validateReadWrite(hs);
-		hs.setHeader((OBEXHeaderSetImpl.OBEX_HDR_USER + 1) | OBEXHeaderSetImpl.OBEX_BYTE, new Byte((byte)-1));
+		hs.setHeader((OBEXHeaderSetImpl.OBEX_HDR_USER + 1) | OBEXHeaderSetImpl.OBEX_BYTE, Byte.valueOf((byte)-1));
 		validateReadWrite(hs);
-		hs.setHeader((OBEXHeaderSetImpl.OBEX_HDR_USER + 2) | OBEXHeaderSetImpl.OBEX_BYTE, new Byte(Byte.MIN_VALUE));
+		hs.setHeader((OBEXHeaderSetImpl.OBEX_HDR_USER + 2) | OBEXHeaderSetImpl.OBEX_BYTE, Byte.valueOf(Byte.MIN_VALUE));
 		validateReadWrite(hs);
-		hs.setHeader((OBEXHeaderSetImpl.OBEX_HDR_USER + 3) | OBEXHeaderSetImpl.OBEX_BYTE, new Byte(Byte.MAX_VALUE));
+		hs.setHeader((OBEXHeaderSetImpl.OBEX_HDR_USER + 3) | OBEXHeaderSetImpl.OBEX_BYTE, Byte.valueOf(Byte.MAX_VALUE));
 		validateReadWrite(hs);
 	}
 
@@ -116,11 +118,11 @@ public class HeaderTest extends TestCase {
 
 	public void testHeaderIntReadWrite() throws IOException {
 		HeaderSet hs = new OBEXHeaderSetImpl();
-		hs.setHeader(HeaderSet.LENGTH, new Long(1));
+		hs.setHeader(HeaderSet.LENGTH, Long.valueOf(1));
 		validateReadWrite(hs);
-		hs.setHeader(HeaderSet.COUNT, new Long(0x12345678));
+		hs.setHeader(HeaderSet.COUNT, Long.valueOf(0x12345678));
 		validateReadWrite(hs);
-		hs.setHeader(OBEXHeaderSetImpl.OBEX_HDR_USER | OBEXHeaderSetImpl.OBEX_INT, new Long(0xFAFBFCFDl));
+		hs.setHeader(OBEXHeaderSetImpl.OBEX_HDR_USER | OBEXHeaderSetImpl.OBEX_INT, Long.valueOf(0xFAFBFCFDl));
 		validateReadWrite(hs);
 	}
 	
@@ -209,10 +211,10 @@ public class HeaderTest extends TestCase {
 		HeaderSet hs = new OBEXHeaderSetImpl();
 		hs.setHeader(HeaderSet.NAME, "test.txt");
 		hs.setHeader(HeaderSet.TYPE, "text");
-		hs.setHeader(OBEXHeaderSetImpl.OBEX_HDR_USER | OBEXHeaderSetImpl.OBEX_INT, new Long(0xFAFBFCFDl));
-		hs.setHeader(HeaderSet.COUNT, new Long(0x12345678));
-		hs.setHeader(HeaderSet.LENGTH, new Long(1));
-		hs.setHeader((OBEXHeaderSetImpl.OBEX_HDR_USER + 1) | OBEXHeaderSetImpl.OBEX_BYTE, new Byte((byte)-1));
+		hs.setHeader(OBEXHeaderSetImpl.OBEX_HDR_USER | OBEXHeaderSetImpl.OBEX_INT, Long.valueOf(0xFAFBFCFDl));
+		hs.setHeader(HeaderSet.COUNT, Long.valueOf(0x12345678));
+		hs.setHeader(HeaderSet.LENGTH, Long.valueOf(1));
+		hs.setHeader((OBEXHeaderSetImpl.OBEX_HDR_USER + 1) | OBEXHeaderSetImpl.OBEX_BYTE, Byte.valueOf((byte)-1));
 		validateReadWrite(hs);
 	}
 

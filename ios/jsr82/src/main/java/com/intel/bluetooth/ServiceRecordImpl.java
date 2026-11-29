@@ -20,6 +20,8 @@
  *  under the License.
  *
  *  @version $Id$
+ *
+ *  Modified for the Shithead iOS JSR-82 implementation: replaced deprecated Java APIs.
  */
 package com.intel.bluetooth;
 
@@ -138,7 +140,7 @@ class ServiceRecordImpl implements ServiceRecord {
 			throw new IllegalArgumentException();
 		}
 
-		return (DataElement) attributes.get(new Integer(attrID));
+		return (DataElement) attributes.get(Integer.valueOf(attrID));
 	}
 
 	/*
@@ -606,9 +608,9 @@ class ServiceRecordImpl implements ServiceRecord {
 
 		attributeUpdated = true;
 		if (attrValue == null) {
-			return (attributes.remove(new Integer(attrID)) != null);
+			return (attributes.remove(Integer.valueOf(attrID)) != null);
 		} else {
-			attributes.put(new Integer(attrID), attrValue);
+			attributes.put(Integer.valueOf(attrID), attrValue);
 			return true;
 		}
 	}
@@ -621,9 +623,9 @@ class ServiceRecordImpl implements ServiceRecord {
 			throw new IllegalArgumentException();
 		}
 		if (attrValue == null) {
-			attributes.remove(new Integer(attrID));
+			attributes.remove(Integer.valueOf(attrID));
 		} else {
-			attributes.put(new Integer(attrID), attrValue);
+			attributes.put(Integer.valueOf(attrID), attrValue);
 		}
 	}
 

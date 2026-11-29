@@ -21,6 +21,8 @@
  *
  *  @author vlads
  *  @version $Id$
+ *
+ *  Modified for the Shithead iOS JSR-82 implementation: replaced deprecated Java APIs.
  */
 package net.sf.bluecove;
 
@@ -30,7 +32,6 @@ import javax.bluetooth.LocalDevice;
 import javax.bluetooth.ServiceRecord;
 import javax.bluetooth.UUID;
 
-import junit.framework.Assert;
 import junit.framework.TestCase;
 
 import com.intel.bluetooth.BlueCoveConfigProperties;
@@ -122,18 +123,18 @@ public abstract class BaseEmulatorTestCase extends TestCase {
     }
 
     static public void assertEquals(String message, byte[] expected, byte[] actual) {
-        Assert.assertNotNull(message + " value is null", actual);
-        Assert.assertEquals(message + " length", expected.length, actual.length);
+        TestCase.assertNotNull(message + " value is null", actual);
+        TestCase.assertEquals(message + " length", expected.length, actual.length);
         for (int i = 0; i < expected.length; i++) {
-            Assert.assertEquals(message + " byte [" + i + "]", expected[i], actual[i]);
+            TestCase.assertEquals(message + " byte [" + i + "]", expected[i], actual[i]);
         }
     }
 
     static public void assertEquals(String message, int length, byte[] expected, byte[] actual) {
-        Assert.assertTrue(message + " expected.length", expected.length >= length);
-        Assert.assertTrue(message + " actual.length", actual.length >= length);
+        TestCase.assertTrue(message + " expected.length", expected.length >= length);
+        TestCase.assertTrue(message + " actual.length", actual.length >= length);
         for (int i = 0; i < length; i++) {
-            Assert.assertEquals(message + " byte [" + i + "]", expected[i], actual[i]);
+            TestCase.assertEquals(message + " byte [" + i + "]", expected[i], actual[i]);
         }
     }
 
@@ -151,7 +152,7 @@ public abstract class BaseEmulatorTestCase extends TestCase {
             serverURL = discoveryAgent.selectService(uuid, ServiceRecord.NOAUTHENTICATE_NOENCRYPT, false);
         }
 
-        Assert.assertNotNull("service not found", serverURL);
+        TestCase.assertNotNull("service not found", serverURL);
 
         return serverURL;
     }

@@ -20,6 +20,8 @@
  *  under the License.
  *
  *  @version $Id$
+ *
+ *  Modified for the Shithead iOS JSR-82 implementation: replaced deprecated Java APIs.
  */
 package com.intel.bluetooth;
 
@@ -102,7 +104,7 @@ class SearchServicesThread extends Thread {
 				throw new BluetoothStateException("Already running " + runningCount + " service discovery transactions");
 			}
 			t = (new SearchServicesThread(nextThreadNum(), stack, searchRunnable, attrSet, uuidSet, device, listener));
-			threads.put(new Integer(t.getTransID()), t);
+			threads.put(Integer.valueOf(t.getTransID()), t);
 		}
 		// In case the BTStack hangs, exit JVM anyway
 		UtilsJavaSE.threadSetDaemon(t);
@@ -139,7 +141,7 @@ class SearchServicesThread extends Thread {
 	}
 
 	static SearchServicesThread getServiceSearchThread(int transID) {
-		return (SearchServicesThread) threads.get(new Integer(transID));
+		return (SearchServicesThread) threads.get(Integer.valueOf(transID));
 	}
 
 	public void run() {
@@ -166,7 +168,7 @@ class SearchServicesThread extends Thread {
 
 	private void unregisterThread() {
 		synchronized (threads) {
-			threads.remove(new Integer(getTransID()));
+			threads.remove(Integer.valueOf(getTransID()));
 		}
 	}
 

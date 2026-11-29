@@ -21,12 +21,13 @@
  *
  *  @author vlads
  *  @version $Id$
+ *
+ *  Modified for the Shithead iOS JSR-82 implementation: replaced deprecated Java APIs.
  */
 package com.intel.bluetooth.obex;
 
 import java.io.IOException;
 
-import junit.framework.Assert;
 import junit.framework.TestCase;
 
 /**
@@ -37,12 +38,12 @@ public class OBEXAuthenticationTest extends TestCase {
 
 	static public void assertEquals(String message, byte[] expected, byte[] actual) {
 		if (expected == null) {
-			Assert.assertNull(message, actual);
+			TestCase.assertNull(message, actual);
 			return;
 		}
-		Assert.assertEquals(message + " byte[].length", expected.length, actual.length);
+		TestCase.assertEquals(message + " byte[].length", expected.length, actual.length);
 		for (int i = 0; i < expected.length; i++) {
-			Assert.assertEquals(message + " byte[" + i + "]", expected[i], actual[i]);
+			TestCase.assertEquals(message + " byte[" + i + "]", expected[i], actual[i]);
 		}
 	}
 

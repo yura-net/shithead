@@ -23,6 +23,8 @@
  *  under the License.
  *  
  *  @version $Id$
+ *
+ *  Modified for the Shithead iOS JSR-82 implementation: replaced deprecated Java APIs.
  */ 
 package javax.bluetooth;
 
@@ -132,6 +134,7 @@ public class DeviceClass {
 	 * 
 	 * @deprecated Use ((Object)deviceClass).toString() if you want your application to run in MDIP profile
 	 */
+	@Deprecated
 	public String toString() {
 		return BluetoothConsts.toString(this);
 	}
