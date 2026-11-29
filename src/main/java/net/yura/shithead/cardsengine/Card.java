@@ -36,8 +36,12 @@ public class Card {
 
     /**
      * @param value a card string as returned by {@link #toString()}, e.g. "AS", "XH" or "RJ"/"BJ" for the red/black joker
+     * @throws IllegalArgumentException if the string is not a valid card
      */
     public static Card valueOf(String value) {
+        if (value == null || value.length() != 2) {
+            throw new IllegalArgumentException("card string must be 2 characters long: " + value);
+        }
         for (Card joker : JOKERS) {
             if (joker.toString().equals(value)) {
                 return joker;
@@ -121,9 +125,12 @@ public class Card {
         return false;
     }
 
+    /**
+     * every card has a different hash code, 1 to 52 for normal cards, 53 and 54 for the jokers
+     */
     @Override
     public int hashCode() {
-        return isJoker() ? (this == RED_JOKER ? 1 : 2) : rank.hashCode() + 31 * suit.hashCode();
+        return isJoker() ? (this == BLACK_JOKER ? 53 : 54) : (suit.toInt() - 1) * 13 + rank.toInt();
     }
 
     @Override

@@ -1,0 +1,313 @@
+package net.yura.shithead.cardsengine;
+
+import net.yura.cardsengine.CardDeckEmptyException;
+import net.yura.cardsengine.Rank;
+import net.yura.cardsengine.Suit;
+import org.junit.jupiter.api.Test;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import static org.junit.jupiter.api.Assertions.*;
+
+class DeckTest {
+
+    private static Map<Card, Integer> countCards(List<Card> cards) {
+        Map<Card, Integer> counts = new HashMap<>();
+        for (Card card : cards) {
+            counts.merge(card, 1, Integer::sum);
+        }
+        return counts;
+    }
+
+    private static List<Card> dealAll(Deck deck) throws CardDeckEmptyException {
+        List<Card> dealt = new ArrayList<>();
+        while (!deck.getCards().isEmpty()) {
+            dealt.add(deck.dealCard());
+        }
+        return dealt;
+    }
+
+    // ---------------- deck contents ----------------
+
+    @Test
+    void testStandardDeck() {
+        Deck deck = new Deck(1);
+        assertEquals(52, deck.getCards().size());
+        assertEquals(52, new HashSet<>(deck.getCards()).size(), "a single deck has no duplicates");
+        for (Suit suit : Suit.FOUR_SUITS) {
+            for (Rank rank : Rank.THIRTEEN_RANKS) {
+                assertTrue(deck.getCards().contains(Card.getCardByRankSuit(rank, suit)));
+            }
+        }
+        assertTrue(deck.getCards().stream().noneMatch(Card::isJoker));
+    }
+
+    @Test
+    void testDeckCardsAreTheSingleInstances() {
+        Deck deck = new Deck(3, 2);
+        for (Card card : deck.getCards()) {
+            if (card.isJoker()) {
+                assertTrue(card == Card.RED_JOKER || card == Card.BLACK_JOKER);
+            }
+            else {
+                assertSame(Card.getCardByRankSuit(card.getRank(), card.getSuit()), card);
+            }
+        }
+    }
+
+    @Test
+    void testMultipleDecks() {
+        for (int decks = 1; decks <= 8; decks++) {
+            Deck deck = new Deck(decks);
+            assertEquals(52 * decks, deck.getCards().size());
+            Map<Card, Integer> counts = countCards(deck.getCards());
+            assertEquals(52, counts.size());
+            for (int count : counts.values()) {
+                assertEquals(decks, count);
+            }
+        }
+    }
+
+    @Test
+    void testZeroDecksIsEmpty() {
+        assertTrue(new Deck(0).getCards().isEmpty());
+        assertTrue(new Deck(0, 2).getCards().isEmpty());
+        assertThrows(CardDeckEmptyException.class, () -> new Deck(0).dealCard());
+    }
+
+    @Test
+    void testDeckWithTwoJokers() {
+        Deck deck = new Deck(1, 2);
+        assertEquals(54, deck.getCards().size());
+        Map<Card, Integer> counts = countCards(deck.getCards());
+        assertEquals(54, counts.size());
+        assertEquals(1, counts.get(Card.RED_JOKER).intValue());
+        assertEquals(1, counts.get(Card.BLACK_JOKER).intValue());
+    }
+
+    @Test
+    void testCanastaDeck() {
+        // canasta uses 2 decks with 2 jokers each
+        Deck deck = new Deck(2, 2);
+        assertEquals(108, deck.getCards().size());
+        Map<Card, Integer> counts = countCards(deck.getCards());
+        assertEquals(54, counts.size());
+        for (int count : counts.values()) {
+            assertEquals(2, count);
+        }
+    }
+
+    @Test
+    void testJokersAlternateBlackAndRed() {
+        Deck one = new Deck(1, 1);
+        assertEquals(53, one.getCards().size());
+        assertEquals(1, countCards(one.getCards()).get(Card.BLACK_JOKER).intValue());
+        assertNull(countCards(one.getCards()).get(Card.RED_JOKER));
+
+        Deck three = new Deck(1, 3);
+        assertEquals(2, countCards(three.getCards()).get(Card.BLACK_JOKER).intValue());
+        assertEquals(1, countCards(three.getCards()).get(Card.RED_JOKER).intValue());
+
+        Deck four = new Deck(1, 4);
+        assertEquals(2, countCards(four.getCards()).get(Card.BLACK_JOKER).intValue());
+        assertEquals(2, countCards(four.getCards()).get(Card.RED_JOKER).intValue());
+    }
+
+    @Test
+    void testNegativeCountsAreEmpty() {
+        assertTrue(new Deck(-1).getCards().isEmpty());
+        assertEquals(52, new Deck(1, -2).getCards().size());
+    }
+
+    @Test
+    void testPiquetDeck() {
+        // 32 card deck, 7 to ace
+        Rank[] ranks = {Rank.SEVEN, Rank.EIGHT, Rank.NINE, Rank.TEN, Rank.JACK, Rank.QUEEN, Rank.KING, Rank.ACE};
+        Deck deck = new Deck(1, Suit.FOUR_SUITS, ranks);
+        assertEquals(32, deck.getCards().size());
+        assertEquals(32, new HashSet<>(deck.getCards()).size());
+        assertFalse(deck.getCards().contains(Card.getCardByRankSuit(Rank.SIX, Suit.SPADES)));
+        assertTrue(deck.getCards().contains(Card.getCardByRankSuit(Rank.SEVEN, Suit.SPADES)));
+    }
+
+    @Test
+    void testPinochleDeck() {
+        // 2 copies of 9 to ace, 48 cards
+        Rank[] ranks = {Rank.NINE, Rank.TEN, Rank.JACK, Rank.QUEEN, Rank.KING, Rank.ACE};
+        Deck deck = new Deck(2, Suit.FOUR_SUITS, ranks);
+        assertEquals(48, deck.getCards().size());
+        Map<Card, Integer> counts = countCards(deck.getCards());
+        assertEquals(24, counts.size());
+        for (int count : counts.values()) {
+            assertEquals(2, count);
+        }
+    }
+
+    @Test
+    void testCustomSuitsAndRanksWithJokers() {
+        Deck deck = new Deck(1, new Suit[] {Suit.HEARTS}, new Rank[] {Rank.ACE, Rank.KING}, 2);
+        assertEquals(Arrays.asList(Card.getCardByRankSuit(Rank.ACE, Suit.HEARTS), Card.getCardByRankSuit(Rank.KING, Suit.HEARTS),
+                Card.BLACK_JOKER, Card.RED_JOKER), deck.getCards());
+    }
+
+    @Test
+    void testJokerOnlyDeck() {
+        Deck deck = new Deck(2, new Suit[0], new Rank[0], 2);
+        assertEquals(Arrays.asList(Card.BLACK_JOKER, Card.RED_JOKER, Card.BLACK_JOKER, Card.RED_JOKER), deck.getCards());
+    }
+
+    @Test
+    void testUnshuffledOrder() {
+        Deck deck = new Deck(1, 2);
+        List<Card> cards = deck.getCards();
+        // suits in order, then ranks in order inside each suit, then the jokers
+        int i = 0;
+        for (Suit suit : Suit.FOUR_SUITS) {
+            for (Rank rank : Rank.THIRTEEN_RANKS) {
+                assertSame(Card.getCardByRankSuit(rank, suit), cards.get(i++));
+            }
+        }
+        assertSame(Card.BLACK_JOKER, cards.get(i++));
+        assertSame(Card.RED_JOKER, cards.get(i));
+    }
+
+    // ---------------- dealing ----------------
+
+    @Test
+    void testDealCardsFromTheTop() throws CardDeckEmptyException {
+        Deck deck = new Deck(1, 2);
+        List<Card> before = new ArrayList<>(deck.getCards());
+        // the top of the deck is the end of the list
+        assertSame(before.get(53), deck.dealCard());
+        assertSame(before.get(52), deck.dealCard());
+        assertSame(before.get(51), deck.dealCard());
+        assertEquals(51, deck.getCards().size());
+        assertEquals(before.subList(0, 51), deck.getCards());
+    }
+
+    @Test
+    void testDealAllThenEmpty() throws CardDeckEmptyException {
+        Deck deck = new Deck(2, 2);
+        List<Card> before = new ArrayList<>(deck.getCards());
+        List<Card> dealt = dealAll(deck);
+        assertEquals(108, dealt.size());
+        assertEquals(countCards(before), countCards(dealt));
+        assertTrue(deck.getCards().isEmpty());
+        CardDeckEmptyException ex = assertThrows(CardDeckEmptyException.class, deck::dealCard);
+        assertNotNull(ex.getMessage());
+        // still empty and still throws
+        assertThrows(CardDeckEmptyException.class, deck::dealCard);
+    }
+
+    @Test
+    void testGetCardsIsLive() throws CardDeckEmptyException {
+        Deck deck = new Deck(0);
+        deck.getCards().add(Card.RED_JOKER);
+        deck.getCards().add(Card.getCardByRankSuit(Rank.ACE, Suit.SPADES));
+        assertSame(Card.getCardByRankSuit(Rank.ACE, Suit.SPADES), deck.dealCard());
+        assertSame(Card.RED_JOKER, deck.dealCard());
+    }
+
+    // ---------------- shuffling ----------------
+
+    @Test
+    void testShuffleKeepsTheSameCards() {
+        Deck deck = new Deck(2, 2);
+        Map<Card, Integer> before = countCards(deck.getCards());
+        List<Card> order = new ArrayList<>(deck.getCards());
+        deck.shuffle();
+        assertEquals(108, deck.getCards().size());
+        assertEquals(before, countCards(deck.getCards()));
+        assertNotEquals(order, deck.getCards(), "a shuffled deck should not be in the same order (1 in 10^150 chance)");
+    }
+
+    @Test
+    void testShuffleWithSameSeedGivesSameOrder() {
+        Deck deck1 = new Deck(1, 2);
+        deck1.setRandom(new Random(42));
+        deck1.shuffle();
+
+        Deck deck2 = new Deck(1, 2);
+        Random random = new Random(42);
+        deck2.setRandom(random);
+        assertSame(random, deck2.getRandom());
+        deck2.shuffle();
+
+        assertEquals(deck1.getCards(), deck2.getCards());
+
+        Deck deck3 = new Deck(1, 2);
+        deck3.setRandom(new Random(43));
+        deck3.shuffle();
+        assertNotEquals(deck1.getCards(), deck3.getCards());
+    }
+
+    @Test
+    void testShuffleWithoutRandomSet() {
+        Deck deck = new Deck(1);
+        assertNull(deck.getRandom());
+        deck.shuffle();
+        assertEquals(52, new HashSet<>(deck.getCards()).size());
+        assertNull(deck.getRandom(), "shuffle should not set a random");
+    }
+
+    @Test
+    void testShuffleEmptyAndSingleCardDecks() {
+        Deck empty = new Deck(0);
+        empty.shuffle();
+        assertTrue(empty.getCards().isEmpty());
+
+        Deck single = new Deck(1, new Suit[0], new Rank[0], 1);
+        single.shuffle();
+        assertEquals(Arrays.asList(Card.BLACK_JOKER), single.getCards());
+    }
+
+    @Test
+    void testShuffleIsUniform() {
+        // shuffle 3 cards many times, all 6 orders should come up about the same number of times
+        Random random = new Random(1234);
+        Map<List<Card>, Integer> orders = new HashMap<>();
+        int shuffles = 60000;
+        for (int i = 0; i < shuffles; i++) {
+            Deck deck = new Deck(1, new Suit[] {Suit.SPADES}, new Rank[] {Rank.ACE, Rank.TWO, Rank.THREE});
+            deck.setRandom(random);
+            deck.shuffle();
+            orders.merge(new ArrayList<>(deck.getCards()), 1, Integer::sum);
+        }
+        assertEquals(6, orders.size());
+        for (int count : orders.values()) {
+            assertEquals(shuffles / 6.0, count, shuffles / 6.0 * 0.05, "orders " + orders);
+        }
+    }
+
+    @Test
+    void testShuffleEveryCardCanEndUpEverywhere() {
+        // over many shuffles every card should be seen in every position, including the top and bottom
+        int size = 54;
+        boolean[][] seen = new boolean[size][size];
+        Random random = new Random(99);
+        List<Card> original = new Deck(1, 2).getCards();
+        for (int i = 0; i < 3000; i++) {
+            Deck deck = new Deck(1, 2);
+            deck.setRandom(random);
+            deck.shuffle();
+            for (int pos = 0; pos < size; pos++) {
+                seen[original.indexOf(deck.getCards().get(pos))][pos] = true;
+            }
+        }
+        for (int card = 0; card < size; card++) {
+            for (int pos = 0; pos < size; pos++) {
+                assertTrue(seen[card][pos], original.get(card) + " never seen at position " + pos);
+            }
+        }
+    }
+
+    @Test
+    void testToString() {
+        Deck deck = new Deck(1, new Suit[] {Suit.CLUBS}, new Rank[] {Rank.TEN}, 2);
+        assertEquals("Deck:\n[XC, BJ, RJ]", deck.toString());
+    }
+}
