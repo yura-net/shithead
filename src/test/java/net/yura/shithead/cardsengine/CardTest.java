@@ -170,6 +170,19 @@ class CardTest {
     }
 
     @Test
+    void testGetColor() {
+        for (Rank rank : ExtraRank.ALL) {
+            for (Suit suit : ExtraSuit.ALL) {
+                assertEquals(suit.getColor(), Card.getCardByRankSuit(rank, suit).getColor());
+            }
+        }
+        assertEquals(Suit.RED, Card.RED_JOKER.getColor());
+        assertEquals(Suit.BLACK, Card.BLACK_JOKER.getColor());
+        assertEquals(ExtraSuit.BLUE, Card.valueOf("AW").getColor());
+        assertFalse(Card.valueOf("AW").isRed());
+    }
+
+    @Test
     void testGetCardByRankSuitInvalid() {
         assertThrows(IllegalArgumentException.class, () -> Card.getCardByRankSuit(Rank.ACE, null));
         assertThrows(IllegalArgumentException.class, () -> Card.getCardByRankSuit(null, Suit.SPADES));
@@ -341,12 +354,12 @@ class CardTest {
     void testCanNotReuseChars() {
         // chars must be unique, so card strings always mean one card
         assertThrows(IllegalArgumentException.class, () -> new ExtraRank2("Another Ace", 1, 'A'));
-        assertThrows(IllegalArgumentException.class, () -> new ExtraSuit2("Another Spades", 1, 'S', false));
-        assertThrows(IllegalArgumentException.class, () -> new ExtraSuit2("Another Stars", 5, 'T', false));
+        assertThrows(IllegalArgumentException.class, () -> new ExtraSuit2("Another Spades", 1, 'S', Suit.BLACK));
+        assertThrows(IllegalArgumentException.class, () -> new ExtraSuit2("Another Stars", 5, 'T', Suit.BLACK));
         // J is used by jokers
-        assertThrows(IllegalArgumentException.class, () -> new ExtraSuit2("Jesters", 10, 'J', false));
-        assertThrows(IllegalArgumentException.class, () -> new ExtraSuit2("Blank", 10, ' ', false));
-        assertThrows(IllegalArgumentException.class, () -> new ExtraSuit2(null, 10, 'Z', false));
+        assertThrows(IllegalArgumentException.class, () -> new ExtraSuit2("Jesters", 10, 'J', Suit.BLACK));
+        assertThrows(IllegalArgumentException.class, () -> new ExtraSuit2("Blank", 10, ' ', Suit.BLACK));
+        assertThrows(IllegalArgumentException.class, () -> new ExtraSuit2(null, 10, 'Z', Suit.BLACK));
         assertThrows(IllegalArgumentException.class, () -> new ExtraRank2(null, 20, 'Z'));
         // failed ones are not added
         assertNull(Suit.forChar('J'));
@@ -368,8 +381,8 @@ class CardTest {
     }
 
     private static class ExtraSuit2 extends Suit {
-        ExtraSuit2(String name, int number, char charv, boolean red) {
-            super(name, number, charv, red);
+        ExtraSuit2(String name, int number, char charv, int color) {
+            super(name, number, charv, color);
         }
     }
 }

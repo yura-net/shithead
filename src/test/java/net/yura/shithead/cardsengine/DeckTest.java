@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DeckTest {
@@ -356,5 +357,72 @@ class DeckTest {
         for (int count : countCards(deck.getCards()).values()) {
             assertEquals(2, count);
         }
+    }
+
+    private static Set<Integer> colors(Deck deck) {
+        Set<Integer> colors = new HashSet<>();
+        for (Card card : deck.getCards()) {
+            colors.add(deck.getColor(card));
+        }
+        return colors;
+    }
+
+    @Test
+    void testStandardDeckColors() {
+        Deck deck = new Deck(1, 2);
+        assertEquals(new HashSet<>(Arrays.asList(Suit.RED, Suit.BLACK)), colors(deck));
+        for (Card card : deck.getCards()) {
+            assertEquals(card.getColor(), deck.getColor(card));
+        }
+    }
+
+    @Test
+    void testTwoColorSixSuitDeck() {
+        // Empire: crowns are red and anchors are black
+        assertEquals(new HashSet<>(Arrays.asList(Suit.RED, Suit.BLACK)), colors(new Deck(1, ExtraSuit.EMPIRE_SUITS, Rank.THIRTEEN_RANKS)));
+    }
+
+    @Test
+    void testThreeColorSixSuitDeck() {
+        // Sextet: wheels and rackets are blue
+        Deck deck = new Deck(1, ExtraSuit.SEXTET_SUITS, Rank.THIRTEEN_RANKS);
+        assertEquals(new HashSet<>(Arrays.asList(Suit.RED, Suit.BLACK, ExtraSuit.BLUE)), colors(deck));
+        assertEquals(26, deck.getCards().stream().filter(c -> deck.getColor(c) == ExtraSuit.BLUE).count());
+    }
+
+    @Test
+    void testDifferentColorForEverySuit() {
+        Deck deck = new Deck(1, ExtraSuit.SEXTET_SUITS, Rank.THIRTEEN_RANKS, 2);
+        deck.setSuitColor(Suit.DIAMONDS, ExtraSuit.YELLOW);
+        deck.setSuitColor(Suit.CLUBS, ExtraSuit.GREEN);
+        deck.setSuitColor(ExtraSuit.RACKETS, ExtraSuit.PURPLE);
+
+        Set<Integer> suitColors = new HashSet<>();
+        for (Suit suit : ExtraSuit.SEXTET_SUITS) {
+            int color = deck.getColor(Card.getCardByRankSuit(Rank.ACE, suit));
+            suitColors.add(color);
+            for (Rank rank : Rank.THIRTEEN_RANKS) {
+                assertEquals(color, deck.getColor(Card.getCardByRankSuit(rank, suit)), "all cards of a suit are the same colour");
+            }
+        }
+        assertEquals(6, suitColors.size(), "every suit should be a different colour");
+        assertEquals(ExtraSuit.GREEN, deck.getColor(Card.getCardByRankSuit(Rank.KING, Suit.CLUBS)));
+        // jokers keep their colours
+        assertEquals(Suit.RED, deck.getColor(Card.RED_JOKER));
+        assertEquals(Suit.BLACK, deck.getColor(Card.BLACK_JOKER));
+
+        // only this deck is changed, not the suit, the card or other decks
+        assertEquals(Suit.BLACK, Suit.CLUBS.getColor());
+        assertEquals(Suit.BLACK, Card.getCardByRankSuit(Rank.KING, Suit.CLUBS).getColor());
+        assertEquals(Suit.BLACK, new Deck(1).getColor(Card.getCardByRankSuit(Rank.KING, Suit.CLUBS)));
+    }
+
+    @Test
+    void testFourColorDeck() {
+        // standard 52 cards, but diamonds are blue and clubs are green
+        Deck deck = new Deck(1);
+        deck.setSuitColor(Suit.DIAMONDS, ExtraSuit.BLUE);
+        deck.setSuitColor(Suit.CLUBS, ExtraSuit.GREEN);
+        assertEquals(new HashSet<>(Arrays.asList(Suit.RED, Suit.BLACK, ExtraSuit.BLUE, ExtraSuit.GREEN)), colors(deck));
     }
 }

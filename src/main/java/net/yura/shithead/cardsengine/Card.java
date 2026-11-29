@@ -88,10 +88,18 @@ public final class Card {
     }
 
     /**
+     * @return the colour of the suit, or {@link Suit#RED} or {@link Suit#BLACK} for the jokers
+     * @see Deck#getColor(Card) for the colour of the card in a deck that changed the suit colours
+     */
+    public int getColor() {
+        return isJoker() ? (this == RED_JOKER ? Suit.RED : Suit.BLACK) : suit.getColor();
+    }
+
+    /**
      * @return true for red suits and the red joker
      */
     public boolean isRed() {
-        return isJoker() ? this == RED_JOKER : suit.isRed();
+        return getColor() == Suit.RED;
     }
 
     public String toDisplayString() {

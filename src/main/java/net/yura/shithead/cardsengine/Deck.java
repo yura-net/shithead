@@ -4,6 +4,8 @@
 package net.yura.shithead.cardsengine;
 
 import net.yura.cardsengine.CardDeckEmptyException;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Random;
 import java.util.Stack;
 import java.util.Vector;
@@ -12,6 +14,7 @@ public class Deck {
 
     private Stack<Card> cards;
     private Random random;
+    private final Map<Suit, Integer> suitColors = new HashMap<>();
 
     public Deck(int numberOfDecks) {
         this(numberOfDecks, 0);
@@ -50,6 +53,23 @@ public class Deck {
 
     public void setRandom(Random random) {
         this.random = random;
+    }
+
+    /**
+     * Change the colour of a suit in this deck only, e.g. a 4 colour deck with blue diamonds and green clubs.
+     * This does not change the suit or the cards, as they are shared by all decks.
+     * @param color the colour as 0xRRGGBB
+     */
+    public void setSuitColor(Suit suit, int color) {
+        suitColors.put(suit, color);
+    }
+
+    /**
+     * @return the colour of the card in this deck, this is the suit colour unless it was changed for this deck
+     */
+    public int getColor(Card card) {
+        Integer color = card.isJoker() ? null : suitColors.get(card.getSuit());
+        return color == null ? card.getColor() : color;
     }
 
     public Vector<Card> getCards() {

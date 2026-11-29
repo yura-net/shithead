@@ -11,38 +11,44 @@ import java.util.Map;
  * The 4 standard suits are constants here, extra suits can be added by extending this class, e.g.
  * <pre>
  * public class SextetSuit extends Suit {
- *     public static final Suit WHEELS = new SextetSuit("Wheels", 5, 'W', false);
- *     public static final Suit RACKETS = new SextetSuit("Rackets", 6, 'R', false);
+ *     public static final Suit WHEELS = new SextetSuit("Wheels", 5, 'W', 0x0000FF);
+ *     public static final Suit RACKETS = new SextetSuit("Rackets", 6, 'R', 0x0000FF);
  *     public static final Suit[] SIX_SUITS = {SPADES, HEARTS, DIAMONDS, CLUBS, WHEELS, RACKETS};
- *     private SextetSuit(String name, int number, char charv, boolean red) {
- *         super(name, number, charv, red);
+ *     private SextetSuit(String name, int number, char charv, int color) {
+ *         super(name, number, charv, color);
  *     }
  * }
  * </pre>
+ * Each suit has its own colour, so decks can have any number of colours,
+ * a deck can also change the colour of any suit with {@link Deck#setSuitColor(Suit, int)}.
  */
 public class Suit {
 
+    public static final int BLACK = 0x000000;
+    public static final int RED = 0xFF0000;
+
     private static final Map<Character, Suit> suits = new HashMap<>();
 
-    public static final Suit SPADES = new Suit("Spades", 1, 'S', false);
-    public static final Suit HEARTS = new Suit("Hearts", 2, 'H', true);
-    public static final Suit DIAMONDS = new Suit("Diamonds", 3, 'D', true);
-    public static final Suit CLUBS = new Suit("Clubs", 4, 'C', false);
+    public static final Suit SPADES = new Suit("Spades", 1, 'S', BLACK);
+    public static final Suit HEARTS = new Suit("Hearts", 2, 'H', RED);
+    public static final Suit DIAMONDS = new Suit("Diamonds", 3, 'D', RED);
+    public static final Suit CLUBS = new Suit("Clubs", 4, 'C', BLACK);
 
     public static final Suit[] FOUR_SUITS = {SPADES, HEARTS, DIAMONDS, CLUBS};
 
     private final String name;
     private final int number;
     private final char charv;
-    private final boolean red;
+    private final int color;
 
     /**
      * only one suit can use each char, so only create suits as constants
      * @param number used for sorting, the standard suits are 1 to 4
      * @param charv the char used for this suit in card strings, e.g. 'W' then "AW" is the ace of this suit
+     * @param color the colour as 0xRRGGBB, e.g. {@link #RED}, {@link #BLACK} or 0x0000FF for blue
      * @throws IllegalArgumentException if a suit already uses this char, or the char can not be used
      */
-    protected Suit(String name, int number, char charv, boolean red) {
+    protected Suit(String name, int number, char charv, int color) {
         if (name == null || Character.isWhitespace(charv) || charv == 'J') {
             // J is not allowed as jokers are written as "RJ" and "BJ"
             throw new IllegalArgumentException("can not create suit " + name + " with char '" + charv + "'");
@@ -50,7 +56,7 @@ public class Suit {
         this.name = name;
         this.number = number;
         this.charv = charv;
-        this.red = red;
+        this.color = color;
         synchronized (suits) {
             if (suits.containsKey(charv)) {
                 throw new IllegalArgumentException("char '" + charv + "' is already used by suit " + suits.get(charv));
@@ -69,8 +75,15 @@ public class Suit {
         }
     }
 
+    /**
+     * @return the colour of this suit as 0xRRGGBB
+     */
+    public int getColor() {
+        return color;
+    }
+
     public boolean isRed() {
-        return red;
+        return color == RED;
     }
 
     public char toChar() {
