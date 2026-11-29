@@ -2,6 +2,7 @@ package net.yura.shithead.uicomponents;
 
 import net.yura.cardsengine.Card;
 import net.yura.cardsengine.Deck;
+import net.yura.cardsengine.Rank;
 import net.yura.mobile.gui.Animation;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.shithead.client.HeadlessRunner;
@@ -21,6 +22,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -118,6 +120,85 @@ class GameViewTest {
     @Test
     void testInitialCardPositionsAfterAnimation_threeDecks() throws Exception {
         assertLayout(newGame(3));
+    }
+
+    // -------------------------------------------------------------------------
+    // Waste pile: stacked at x=161 (=160 + padding/2), same yStart as the deck (238)
+    // older cards step by dip(1), the last 3 by padding(2),
+    // cards that need their rank visible step by CARD_H/10 (8)
+    // -------------------------------------------------------------------------
+    private static final int WASTE_X = 161;
+
+    /**
+     * 5, 3, 4, 8, 8 with no invisible card: only the 8, 8 run on top is spread out
+     */
+    @Test
+    void testWastePilePositions_sameRankRun() throws Exception {
+        assertWastePile(null, new String[] {"5S", "3H", "4C", "8D", "8C"}, new int[] {238, 239, 240, 242, 250});
+    }
+
+    /**
+     * 5, 3, 4, 8, 8 with invisible 8: the 4 under the 8s and both 8s are spread out
+     */
+    @Test
+    void testWastePilePositions_invisibleCards() throws Exception {
+        assertWastePile(Rank.EIGHT, new String[] {"5S", "3H", "4C", "8D", "8C"}, new int[] {238, 239, 240, 248, 256});
+    }
+
+    /**
+     * 5, 4, 4, 8 with invisible 8: both 4s under the 8 and the 8 are spread out
+     */
+    @Test
+    void testWastePilePositions_invisibleCardOnSameRankRun() throws Exception {
+        assertWastePile(Rank.EIGHT, new String[] {"5S", "4H", "4C", "8D"}, new int[] {238, 239, 247, 255});
+    }
+
+    private static void assertWastePile(Rank invisibleRank, String[] cards, int[] expectedYs) throws Exception {
+        ShitheadGame game = newGame(1);
+        game.setInvisibleRank(invisibleRank);
+        game.setWastePile(cards(cards));
+
+        GameView view = new GameView();
+        view.setGame(game);
+        view.setMyUsername("alice");
+        view.setSize(SCREEN_W, SCREEN_H);
+        Animation.FPS = 1000;
+        view.doLayout();
+
+        await().atMost(10, TimeUnit.SECONDS).until(() -> view.getDeckAndWasteCards().stream().noneMatch(UICard::moving));
+
+        List<UICard> waste = view.getDeckAndWasteCards().stream().filter(c -> c.getLocation() == CardLocation.WASTE).collect(Collectors.toList());
+        assertEquals(cards.length, waste.size(), "waste visible card count");
+        for (int i = 0; i < cards.length; i++) {
+            Card card = SerializerUtil.cardFromString(cards[i]);
+            UICard uiCard = waste.stream().filter(c -> card.equals(c.getCard())).findFirst().orElseThrow(() -> new AssertionError("no UICard for " + card));
+            assertCardAt("waste[" + i + "] " + card, uiCard, WASTE_X, expectedYs[i]);
+        }
+    }
+
+    @Test
+    void testGetFirstRevealedWasteCard() {
+        assertEquals(0, GameView.getFirstRevealedWasteCard(cards("5S"), null));
+        assertEquals(1, GameView.getFirstRevealedWasteCard(cards("5S", "6S"), null));
+        assertEquals(1, GameView.getFirstRevealedWasteCard(cards("5S", "6S", "6H"), null));
+        assertEquals(1, GameView.getFirstRevealedWasteCard(cards("5S", "6S", "6H", "6D"), null));
+        // 8 is not invisible, so the 4 underneath does not need revealing
+        assertEquals(2, GameView.getFirstRevealedWasteCard(cards("3S", "4S", "8H"), null));
+    }
+
+    @Test
+    void testGetFirstRevealedWasteCard_invisible() {
+        assertEquals(1, GameView.getFirstRevealedWasteCard(cards("3S", "4S", "8H", "8D"), Rank.EIGHT));
+        assertEquals(1, GameView.getFirstRevealedWasteCard(cards("3S", "4S", "4H", "8D"), Rank.EIGHT));
+        // invisible card not on top makes no difference
+        assertEquals(2, GameView.getFirstRevealedWasteCard(cards("8S", "4S", "5H"), Rank.EIGHT));
+        // only invisible cards, they all get revealed
+        assertEquals(0, GameView.getFirstRevealedWasteCard(cards("8S", "8H"), Rank.EIGHT));
+        assertEquals(0, GameView.getFirstRevealedWasteCard(cards("8S"), Rank.EIGHT));
+    }
+
+    private static List<Card> cards(String... cards) {
+        return Arrays.stream(cards).map(SerializerUtil::cardFromString).collect(Collectors.toList());
     }
 
     private static ShitheadGame newGame(int decks) {
