@@ -1,4 +1,4 @@
 rootProject.name = "shithead"
 
-include ':server', ':client', ':desktop', ':ios', ':android'
+include ':server', ':client', ':desktop', ':ios', ':ios:jsr82', ':android'
 

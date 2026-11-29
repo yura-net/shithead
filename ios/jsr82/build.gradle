@@ -1,0 +1,21 @@
+// JSR-82 (javax.bluetooth and javax.obex) for iOS.
+// Plain Java so it can be unit tested on any JVM, the CoreBluetooth transport that needs the MOE bindings is in
+// ios/src/main/java/net/yura/ios/bluetooth/CoreBluetoothTransport.java
+
+apply plugin: 'java-library'
+
+sourceCompatibility = "1.8"
+targetCompatibility = "1.8"
+
+dependencies {
+    // javax.microedition.io comes from swingme, its stub javax.bluetooth classes are replaced by the ones here.
+    // Not transitive, its MOE dependencies only exist inside the MOE plugin.
+    compileOnly("org.swingme:swingme-binding-ios:$swingmeBindingIosVersion") { transitive = false }
+
+    testImplementation("org.swingme:swingme-binding-ios:$swingmeBindingIosVersion") { transitive = false }
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.7.0'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.7.0'
+    // the tests that come from BlueCove are JUnit 3 style
+    testImplementation 'junit:junit:4.13.2'
+    testRuntimeOnly 'org.junit.vintage:junit-vintage-engine:5.7.0'
+}
