@@ -17,7 +17,7 @@ public class Deck {
     }
 
     /**
-     * @param jokersPerDeck how many jokers to add for each deck, normally 0 or 2
+     * @param jokersPerDeck how many jokers to add for each deck, normally 0 or 2, alternating black and red jokers
      */
     public Deck(int numberOfDecks, int jokersPerDeck) {
         this(numberOfDecks, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS, jokersPerDeck);
@@ -35,7 +35,7 @@ public class Deck {
             }
         }
         for (int i = 0; i < jokersPerDeck; i++) {
-            oneDeck.addElement(Card.JOKER);
+            oneDeck.addElement(Card.JOKERS[i % Card.JOKERS.length]);
         }
         cards = new Stack<>();
         for (int i = 0; i < numberOfDecks; i++) {

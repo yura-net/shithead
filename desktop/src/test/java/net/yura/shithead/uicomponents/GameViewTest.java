@@ -205,14 +205,14 @@ class GameViewTest {
 
     @Test
     void testGetNumberOfWasteCardsToShow_joker() {
-        assertEquals(1, GameView.getNumberOfWasteCardsToShow(cards("JK"), null));
-        assertEquals(2, GameView.getNumberOfWasteCardsToShow(cards("3S", "4S", "JK"), null));
-        assertEquals(3, GameView.getNumberOfWasteCardsToShow(cards("3S", "4S", "JK", "JK"), null));
+        assertEquals(1, GameView.getNumberOfWasteCardsToShow(cards("RJ"), null));
+        assertEquals(2, GameView.getNumberOfWasteCardsToShow(cards("3S", "4S", "RJ"), null));
+        assertEquals(3, GameView.getNumberOfWasteCardsToShow(cards("3S", "4S", "BJ", "RJ"), null));
         // joker and invisible card are both see through
-        assertEquals(3, GameView.getNumberOfWasteCardsToShow(cards("3S", "4S", "8S", "JK"), Rank.EIGHT));
+        assertEquals(3, GameView.getNumberOfWasteCardsToShow(cards("3S", "4S", "8S", "RJ"), Rank.EIGHT));
         // joker under the top cards does not matter
-        assertEquals(2, GameView.getNumberOfWasteCardsToShow(cards("JK", "5S", "5H"), null));
-        assertEquals(1, GameView.getNumberOfWasteCardsToShow(cards("JK", "5S"), null));
+        assertEquals(2, GameView.getNumberOfWasteCardsToShow(cards("RJ", "5S", "5H"), null));
+        assertEquals(1, GameView.getNumberOfWasteCardsToShow(cards("RJ", "5S"), null));
     }
 
     private static List<Card> cards(String... cards) {

@@ -27,9 +27,13 @@ public class AcesHighCardComparator implements Comparator<Card> {
         int rank2 = getRankValue(c2.getRank());
 
         int rankComparison = Integer.compare(rank1, rank2);
-        if (rankComparison != 0 || c1.isJoker()) {
+        if (rankComparison != 0) {
             return rankComparison;
-        } else {
+        }
+        else if (c1.isJoker()) {
+            return Boolean.compare(c1.isRed(), c2.isRed());
+        }
+        else {
             return Integer.compare(c1.getSuit().toInt(), c2.getSuit().toInt());
         }
     }

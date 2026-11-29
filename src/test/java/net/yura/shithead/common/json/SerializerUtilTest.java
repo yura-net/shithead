@@ -234,7 +234,7 @@ public class SerializerUtilTest {
     public void testJokerSerializationRoundtrip() {
         ShitheadGame jokerGame = new ShitheadGame(Arrays.asList("p1", "p2"), new Deck(1, ShitheadGame.JOKERS_PER_DECK));
         jokerGame.deal();
-        jokerGame.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.NINE, Suit.HEARTS), Card.JOKER)));
+        jokerGame.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.NINE, Suit.HEARTS), Card.RED_JOKER, Card.BLACK_JOKER)));
         String json = SerializerUtil.toJSON(jokerGame, null);
         ShitheadGame deserialized = SerializerUtil.fromJSON(json);
         assertEquals(jokerGame.getWastePile(), deserialized.getWastePile());
@@ -244,7 +244,8 @@ public class SerializerUtilTest {
 
     @Test
     public void testJokerFromString() {
-        assertSame(Card.JOKER, SerializerUtil.cardFromString("JK"));
+        assertSame(Card.RED_JOKER, SerializerUtil.cardFromString("RJ"));
+        assertSame(Card.BLACK_JOKER, SerializerUtil.cardFromString("BJ"));
         assertNull(SerializerUtil.rankFromString(ShitheadGame.REVERSE_JOKER));
     }
 }

@@ -8,11 +8,11 @@ import java.util.Vector;
 public class Card {
 
     /**
-     * A joker has no rank and no suit, all jokers are the same card.
+     * Jokers have no rank and no suit, there is a black and a red joker.
      */
-    public static final Card JOKER = new Card(null, null);
-
-    private static final String JOKER_STRING = "JK";
+    public static final Card BLACK_JOKER = new Card(false);
+    public static final Card RED_JOKER = new Card(true);
+    public static final Card[] JOKERS = {BLACK_JOKER, RED_JOKER};
 
     private static final Vector<Card> cards = new Vector<>();
 
@@ -26,18 +26,28 @@ public class Card {
 
     private final Rank rank;
     private final Suit suit;
+    private final boolean redJoker;
 
     private Card(Rank r, Suit s) {
         suit = s;
         rank = r;
+        redJoker = false;
+    }
+
+    private Card(boolean redJoker) {
+        suit = null;
+        rank = null;
+        this.redJoker = redJoker;
     }
 
     /**
-     * @param value a card string as returned by {@link #toString()}, e.g. "AS", "XH" or "JK" for a joker
+     * @param value a card string as returned by {@link #toString()}, e.g. "AS", "XH" or "RJ"/"BJ" for the red/black joker
      */
     public static Card valueOf(String value) {
-        if (JOKER_STRING.equals(value)) {
-            return JOKER;
+        for (Card joker : JOKERS) {
+            if (joker.toString().equals(value)) {
+                return joker;
+            }
         }
         char r = value.charAt(0);
         char s = value.charAt(1);
@@ -62,12 +72,9 @@ public class Card {
     }
 
     /**
-     * @return the card with this rank and suit, or the {@link #JOKER} if both rank and suit are null
+     * jokers can not be got with this method as they have no rank or suit, use {@link #RED_JOKER} or {@link #BLACK_JOKER}
      */
     public static Card getCardByRankSuit(Rank r, Suit s) {
-        if (r == null && s == null) {
-            return JOKER;
-        }
         for (Card card : cards) {
             if (card.getRank().equals(r) && card.getSuit().equals(s)) {
                 return card;
@@ -94,15 +101,22 @@ public class Card {
         return rank == null && suit == null;
     }
 
+    /**
+     * @return true for hearts, diamonds and the red joker
+     */
+    public boolean isRed() {
+        return isJoker() ? redJoker : suit.isRed();
+    }
+
     public String toDisplayString() {
-        return isJoker() ? "Joker" : rank + " of " + suit;
+        return isJoker() ? (redJoker ? "Red Joker" : "Black Joker") : rank + " of " + suit;
     }
 
     @Override
     public boolean equals(Object obj) {
         if (obj instanceof Card) {
             Card card = (Card) obj;
-            return equals(card.rank, rank) && equals(card.suit, suit);
+            return equals(card.rank, rank) && equals(card.suit, suit) && card.redJoker == redJoker;
         }
         return false;
     }
@@ -113,11 +127,11 @@ public class Card {
 
     @Override
     public int hashCode() {
-        return isJoker() ? 0 : rank.hashCode() + 31 * suit.hashCode();
+        return isJoker() ? (redJoker ? 1 : 2) : rank.hashCode() + 31 * suit.hashCode();
     }
 
     @Override
     public String toString() {
-        return isJoker() ? JOKER_STRING : "" + rank.toChar() + suit.toChar();
+        return isJoker() ? (redJoker ? "RJ" : "BJ") : "" + rank.toChar() + suit.toChar();
     }
 }

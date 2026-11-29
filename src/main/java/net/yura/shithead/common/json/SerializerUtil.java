@@ -59,8 +59,10 @@ public class SerializerUtil {
      * @see Card#valueOf(String)
      */
     public static Card cardFromString(String s) {
-        if (Card.JOKER.toString().equals(s)) {
-            return Card.JOKER;
+        for (Card joker : Card.JOKERS) {
+            if (joker.toString().equals(s)) {
+                return joker;
+            }
         }
         if (s == null || s.length() != 2) {
             throw new IllegalArgumentException("Card string must be non-null and 2 characters long, but was: " + s);

@@ -704,13 +704,13 @@ class ShitheadGameTest {
         List<Player> players = game.getPlayers();
         Card ace = Card.getCardByRankSuit(Rank.ACE, Suit.SPADES);
         game.setWastePile(new ArrayList<>(Collections.singletonList(ace)));
-        players.get(0).getHand().addAll(Arrays.asList(Card.JOKER, Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS)));
+        players.get(0).getHand().addAll(Arrays.asList(Card.RED_JOKER, Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS)));
 
         assertTrue(game.isPlayable(null, ace));
-        assertTrue(game.playCards(Collections.singletonList(Card.JOKER)));
+        assertTrue(game.playCards(Collections.singletonList(Card.RED_JOKER)));
         assertTrue(game.isReversed());
         assertSame(players.get(2), game.getCurrentPlayer());
-        assertEquals(Arrays.asList(ace, Card.JOKER), game.getWastePile());
+        assertEquals(Arrays.asList(ace, Card.RED_JOKER), game.getWastePile());
     }
 
     @Test
@@ -718,12 +718,12 @@ class ShitheadGameTest {
         ShitheadGame game = createStartedGame(3);
         game.setReverseRank(Rank.EIGHT);
         Card nine = Card.getCardByRankSuit(Rank.NINE, Suit.SPADES);
-        game.setWastePile(new ArrayList<>(Arrays.asList(nine, Card.JOKER, Card.JOKER)));
+        game.setWastePile(new ArrayList<>(Arrays.asList(nine, Card.BLACK_JOKER, Card.RED_JOKER)));
         assertEquals(nine, game.getTopCard());
         assertFalse(game.isPlayable(Rank.FOUR, game.getTopCard()));
         assertTrue(game.isPlayable(Rank.JACK, game.getTopCard()));
 
-        game.setWastePile(new ArrayList<>(Collections.singletonList(Card.JOKER)));
+        game.setWastePile(new ArrayList<>(Collections.singletonList(Card.RED_JOKER)));
         assertNull(game.getTopCard());
     }
 
@@ -731,8 +731,8 @@ class ShitheadGameTest {
     void testJoker_fourJokersDoNotBurn() {
         ShitheadGame game = createStartedGame(3);
         Card king = Card.getCardByRankSuit(Rank.KING, Suit.SPADES);
-        game.setWastePile(new ArrayList<>(Arrays.asList(king, Card.JOKER, Card.JOKER)));
-        List<Card> jokers = Arrays.asList(Card.JOKER, Card.JOKER);
+        game.setWastePile(new ArrayList<>(Arrays.asList(king, Card.BLACK_JOKER, Card.RED_JOKER)));
+        List<Card> jokers = Arrays.asList(Card.BLACK_JOKER, Card.RED_JOKER);
         game.getPlayers().get(0).getHand().addAll(jokers);
         game.getPlayers().get(0).getHand().add(Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS));
 
@@ -746,9 +746,9 @@ class ShitheadGameTest {
     void testJoker_canNotBeMixedWithOtherCards() {
         ShitheadGame game = createStartedGame(3);
         Card ace = Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS);
-        game.getPlayers().get(0).getHand().addAll(Arrays.asList(Card.JOKER, ace));
-        assertFalse(game.playCards(Arrays.asList(Card.JOKER, ace)));
-        assertFalse(game.playCards(Arrays.asList(ace, Card.JOKER)));
+        game.getPlayers().get(0).getHand().addAll(Arrays.asList(Card.RED_JOKER, ace));
+        assertFalse(game.playCards(Arrays.asList(Card.RED_JOKER, ace)));
+        assertFalse(game.playCards(Arrays.asList(ace, Card.RED_JOKER)));
     }
 
     @Test
@@ -762,6 +762,6 @@ class ShitheadGameTest {
             }
             assertNotNull(game.getCurrentPlayer());
         }
-        assertNull(ShitheadGame.findLowestStartCard(Arrays.asList(Card.JOKER, Card.JOKER)));
+        assertNull(ShitheadGame.findLowestStartCard(Arrays.asList(Card.BLACK_JOKER, Card.RED_JOKER)));
     }
 }
