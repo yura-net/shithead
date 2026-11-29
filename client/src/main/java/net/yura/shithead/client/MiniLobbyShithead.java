@@ -27,8 +27,8 @@ import net.yura.shithead.uicomponents.Icons;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
@@ -102,10 +102,9 @@ public class MiniLobbyShithead implements MiniLobbyGame {
             int timeout = Integer.parseInt(((Option) ((ComboBox) loader.find("TimeoutValue")).getSelectedItem()).getKey());
 
             Hashtable formData = loader.getFormData();
-            formData.keySet().retainAll(Collections.singletonList("sevenGoLow"));
+            formData.keySet().retainAll(Arrays.asList("sevenGoLow", "invisibleRank"));
             // TODO form data not collecting spinner data, remove when switched to new SwingME version
             formData.put("numDecks", String.valueOf((loader.find("numDecks")).getValue()));
-            formData.put("invisibleRank", ((Option) ((ComboBox) loader.find("invisibleRank")).getSelectedItem()).getKey());
             Game newGame = new Game(gameName, SerializerUtil.optionsToJson(formData), numPlayers, timeout);
 
             if (((Button) loader.find("private")).isSelected()) {
