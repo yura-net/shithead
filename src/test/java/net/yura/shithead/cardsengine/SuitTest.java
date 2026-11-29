@@ -71,7 +71,7 @@ class SuitTest {
         assertEquals("Clubs", Suit.CLUBS.toString());
         assertEquals("Wheels", ExtraSuit.WHEELS.toString());
 
-        Set<Suit> red = new HashSet<>(Arrays.asList(Suit.HEARTS, Suit.DIAMONDS, ExtraSuit.CROWNS));
+        Set<Suit> red = new HashSet<>(Arrays.asList(Suit.HEARTS, Suit.DIAMONDS, ExtraSuit.CROWNS, ExtraSuit.FLAMES));
         for (Suit suit : ExtraSuit.ALL) {
             assertEquals(red.contains(suit), suit.isRed(), suit.toString());
             assertEquals(red.contains(suit), suit.getColor() == Suit.RED, suit.toString());
