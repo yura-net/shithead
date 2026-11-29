@@ -7,62 +7,41 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * There is only ever one instance of each card, e.g. only one Ace of Clubs and only one Black Joker.
+ * There is only ever one instance of each card, e.g. only one Ace of Clubs and only one Black Joker,
+ * so equals and hashCode are not overridden, a card is only ever equal to itself.
  * Cards are made the first time they are needed, so this works for any {@link Suit} or {@link Rank} subclass too.
  * This class is final and has no public constructor, so no other code can make extra instances of a card.
  */
 public final class Card {
 
     private static final Map<String, Card> cards = new HashMap<>();
-    private static int nextId = 1;
 
     /**
      * Jokers have no rank and no suit, there is a black and a red joker.
      */
-    public static final Card BLACK_JOKER = createJoker('B', "Black Joker", Suit.BLACK);
-    public static final Card RED_JOKER = createJoker('R', "Red Joker", Suit.RED);
+    public static final Card BLACK_JOKER = createJoker();
+    public static final Card RED_JOKER = createJoker();
     public static final Card[] JOKERS = {BLACK_JOKER, RED_JOKER};
 
     private final Rank rank;
     private final Suit suit;
-    private final int id;
-    // only used by jokers
-    private final char jokerChar;
-    private final String jokerName;
-    private final int jokerColor;
 
-    private Card(Rank r, Suit s, char jokerChar, String jokerName, int jokerColor) {
+    private Card(Rank r, Suit s) {
         suit = s;
         rank = r;
-        this.jokerChar = jokerChar;
-        this.jokerName = jokerName;
-        this.jokerColor = jokerColor;
-        id = nextId++;
     }
 
     /**
      * Very rarely needed, most games should only use {@link #BLACK_JOKER} and {@link #RED_JOKER}.
-     * Get or create an extra joker, for decks that have more than 2 different jokers,
-     * calling this again with the same values returns the same joker.
-     * @param charv the joker is written as this char followed by 'J', e.g. 'G' is "GJ" (B and R are used by the black and red joker)
-     * @param color the colour as 0xRRGGBB
-     * @throws IllegalArgumentException if a different joker already uses this char, or the char can not be used
+     * Creates a new joker, for decks that have more than 2 different jokers.
+     * Every call makes a new different joker, so keep the jokers you create, e.g. as constants.
+     * Like all jokers, it has no rank and no suit, extra jokers are black.
+     * Extra jokers are written as "JK" by {@link #toString()} and can not be read by {@link #valueOf(String)},
+     * so if a game needs to save them, it needs to keep track of them itself.
      * @see Deck#Deck(int, Suit[], Rank[], Card[]) to make a deck with these jokers
      */
-    public static synchronized Card createJoker(char charv, String name, int color) {
-        if (name == null || Character.isWhitespace(charv)) {
-            throw new IllegalArgumentException("can not create joker " + name + " with char '" + charv + "'");
-        }
-        String key = charv + "J";
-        Card joker = cards.get(key);
-        if (joker == null) {
-            joker = new Card(null, null, charv, name, color);
-            cards.put(key, joker);
-        }
-        else if (!name.equals(joker.jokerName) || color != joker.jokerColor) {
-            throw new IllegalArgumentException("char '" + charv + "' is already used by " + joker.jokerName);
-        }
-        return joker;
+    public static Card createJoker() {
+        return new Card(null, null);
     }
 
     /**
@@ -73,13 +52,8 @@ public final class Card {
         if (value == null || value.length() != 2) {
             throw new IllegalArgumentException("card string must be 2 characters long: " + value);
         }
-        if (value.charAt(1) == 'J') {
-            // no suit can use J, so this can only be a joker
-            synchronized (Card.class) {
-                Card joker = cards.get(value);
-                if (joker == null) {
-                    throw new IllegalArgumentException("unknown joker: " + value);
-                }
+        for (Card joker : JOKERS) {
+            if (joker.toString().equals(value)) {
                 return joker;
             }
         }
@@ -101,7 +75,7 @@ public final class Card {
         String key = "" + r.toChar() + s.toChar();
         Card card = cards.get(key);
         if (card == null) {
-            card = new Card(r, s, ' ', null, 0);
+            card = new Card(r, s);
             cards.put(key, card);
         }
         return card;
@@ -126,11 +100,11 @@ public final class Card {
     }
 
     /**
-     * @return the colour of the suit, or the colour of the joker
+     * @return the colour of the suit, or {@link Suit#RED} for the red joker and {@link Suit#BLACK} for all other jokers
      * @see Deck#getColor(Card) for the colour of the card in a deck that changed the suit colours
      */
     public int getColor() {
-        return isJoker() ? jokerColor : suit.getColor();
+        return isJoker() ? (this == RED_JOKER ? Suit.RED : Suit.BLACK) : suit.getColor();
     }
 
     /**
@@ -141,23 +115,10 @@ public final class Card {
     }
 
     public String toDisplayString() {
-        return isJoker() ? jokerName : rank + " of " + suit;
-    }
-
-    /**
-     * as there is only ever one instance of each card, a card is only equal to itself
-     */
-    @Override
-    public boolean equals(Object obj) {
-        return obj == this;
-    }
-
-    /**
-     * every card has a different hash code, 1 and 2 for the black and red jokers, then each card gets the next number when it is first made
-     */
-    @Override
-    public int hashCode() {
-        return id;
+        if (isJoker()) {
+            return this == RED_JOKER ? "Red Joker" : this == BLACK_JOKER ? "Black Joker" : "Joker";
+        }
+        return rank + " of " + suit;
     }
 
     /**
@@ -165,6 +126,9 @@ public final class Card {
      */
     @Override
     public String toString() {
-        return isJoker() ? jokerChar + "J" : "" + rank.toChar() + suit.toChar();
+        if (isJoker()) {
+            return this == RED_JOKER ? "RJ" : this == BLACK_JOKER ? "BJ" : "JK";
+        }
+        return "" + rank.toChar() + suit.toChar();
     }
 }

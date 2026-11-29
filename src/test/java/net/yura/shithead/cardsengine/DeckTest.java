@@ -428,8 +428,8 @@ class DeckTest {
 
     @Test
     void testDeckWithFourDifferentJokers() throws CardDeckEmptyException {
-        Card green = Card.createJoker('G', "Green Joker", 0x008000);
-        Card blue = Card.createJoker('U', "Blue Joker", 0x0000FF);
+        Card green = Card.createJoker();
+        Card blue = Card.createJoker();
         Card[] jokers = {Card.BLACK_JOKER, Card.RED_JOKER, green, blue};
         Deck deck = new Deck(2, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS, jokers);
         assertEquals(2 * 56, deck.getCards().size());
@@ -438,7 +438,7 @@ class DeckTest {
             assertEquals(2, counts.get(joker).intValue());
         }
         assertEquals(8, deck.getCards().stream().filter(Card::isJoker).count());
-        assertEquals(0x008000, deck.getColor(green));
+        assertEquals(Suit.BLACK, deck.getColor(green));
 
         deck.shuffle();
         assertEquals(counts, countCards(dealAll(deck)));

@@ -215,15 +215,27 @@ class CardTest {
     }
 
     @Test
-    void testHashCodeIsConsistentAndUnique() {
-        Set<Integer> hashCodes = new HashSet<>();
+    void testEqualsAndHashCodeAreNotOverridden() throws NoSuchMethodException {
+        // there is only one instance of each card, so the Object identity equals and hashCode are correct
+        assertEquals(Object.class, Card.class.getMethod("equals", Object.class).getDeclaringClass());
+        assertEquals(Object.class, Card.class.getMethod("hashCode").getDeclaringClass());
         for (Card card : allCards()) {
             assertEquals(card.hashCode(), card.hashCode());
-            hashCodes.add(card.hashCode());
+            assertEquals(card.hashCode(), Card.valueOf(card.toString()).hashCode());
         }
-        assertEquals(ALL_CARDS, hashCodes.size(), "every card should have a different hash code");
-        assertEquals(1, Card.BLACK_JOKER.hashCode());
-        assertEquals(2, Card.RED_JOKER.hashCode());
+    }
+
+    @Test
+    void testOnlyRankAndSuitFields() {
+        // no extra state, a card is just a rank and a suit
+        List<String> fields = new ArrayList<>();
+        for (java.lang.reflect.Field field : Card.class.getDeclaredFields()) {
+            if (!Modifier.isStatic(field.getModifiers())) {
+                assertTrue(Modifier.isFinal(field.getModifiers()), field.getName() + " should be final");
+                fields.add(field.getName());
+            }
+        }
+        assertEquals(Arrays.asList("rank", "suit"), fields);
     }
 
     @Test
@@ -376,14 +388,8 @@ class CardTest {
 
     // ---------------- extra jokers ----------------
 
-    private static final Card GREEN_JOKER = Card.createJoker('G', "Green Joker", 0x008000);
-    private static final Card BLUE_JOKER = Card.createJoker('U', "Blue Joker", 0x0000FF);
-
-    @Test
-    void testStandardJokersAreCreatedTheSameWay() {
-        assertSame(Card.BLACK_JOKER, Card.createJoker('B', "Black Joker", Suit.BLACK));
-        assertSame(Card.RED_JOKER, Card.createJoker('R', "Red Joker", Suit.RED));
-    }
+    private static final Card GREEN_JOKER = Card.createJoker();
+    private static final Card BLUE_JOKER = Card.createJoker();
 
     @Test
     void testExtraJokers() {
@@ -392,51 +398,33 @@ class CardTest {
             assertNull(joker.getRank());
             assertNull(joker.getSuit());
             assertFalse(joker.isRed());
-            assertSame(joker, Card.valueOf(joker.toString()));
+            assertEquals(Suit.BLACK, joker.getColor());
+            assertEquals("JK", joker.toString());
+            assertEquals("Joker", joker.toDisplayString());
         }
-        assertEquals("GJ", GREEN_JOKER.toString());
-        assertEquals("UJ", BLUE_JOKER.toString());
-        assertEquals("Green Joker", GREEN_JOKER.toDisplayString());
-        assertEquals(0x008000, GREEN_JOKER.getColor());
-        assertEquals(0x0000FF, BLUE_JOKER.getColor());
+        // extra jokers can not be read back, the game has to keep track of them
+        assertThrows(IllegalArgumentException.class, () -> Card.valueOf("JK"));
         // the standard jokers are not changed
         assertEquals(2, Card.JOKERS.length);
+        assertSame(Card.RED_JOKER, Card.valueOf("RJ"));
+        assertSame(Card.BLACK_JOKER, Card.valueOf("BJ"));
     }
 
     @Test
-    void testExtraJokersAreSingleInstances() {
-        assertSame(GREEN_JOKER, Card.createJoker('G', "Green Joker", 0x008000));
-        assertSame(GREEN_JOKER, Card.valueOf("GJ"));
-        assertNotSame(GREEN_JOKER, BLUE_JOKER);
+    void testEveryCreateJokerIsADifferentCard() {
+        Card joker1 = Card.createJoker();
+        Card joker2 = Card.createJoker();
+        assertNotSame(joker1, joker2);
+        assertNotEquals(joker1, joker2);
         assertNotEquals(GREEN_JOKER, BLUE_JOKER);
         assertNotEquals(GREEN_JOKER, Card.RED_JOKER);
+        assertNotEquals(GREEN_JOKER, Card.BLACK_JOKER);
         assertEquals(GREEN_JOKER, GREEN_JOKER);
+        assertEquals(2, new HashSet<>(Arrays.asList(GREEN_JOKER, BLUE_JOKER, GREEN_JOKER)).size());
 
-        Set<Integer> hashCodes = new HashSet<>();
-        for (Card card : allCards()) {
-            hashCodes.add(card.hashCode());
-        }
-        assertFalse(hashCodes.contains(GREEN_JOKER.hashCode()), "extra jokers get their own hash code");
-        assertNotEquals(GREEN_JOKER.hashCode(), BLUE_JOKER.hashCode());
-    }
-
-    @Test
-    void testCreateJokerInvalid() {
-        // a different joker can not reuse a char
-        assertThrows(IllegalArgumentException.class, () -> Card.createJoker('R', "Another Red Joker", Suit.RED));
-        assertThrows(IllegalArgumentException.class, () -> Card.createJoker('G', "Green Joker", 0x00FF00));
-        assertThrows(IllegalArgumentException.class, () -> Card.createJoker(' ', "Blank Joker", Suit.BLACK));
-        assertThrows(IllegalArgumentException.class, () -> Card.createJoker('Z', null, Suit.BLACK));
-        assertThrows(IllegalArgumentException.class, () -> Card.valueOf("ZJ"));
-    }
-
-    @Test
-    void testJokerCharsCanBeTheSameAsRankChars() {
-        // jokers end with J and no suit can be J, so 'A' can be used for a joker without clashing with any ace
-        Card aJoker = Card.createJoker('A', "Ace Joker", Suit.BLACK);
-        assertSame(aJoker, Card.valueOf("AJ"));
-        assertNotSame(aJoker, Card.valueOf("AS"));
-        assertTrue(aJoker.isJoker());
+        List<Card> cards = new ArrayList<>(Arrays.asList(Card.RED_JOKER, GREEN_JOKER, BLUE_JOKER));
+        assertTrue(cards.remove(BLUE_JOKER));
+        assertEquals(Arrays.asList(Card.RED_JOKER, GREEN_JOKER), cards);
     }
 
     private static class ExtraRank2 extends Rank {
