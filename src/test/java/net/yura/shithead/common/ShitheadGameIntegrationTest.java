@@ -2,6 +2,8 @@ package net.yura.shithead.common;
 
 import net.yura.shithead.cardsengine.Card;
 import net.yura.shithead.cardsengine.Deck;
+import net.yura.shithead.cardsengine.Rank;
+import net.yura.shithead.cardsengine.Suit;
 import org.junit.jupiter.api.Test;
 import java.util.Collections;
 import java.util.List;
@@ -122,7 +124,7 @@ public class ShitheadGameIntegrationTest {
         assertFalse(p1.getUpcards().contains(upCard), "The up-card should have been moved from the up-cards.");
 
         // --- Action & Verification: Attempt an invalid swap ---
-        Card notOwnedCard = Card.getCardByRankSuit(net.yura.cardsengine.Rank.ACE, net.yura.cardsengine.Suit.SPADES);
+        Card notOwnedCard = Card.getCardByRankSuit(Rank.ACE, Suit.SPADES);
         assertThrows(IllegalArgumentException.class, () -> {
             game.rearrangeCards(p1, notOwnedCard, p1.getUpcards().get(1));
         }, "Should not be able to swap a card the player does not own.");

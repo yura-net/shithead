@@ -4,8 +4,6 @@
 package net.yura.shithead.cardsengine;
 
 import net.yura.cardsengine.CardDeckEmptyException;
-import net.yura.cardsengine.Rank;
-import net.yura.cardsengine.Suit;
 import java.util.Random;
 import java.util.Stack;
 import java.util.Vector;

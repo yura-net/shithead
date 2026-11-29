@@ -73,8 +73,8 @@ public class CommandParser {
                 if (player == null) {
                     throw new IllegalArgumentException("player not found: " + playerName);
                 }
-                Card handCard = SerializerUtil.cardFromString(tokens[2]);
-                Card upCard = SerializerUtil.cardFromString(tokens[3]);
+                Card handCard = Card.valueOf(tokens[2]);
+                Card upCard = Card.valueOf(tokens[3]);
                 game.rearrangeCards(player, handCard, upCard);
                 return;
             case "ready":
@@ -109,7 +109,7 @@ public class CommandParser {
                             end = pickUpIndex;
 
                             for (int i = pickUpIndex + 1; i < tokens.length; i++) {
-                                Card card = SerializerUtil.cardFromString(tokens[i]);
+                                Card card = Card.valueOf(tokens[i]);
                                 List<Card> deck = game.getDeck().getCards();
                                 int indexInDeck = deck.size() - tokens.length + i;
                                 if (deck.get(indexInDeck) == null) {
@@ -121,12 +121,12 @@ public class CommandParser {
                             }
                         }
 
-                        cards = Arrays.asList(tokens).subList(2, end).stream().map(SerializerUtil::cardFromString).collect(Collectors.toList());
+                        cards = Arrays.asList(tokens).subList(2, end).stream().map(Card::valueOf).collect(Collectors.toList());
                         break;
                     case "up":
                         List<Card> upCardsToPlay = new ArrayList<>();
                         for (int i = 2; i < tokens.length; i++) {
-                            upCardsToPlay.add(SerializerUtil.cardFromString(tokens[i]));
+                            upCardsToPlay.add(Card.valueOf(tokens[i]));
                         }
                         cards = upCardsToPlay;
                         break;
@@ -135,14 +135,14 @@ public class CommandParser {
                         if (tokens.length != 3) {
                             throw new IllegalArgumentException("can only play one downcard at a time");
                         }
-                        Card card = SerializerUtil.cardFromString(tokens[2]);
+                        Card card = Card.valueOf(tokens[2]);
                         cards = Collections.singletonList(card);
                         break;
                     case "deck":
                         if (tokens.length != 3) {
                             throw new IllegalArgumentException("incomplete play deck command");
                         }
-                        game.playCardFromDeck(SerializerUtil.cardFromString(tokens[2]));
+                        game.playCardFromDeck(Card.valueOf(tokens[2]));
                         return;
                     default:
                         throw new IllegalArgumentException("invalid card source: " + tokens[1]);

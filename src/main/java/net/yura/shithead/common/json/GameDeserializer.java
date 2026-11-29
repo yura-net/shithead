@@ -7,7 +7,7 @@ import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 import net.yura.shithead.cardsengine.Card;
 import net.yura.shithead.cardsengine.Deck;
-import net.yura.cardsengine.Rank;
+import net.yura.shithead.cardsengine.Rank;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import java.io.IOException;

@@ -4,7 +4,6 @@
 package net.yura.shithead.cardsengine;
 
 import net.yura.cardsengine.CardDeckEmptyException;
-import net.yura.cardsengine.Rank;
 import java.util.Vector;
 
 public class Hand {

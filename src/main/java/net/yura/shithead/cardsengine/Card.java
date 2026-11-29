@@ -1,37 +1,35 @@
 // Copied from the net.yura:playing-cards 1.0.0 library (LGPL 3.0)
 // https://sourceforge.net/p/lobby/code/HEAD/tree/trunk/src_blackjack/net/yura/cardsengine/
-// Updated to support jokers, a joker is a card with no rank and no suit
+// Updated to support jokers (a card with no rank and no suit) and any extra suits or ranks
 package net.yura.shithead.cardsengine;
 
-import net.yura.cardsengine.Rank;
-import net.yura.cardsengine.Suit;
-import java.util.Vector;
+import java.util.HashMap;
+import java.util.Map;
 
-public class Card {
+/**
+ * There is only ever one instance of each card, e.g. only one Ace of Clubs and only one Black Joker.
+ * Cards are made the first time they are needed, so this works for any {@link Suit} or {@link Rank} subclass too.
+ * This class is final and has no public constructor, so no other code can make extra instances of a card.
+ */
+public final class Card {
 
     /**
      * Jokers have no rank and no suit, there is a black and a red joker.
      */
-    public static final Card BLACK_JOKER = new Card(null, null);
-    public static final Card RED_JOKER = new Card(null, null);
+    public static final Card BLACK_JOKER = new Card(null, null, 1);
+    public static final Card RED_JOKER = new Card(null, null, 2);
     public static final Card[] JOKERS = {BLACK_JOKER, RED_JOKER};
 
-    private static final Vector<Card> cards = new Vector<>();
-
-    static {
-        for (Suit suit : Suit.FOUR_SUITS) {
-            for (Rank rank : Rank.THIRTEEN_RANKS) {
-                cards.addElement(new Card(rank, suit));
-            }
-        }
-    }
+    private static final Map<String, Card> cards = new HashMap<>();
 
     private final Rank rank;
     private final Suit suit;
+    private final int id;
 
-    private Card(Rank r, Suit s) {
+    private Card(Rank r, Suit s, int id) {
         suit = s;
         rank = r;
+        this.id = id;
     }
 
     /**
@@ -47,24 +45,10 @@ public class Card {
                 return joker;
             }
         }
-        char r = value.charAt(0);
-        char s = value.charAt(1);
-        Rank rank = null;
-        Suit suit = null;
-        for (Rank rank1 : Rank.THIRTEEN_RANKS) {
-            if (rank1.toChar() == r) {
-                rank = rank1;
-                break;
-            }
-        }
-        for (Suit suit1 : Suit.FOUR_SUITS) {
-            if (suit1.toChar() == s) {
-                suit = suit1;
-                break;
-            }
-        }
+        Rank rank = Rank.forChar(value.charAt(0));
+        Suit suit = Suit.forChar(value.charAt(1));
         if (rank == null || suit == null) {
-            throw new IllegalArgumentException(value);
+            throw new IllegalArgumentException("unknown card: " + value);
         }
         return getCardByRankSuit(rank, suit);
     }
@@ -72,13 +56,17 @@ public class Card {
     /**
      * jokers can not be got with this method as they have no rank or suit, use {@link #RED_JOKER} or {@link #BLACK_JOKER}
      */
-    public static Card getCardByRankSuit(Rank r, Suit s) {
-        for (Card card : cards) {
-            if (card.getRank().equals(r) && card.getSuit().equals(s)) {
-                return card;
-            }
+    public static synchronized Card getCardByRankSuit(Rank r, Suit s) {
+        if (r == null || s == null) {
+            throw new IllegalArgumentException("unknown card with " + r + " and " + s);
         }
-        throw new IllegalArgumentException("unknown card with " + r + " and " + s);
+        String key = "" + r.toChar() + s.toChar();
+        Card card = cards.get(key);
+        if (card == null) {
+            card = new Card(r, s, cards.size() + JOKERS.length + 1);
+            cards.put(key, card);
+        }
+        return card;
     }
 
     /**
@@ -100,7 +88,7 @@ public class Card {
     }
 
     /**
-     * @return true for hearts, diamonds and the red joker
+     * @return true for red suits and the red joker
      */
     public boolean isRed() {
         return isJoker() ? this == RED_JOKER : suit.isRed();
@@ -111,26 +99,19 @@ public class Card {
     }
 
     /**
-     * jokers are only equal to themselves, as both jokers have no rank or suit
+     * as there is only ever one instance of each card, a card is only equal to itself
      */
     @Override
     public boolean equals(Object obj) {
-        if (obj == this) {
-            return true;
-        }
-        if (obj instanceof Card && !isJoker()) {
-            Card card = (Card) obj;
-            return rank.equals(card.rank) && suit.equals(card.suit);
-        }
-        return false;
+        return obj == this;
     }
 
     /**
-     * every card has a different hash code, 1 to 52 for normal cards, 53 and 54 for the jokers
+     * every card has a different hash code, 1 and 2 for the jokers, then each card gets the next number when it is first made
      */
     @Override
     public int hashCode() {
-        return isJoker() ? (this == BLACK_JOKER ? 53 : 54) : (suit.toInt() - 1) * 13 + rank.toInt();
+        return id;
     }
 
     @Override

@@ -1,8 +1,8 @@
 package net.yura.shithead.client;
 
 import net.yura.shithead.cardsengine.Card;
-import net.yura.cardsengine.Rank;
-import net.yura.cardsengine.Suit;
+import net.yura.shithead.cardsengine.Rank;
+import net.yura.shithead.cardsengine.Suit;
 import net.yura.shithead.common.Player;
 import org.junit.jupiter.api.Test;
 import java.util.Arrays;

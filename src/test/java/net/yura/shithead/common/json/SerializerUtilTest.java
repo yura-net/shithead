@@ -2,8 +2,8 @@ package net.yura.shithead.common.json;
 
 import net.yura.shithead.cardsengine.Card;
 import net.yura.shithead.cardsengine.Deck;
-import net.yura.cardsengine.Rank;
-import net.yura.cardsengine.Suit;
+import net.yura.shithead.cardsengine.Rank;
+import net.yura.shithead.cardsengine.Suit;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import org.junit.jupiter.api.BeforeEach;
@@ -244,8 +244,8 @@ public class SerializerUtilTest {
 
     @Test
     public void testJokerFromString() {
-        assertSame(Card.RED_JOKER, SerializerUtil.cardFromString("RJ"));
-        assertSame(Card.BLACK_JOKER, SerializerUtil.cardFromString("BJ"));
+        assertSame(Card.RED_JOKER, Card.valueOf("RJ"));
+        assertSame(Card.BLACK_JOKER, Card.valueOf("BJ"));
         assertNull(SerializerUtil.rankFromString(ShitheadGame.REVERSE_JOKER));
     }
 }

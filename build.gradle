@@ -30,7 +30,8 @@ compileJava {
 dependencies {
     // source code to cardsengine can be found here:
     // https://sourceforge.net/p/lobby/code/HEAD/tree/trunk/src_blackjack/net/yura/cardsengine/
-    // Card/Deck/Hand were copied into net.yura.shithead.cardsengine and updated to support jokers, do not use the ones from this lib
+    // Card/Deck/Hand/Rank/Suit were copied into net.yura.shithead.cardsengine and updated to support jokers and extra suits/ranks,
+    // do not use the ones from this lib, only CardDeckEmptyException is still used from here
     api 'net.yura:playing-cards:1.0.0'
     // jackson needs to use same version as Lobby Server or version clashes happen
     // TODO  both need to be upgraded at the same time (see https://sourceforge.net/p/lobby/code/HEAD/tree/trunk/lib/jackson-core-2.10.0.jar)

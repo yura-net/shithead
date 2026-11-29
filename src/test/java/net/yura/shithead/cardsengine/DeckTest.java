@@ -1,8 +1,6 @@
 package net.yura.shithead.cardsengine;
 
 import net.yura.cardsengine.CardDeckEmptyException;
-import net.yura.cardsengine.Rank;
-import net.yura.cardsengine.Suit;
 import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -309,5 +307,54 @@ class DeckTest {
     void testToString() {
         Deck deck = new Deck(1, new Suit[] {Suit.CLUBS}, new Rank[] {Rank.TEN}, 2);
         assertEquals("Deck:\n[XC, BJ, RJ]", deck.toString());
+    }
+
+    @Test
+    void testFiveSuitDeck() {
+        // Stardeck, 65 cards
+        Deck deck = new Deck(1, ExtraSuit.FIVE_SUITS, Rank.THIRTEEN_RANKS);
+        assertEquals(65, deck.getCards().size());
+        assertEquals(65, new HashSet<>(deck.getCards()).size());
+        for (Rank rank : Rank.THIRTEEN_RANKS) {
+            assertTrue(deck.getCards().contains(Card.getCardByRankSuit(rank, ExtraSuit.STARS)));
+        }
+    }
+
+    @Test
+    void testSixSuitDecks() throws CardDeckEmptyException {
+        // Sextet and Empire, 78 cards each, plus 2 jokers
+        for (Suit[] suits : new Suit[][] {ExtraSuit.SEXTET_SUITS, ExtraSuit.EMPIRE_SUITS}) {
+            Deck deck = new Deck(1, suits, Rank.THIRTEEN_RANKS, 2);
+            assertEquals(80, deck.getCards().size());
+            Map<Card, Integer> counts = countCards(deck.getCards());
+            assertEquals(80, counts.size());
+            for (Card card : deck.getCards()) {
+                if (!card.isJoker()) {
+                    assertSame(Card.getCardByRankSuit(card.getRank(), card.getSuit()), card);
+                    assertSame(card, Card.valueOf(card.toString()));
+                }
+            }
+            deck.setRandom(new Random(5));
+            deck.shuffle();
+            assertEquals(counts, countCards(dealAll(deck)));
+        }
+    }
+
+    @Test
+    void testExtraRanksDeck() {
+        // 6 player 500 uses 11s and 12s
+        Deck deck = new Deck(1, Suit.FOUR_SUITS, ExtraRank.ALL, 1);
+        assertEquals(61, deck.getCards().size());
+        assertTrue(deck.getCards().contains(Card.getCardByRankSuit(ExtraRank.ELEVEN, Suit.HEARTS)));
+        assertTrue(deck.getCards().contains(Card.getCardByRankSuit(ExtraRank.TWELVE, Suit.CLUBS)));
+    }
+
+    @Test
+    void testAllExtraSuitsAndRanksDeck() {
+        Deck deck = new Deck(2, ExtraSuit.ALL, ExtraRank.ALL, 2);
+        assertEquals(2 * (ExtraSuit.ALL.length * ExtraRank.ALL.length + 2), deck.getCards().size());
+        for (int count : countCards(deck.getCards()).values()) {
+            assertEquals(2, count);
+        }
     }
 }

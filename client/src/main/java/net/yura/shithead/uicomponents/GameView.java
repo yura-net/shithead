@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import net.yura.shithead.cardsengine.Card;
-import net.yura.cardsengine.Rank;
+import net.yura.shithead.cardsengine.Rank;
 import org.apache.commons.collections4.iterators.ReverseListIterator;
 
 public class GameView extends Panel {

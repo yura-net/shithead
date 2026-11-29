@@ -1,8 +1,8 @@
 package net.yura.shithead.common;
 
 import net.yura.shithead.cardsengine.Card;
-import net.yura.cardsengine.Rank;
-import net.yura.cardsengine.Suit;
+import net.yura.shithead.cardsengine.Rank;
+import net.yura.shithead.cardsengine.Suit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;

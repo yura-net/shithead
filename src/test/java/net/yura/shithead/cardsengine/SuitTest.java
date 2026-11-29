@@ -1,0 +1,90 @@
+package net.yura.shithead.cardsengine;
+
+import org.junit.jupiter.api.Test;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Modifier;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+import static org.junit.jupiter.api.Assertions.*;
+
+class SuitTest {
+
+    @Test
+    void testConstructorIsProtected() {
+        for (Constructor<?> constructor : Suit.class.getDeclaredConstructors()) {
+            assertTrue(Modifier.isProtected(constructor.getModifiers()), "Suit constructor should be protected so it can be extended: " + constructor);
+        }
+    }
+
+    @Test
+    void testFourSuits() {
+        assertArrayEquals(new Suit[] {Suit.SPADES, Suit.HEARTS, Suit.DIAMONDS, Suit.CLUBS}, Suit.FOUR_SUITS);
+        for (int i = 0; i < 4; i++) {
+            assertEquals(i + 1, Suit.FOUR_SUITS[i].toInt());
+        }
+    }
+
+    @Test
+    void testForChar() {
+        for (Suit suit : ExtraSuit.ALL) {
+            assertSame(suit, Suit.forChar(suit.toChar()));
+        }
+        assertNull(Suit.forChar('Z'));
+        assertNull(Suit.forChar('J'));
+    }
+
+    @Test
+    void testSuitsAreUnique() {
+        Set<Character> chars = new HashSet<>();
+        Set<Integer> numbers = new HashSet<>();
+        Set<String> names = new HashSet<>();
+        for (Suit suit : ExtraSuit.ALL) {
+            chars.add(suit.toChar());
+            numbers.add(suit.toInt());
+            names.add(suit.toString());
+        }
+        assertEquals(ExtraSuit.ALL.length, chars.size());
+        assertEquals(ExtraSuit.ALL.length, numbers.size());
+        assertEquals(ExtraSuit.ALL.length, names.size());
+    }
+
+    @Test
+    void testEqualsAndHashCode() {
+        for (Suit a : ExtraSuit.ALL) {
+            for (Suit b : ExtraSuit.ALL) {
+                assertEquals(a == b, a.equals(b));
+            }
+            assertEquals(a.toChar(), a.hashCode());
+            assertFalse(a.equals(null));
+            assertFalse(a.equals(a.toString()));
+        }
+        // the suit from the lib is a different class
+        assertFalse(Suit.SPADES.equals(net.yura.cardsengine.Suit.SPADES));
+    }
+
+    @Test
+    void testNamesAndColours() {
+        assertEquals("Spades", Suit.SPADES.toString());
+        assertEquals("Hearts", Suit.HEARTS.toString());
+        assertEquals("Diamonds", Suit.DIAMONDS.toString());
+        assertEquals("Clubs", Suit.CLUBS.toString());
+        assertEquals("Wheels", ExtraSuit.WHEELS.toString());
+
+        Set<Suit> red = new HashSet<>(Arrays.asList(Suit.HEARTS, Suit.DIAMONDS, ExtraSuit.CROWNS));
+        for (Suit suit : ExtraSuit.ALL) {
+            assertEquals(red.contains(suit), suit.isRed(), suit.toString());
+        }
+    }
+
+    @Test
+    void testSameAsLibForStandardSuits() {
+        // so game files written with the lib Suit still read the same
+        for (int i = 0; i < 4; i++) {
+            assertEquals(net.yura.cardsengine.Suit.FOUR_SUITS[i].toChar(), Suit.FOUR_SUITS[i].toChar());
+            assertEquals(net.yura.cardsengine.Suit.FOUR_SUITS[i].toInt(), Suit.FOUR_SUITS[i].toInt());
+            assertEquals(net.yura.cardsengine.Suit.FOUR_SUITS[i].toString(), Suit.FOUR_SUITS[i].toString());
+            assertEquals(net.yura.cardsengine.Suit.FOUR_SUITS[i].isRed(), Suit.FOUR_SUITS[i].isRed());
+        }
+    }
+}

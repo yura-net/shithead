@@ -2,14 +2,13 @@ package net.yura.shithead.uicomponents;
 
 import net.yura.shithead.cardsengine.Card;
 import net.yura.shithead.cardsengine.Deck;
-import net.yura.cardsengine.Rank;
+import net.yura.shithead.cardsengine.Rank;
 import net.yura.mobile.gui.Animation;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.shithead.client.HeadlessRunner;
 import net.yura.shithead.client.ShitHeadApplication;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
-import net.yura.shithead.common.json.SerializerUtil;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import java.awt.EventQueue;
@@ -171,7 +170,7 @@ class GameViewTest {
         List<UICard> waste = view.getDeckAndWasteCards().stream().filter(c -> c.getLocation() == CardLocation.WASTE).collect(Collectors.toList());
         assertEquals(cards.length, waste.size(), "waste visible card count");
         for (int i = 0; i < cards.length; i++) {
-            Card card = SerializerUtil.cardFromString(cards[i]);
+            Card card = Card.valueOf(cards[i]);
             UICard uiCard = waste.stream().filter(c -> card.equals(c.getCard())).findFirst().orElseThrow(() -> new AssertionError("no UICard for " + card));
             assertCardAt("waste[" + i + "] " + card, uiCard, WASTE_X, expectedYs[i]);
         }
@@ -216,7 +215,7 @@ class GameViewTest {
     }
 
     private static List<Card> cards(String... cards) {
-        return Arrays.stream(cards).map(SerializerUtil::cardFromString).collect(Collectors.toList());
+        return Arrays.stream(cards).map(Card::valueOf).collect(Collectors.toList());
     }
 
     private static ShitheadGame newGame(int decks) {
@@ -318,8 +317,8 @@ class GameViewTest {
 
     @Test
     void testGetUnusedCards_AllMatched() {
-        Card c1 = SerializerUtil.cardFromString("7H");
-        Card c2 = SerializerUtil.cardFromString("8S");
+        Card c1 = Card.valueOf("7H");
+        Card c2 = Card.valueOf("8S");
         List<UICard> source = new ArrayList<>(Arrays.asList(
                 new UICard(c1, CardLocation.HAND, true, 0, 0),
                 new UICard(c2, CardLocation.HAND, true, 0, 0)
@@ -334,9 +333,9 @@ class GameViewTest {
 
     @Test
     void testGetUnusedCards_SomeUnmatched() {
-        Card c1 = SerializerUtil.cardFromString("7H");
-        Card c2 = SerializerUtil.cardFromString("8S");
-        Card c3 = SerializerUtil.cardFromString("9D");
+        Card c1 = Card.valueOf("7H");
+        Card c2 = Card.valueOf("8S");
+        Card c3 = Card.valueOf("9D");
         UICard ui1 = new UICard(c1, CardLocation.HAND, true, 0, 0);
         UICard ui2 = new UICard(c2, CardLocation.HAND, true, 0, 0);
         List<UICard> source = new ArrayList<>(Arrays.asList(ui1, ui2));
@@ -352,7 +351,7 @@ class GameViewTest {
 
     @Test
     void testGetUnusedCards_NullCards() {
-        Card c1 = SerializerUtil.cardFromString("7H");
+        Card c1 = Card.valueOf("7H");
         UICard ui1 = new UICard(c1, CardLocation.HAND, true, 0, 0);
         UICard uiNull1 = new UICard(null, CardLocation.DECK, false, 0, 0);
         UICard uiNull2 = new UICard(null, CardLocation.DECK, false, 0, 0);
@@ -372,7 +371,7 @@ class GameViewTest {
 
     @Test
     void testGetUnusedCards_EmptyActual() {
-        Card c1 = SerializerUtil.cardFromString("7H");
+        Card c1 = Card.valueOf("7H");
         UICard ui1 = new UICard(c1, CardLocation.HAND, true, 0, 0);
         List<UICard> source = new ArrayList<>(Arrays.asList(ui1));
         List<Card> actual = Arrays.asList();
@@ -386,7 +385,7 @@ class GameViewTest {
 
     @Test
     void testGetUnusedCards_DoesNotReturnSameNullCardTwice() {
-        Card c1 = SerializerUtil.cardFromString("7H");
+        Card c1 = Card.valueOf("7H");
 
         UICard ui1 = new UICard(c1, CardLocation.HAND, true, 0, 0);
         UICard uiNull1 = new UICard(null, CardLocation.DECK, false, 0, 0);
@@ -440,8 +439,8 @@ class GameViewTest {
 
     @Test
     void testGetUnusedCards_DuplicateUICard_OrderMatters() {
-        Card c7H = SerializerUtil.cardFromString("7H");
-        Card c8S = SerializerUtil.cardFromString("8S");
+        Card c7H = Card.valueOf("7H");
+        Card c8S = Card.valueOf("8S");
 
         // KEY: 8S comes FIRST in the list, then the two 7H duplicates
         UICard ui8S = new UICard(c8S, CardLocation.HAND, true, 0, 0);
