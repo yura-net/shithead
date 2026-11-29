@@ -11,8 +11,8 @@ import java.util.Map;
  * The 4 standard suits are constants here, extra suits can be added by extending this class, e.g.
  * <pre>
  * public class SextetSuit extends Suit {
- *     public static final Suit WHEELS = new SextetSuit("Wheels", 5, 'W', 0x0000FF);
- *     public static final Suit RACKETS = new SextetSuit("Rackets", 6, 'R', 0x0000FF);
+ *     public static final Suit WHEELS = new SextetSuit("Wheels", 5, 'W', 0xFF0000FF);
+ *     public static final Suit RACKETS = new SextetSuit("Rackets", 6, 'R', 0xFF0000FF);
  *     public static final Suit[] SIX_SUITS = {SPADES, HEARTS, DIAMONDS, CLUBS, WHEELS, RACKETS};
  *     private SextetSuit(String name, int number, char charv, int color) {
  *         super(name, number, charv, color);
@@ -24,8 +24,8 @@ import java.util.Map;
  */
 public class Suit {
 
-    public static final int BLACK = 0x000000;
-    public static final int RED = 0xFF0000;
+    public static final int BLACK = 0xFF000000;
+    public static final int RED = 0xFFFF0000;
 
     private static final Map<Character, Suit> suits = new HashMap<>();
 
@@ -45,7 +45,7 @@ public class Suit {
      * only one suit can use each char, so only create suits as constants
      * @param number used for sorting, the standard suits are 1 to 4
      * @param charv the char used for this suit in card strings, e.g. 'W' then "AW" is the ace of this suit
-     * @param color the colour as 0xRRGGBB, e.g. {@link #RED}, {@link #BLACK} or 0x0000FF for blue
+     * @param color the colour as 0xFFRRGGBB, e.g. {@link #RED}, {@link #BLACK} or 0xFF0000FF for blue
      * @throws IllegalArgumentException if a suit already uses this char, or the char can not be used
      */
     protected Suit(String name, int number, char charv, int color) {
@@ -76,7 +76,7 @@ public class Suit {
     }
 
     /**
-     * @return the colour of this suit as 0xRRGGBB
+     * @return the colour of this suit as 0xFFRRGGBB
      */
     public int getColor() {
         return color;

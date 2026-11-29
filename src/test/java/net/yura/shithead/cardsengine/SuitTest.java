@@ -76,6 +76,12 @@ class SuitTest {
             assertEquals(red.contains(suit), suit.isRed(), suit.toString());
             assertEquals(red.contains(suit), suit.getColor() == Suit.RED, suit.toString());
         }
+        // colours are 0xFFRRGGBB
+        assertEquals(0xFF000000, Suit.SPADES.getColor());
+        assertEquals(0xFFFF0000, Suit.HEARTS.getColor());
+        for (Suit suit : ExtraSuit.ALL) {
+            assertEquals(0xFF, suit.getColor() >>> 24, suit + " colour should have full alpha");
+        }
         assertEquals(Suit.BLACK, Suit.SPADES.getColor());
         assertEquals(Suit.RED, Suit.HEARTS.getColor());
         assertEquals(Suit.RED, Suit.DIAMONDS.getColor());

@@ -5,11 +5,11 @@ package net.yura.shithead.cardsengine;
  */
 public class ExtraSuit extends Suit {
 
-    public static final int BLUE = 0x0000FF;
-    public static final int GREEN = 0x008000;
-    public static final int YELLOW = 0xFFFF00;
-    public static final int PURPLE = 0x800080;
-    public static final int MAGENTA = 0xFF00FF;
+    public static final int BLUE = 0xFF0000FF;
+    public static final int GREEN = 0xFF008000;
+    public static final int YELLOW = 0xFFFFFF00;
+    public static final int PURPLE = 0xFF800080;
+    public static final int MAGENTA = 0xFFFF00FF;
 
     public static final Suit STARS = new ExtraSuit("Stars", 5, 'T', YELLOW);
     public static final Suit WHEELS = new ExtraSuit("Wheels", 6, 'W', BLUE);

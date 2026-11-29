@@ -76,7 +76,7 @@ public class Deck {
     /**
      * Change the colour of a suit in this deck only, e.g. a 4 colour deck with blue diamonds and green clubs.
      * This does not change the suit or the cards, as they are shared by all decks.
-     * @param color the colour as 0xRRGGBB
+     * @param color the colour as 0xFFRRGGBB
      */
     public void setSuitColor(Suit suit, int color) {
         suitColors.put(suit, color);
