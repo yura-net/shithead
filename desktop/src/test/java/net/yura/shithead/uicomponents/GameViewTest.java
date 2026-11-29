@@ -177,24 +177,25 @@ class GameViewTest {
     }
 
     @Test
-    void testGetFirstRevealedWasteCard() {
-        assertEquals(0, GameView.getFirstRevealedWasteCard(cards("5S"), null));
-        assertEquals(1, GameView.getFirstRevealedWasteCard(cards("5S", "6S"), null));
-        assertEquals(1, GameView.getFirstRevealedWasteCard(cards("5S", "6S", "6H"), null));
-        assertEquals(1, GameView.getFirstRevealedWasteCard(cards("5S", "6S", "6H", "6D"), null));
-        // 8 is not invisible, so the 4 underneath does not need revealing
-        assertEquals(2, GameView.getFirstRevealedWasteCard(cards("3S", "4S", "8H"), null));
+    void testGetNumberOfWasteCardsToShow() {
+        assertEquals(1, GameView.getNumberOfWasteCardsToShow(cards("5S"), null));
+        assertEquals(1, GameView.getNumberOfWasteCardsToShow(cards("5S", "6S"), null));
+        assertEquals(2, GameView.getNumberOfWasteCardsToShow(cards("5S", "6S", "6H"), null));
+        assertEquals(3, GameView.getNumberOfWasteCardsToShow(cards("5S", "6S", "6H", "6D"), null));
+        // 8 is not invisible, so the 4 underneath does not need showing
+        assertEquals(1, GameView.getNumberOfWasteCardsToShow(cards("3S", "4S", "8H"), null));
     }
 
     @Test
-    void testGetFirstRevealedWasteCard_invisible() {
-        assertEquals(1, GameView.getFirstRevealedWasteCard(cards("3S", "4S", "8H", "8D"), Rank.EIGHT));
-        assertEquals(1, GameView.getFirstRevealedWasteCard(cards("3S", "4S", "4H", "8D"), Rank.EIGHT));
+    void testGetNumberOfWasteCardsToShow_invisible() {
+        assertEquals(3, GameView.getNumberOfWasteCardsToShow(cards("3S", "4S", "8H", "8D"), Rank.EIGHT));
+        assertEquals(3, GameView.getNumberOfWasteCardsToShow(cards("3S", "4S", "4H", "8D"), Rank.EIGHT));
+        assertEquals(2, GameView.getNumberOfWasteCardsToShow(cards("3S", "4S", "8D"), Rank.EIGHT));
         // invisible card not on top makes no difference
-        assertEquals(2, GameView.getFirstRevealedWasteCard(cards("8S", "4S", "5H"), Rank.EIGHT));
-        // only invisible cards, they all get revealed
-        assertEquals(0, GameView.getFirstRevealedWasteCard(cards("8S", "8H"), Rank.EIGHT));
-        assertEquals(0, GameView.getFirstRevealedWasteCard(cards("8S"), Rank.EIGHT));
+        assertEquals(1, GameView.getNumberOfWasteCardsToShow(cards("8S", "4S", "5H"), Rank.EIGHT));
+        // only invisible cards, they all get shown
+        assertEquals(2, GameView.getNumberOfWasteCardsToShow(cards("8S", "8H"), Rank.EIGHT));
+        assertEquals(1, GameView.getNumberOfWasteCardsToShow(cards("8S"), Rank.EIGHT));
     }
 
     private static List<Card> cards(String... cards) {
