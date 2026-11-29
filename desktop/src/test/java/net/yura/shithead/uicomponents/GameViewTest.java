@@ -146,11 +146,12 @@ class GameViewTest {
     }
 
     /**
-     * 5, 4, 4, 8 with invisible 8: both 4s under the 8 and the 8 are spread out
+     * 5, 4, 4, 8 with invisible 8: only one 4 under the 8 and the 8 are spread out,
+     * as a burn can not happen with an invisible card in the sequence, so the other 4 does not matter
      */
     @Test
     void testWastePilePositions_invisibleCardOnSameRankRun() throws Exception {
-        assertWastePile(Rank.EIGHT, new String[] {"5S", "4H", "4C", "8D"}, new int[] {238, 239, 247, 255});
+        assertWastePile(Rank.EIGHT, new String[] {"5S", "4H", "4C", "8D"}, new int[] {238, 239, 241, 249});
     }
 
     private static void assertWastePile(Rank invisibleRank, String[] cards, int[] expectedYs) throws Exception {
@@ -189,7 +190,11 @@ class GameViewTest {
     @Test
     void testGetNumberOfWasteCardsToShow_invisible() {
         assertEquals(3, GameView.getNumberOfWasteCardsToShow(cards("3S", "4S", "8H", "8D"), Rank.EIGHT));
-        assertEquals(3, GameView.getNumberOfWasteCardsToShow(cards("3S", "4S", "4H", "8D"), Rank.EIGHT));
+        // only one card under the invisible cards matters, a burn can not happen with an invisible card in the sequence
+        assertEquals(2, GameView.getNumberOfWasteCardsToShow(cards("3S", "4S", "4H", "8D"), Rank.EIGHT));
+        assertEquals(3, GameView.getNumberOfWasteCardsToShow(cards("4C", "4S", "4H", "8D", "8C"), Rank.EIGHT));
+        // no invisible card on top, so all cards of the same rank are shown
+        assertEquals(3, GameView.getNumberOfWasteCardsToShow(cards("3S", "4S", "4H", "4D"), Rank.EIGHT));
         assertEquals(2, GameView.getNumberOfWasteCardsToShow(cards("3S", "4S", "8D"), Rank.EIGHT));
         // invisible card not on top makes no difference
         assertEquals(1, GameView.getNumberOfWasteCardsToShow(cards("8S", "4S", "5H"), Rank.EIGHT));
