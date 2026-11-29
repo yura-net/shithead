@@ -203,6 +203,18 @@ class GameViewTest {
         assertEquals(1, GameView.getNumberOfWasteCardsToShow(cards("8S"), Rank.EIGHT));
     }
 
+    @Test
+    void testGetNumberOfWasteCardsToShow_joker() {
+        assertEquals(1, GameView.getNumberOfWasteCardsToShow(cards("JK"), null));
+        assertEquals(2, GameView.getNumberOfWasteCardsToShow(cards("3S", "4S", "JK"), null));
+        assertEquals(3, GameView.getNumberOfWasteCardsToShow(cards("3S", "4S", "JK", "JK"), null));
+        // joker and invisible card are both see through
+        assertEquals(3, GameView.getNumberOfWasteCardsToShow(cards("3S", "4S", "8S", "JK"), Rank.EIGHT));
+        // joker under the top cards does not matter
+        assertEquals(2, GameView.getNumberOfWasteCardsToShow(cards("JK", "5S", "5H"), null));
+        assertEquals(1, GameView.getNumberOfWasteCardsToShow(cards("JK", "5S"), null));
+    }
+
     private static List<Card> cards(String... cards) {
         return Arrays.stream(cards).map(SerializerUtil::cardFromString).collect(Collectors.toList());
     }

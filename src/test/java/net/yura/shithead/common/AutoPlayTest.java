@@ -152,4 +152,26 @@ public class AutoPlayTest {
         player.getHand().remove(jack);
         assertEquals(Collections.singletonList(three), AutoPlay.findBestVisibleCards(game));
     }
+
+    @Test
+    public void testFindBestVisibleCardsSavesJoker() {
+        ShitheadGame game = new ShitheadGame(Arrays.asList("player1", "player2"));
+        game.playerReady(game.getPlayers().get(0));
+        game.playerReady(game.getPlayers().get(1));
+        game.setCurrentPlayer(0);
+        game.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.NINE, Suit.HEARTS), Card.JOKER)));
+
+        Player player = game.getCurrentPlayer();
+        Card four = Card.getCardByRankSuit(Rank.FOUR, Suit.CLUBS);
+        Card jack = Card.getCardByRankSuit(Rank.JACK, Suit.CLUBS);
+        player.getHand().addAll(Arrays.asList(Card.JOKER, Card.JOKER, four, jack));
+
+        // four can not beat the nine under the joker, jack can, and the jokers are kept for later
+        assertEquals(Collections.singletonList(jack), AutoPlay.findBestVisibleCards(game));
+
+        // only play one joker at a time
+        player.getHand().remove(jack);
+        assertEquals(Collections.singletonList(Card.JOKER), AutoPlay.findBestVisibleCards(game));
+        assertEquals("play hand JK", AutoPlay.getValidGameCommand(game));
+    }
 }

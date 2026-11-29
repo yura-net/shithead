@@ -71,6 +71,9 @@ public class CardImageManager {
     }
 
     private static String getCardName(Card card) {
+        if (card.isJoker()) {
+            return "1z";
+        }
         return "" + card.getRank().toInt() + Character.toLowerCase(card.getSuit().toChar());
     }
 }

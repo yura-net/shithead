@@ -11,6 +11,7 @@ import java.util.Scanner;
 import java.util.function.Consumer;
 import java.util.jar.Attributes;
 import java.util.jar.Manifest;
+import net.yura.cardsengine.Deck;
 import net.yura.cardsengine.Rank;
 import net.yura.lobby.client.PushLobbyClient;
 import net.yura.lobby.mini.GameRenderer;
@@ -148,7 +149,8 @@ public class ShitHeadApplication extends Application implements ActionListener {
                 int numDecks = (Integer)((Spinner)loader.find("numDecks")).getValue();
                 boolean sevenGoLow = ((Button)loader.find("sevenGoLow")).isSelected();
                 Rank invisibleRank = SerializerUtil.rankFromString(((Option)((ComboBox)loader.find("invisibleRank")).getSelectedItem()).getKey());
-                createNewSinglePlayerGame(numPlayers, numDecks, sevenGoLow, invisibleRank);
+                String reverse = ((Option)((ComboBox)loader.find("reverse")).getSelectedItem()).getKey();
+                createNewSinglePlayerGame(numPlayers, numDecks, sevenGoLow, invisibleRank, reverse);
             });
 
             gameSetupLoader.find("gamenameLabel").setVisible(false);
@@ -227,11 +229,15 @@ public class ShitHeadApplication extends Application implements ActionListener {
         frame.repaint();
     }
 
-    private void createNewSinglePlayerGame(int numPlayers, int numDecks, boolean sevenGoLow, Rank invisibleRank) {
+    /**
+     * @param reverse the reverse card option, "joker", a rank e.g. "8", or "none"
+     */
+    private void createNewSinglePlayerGame(int numPlayers, int numDecks, boolean sevenGoLow, Rank invisibleRank, String reverse) {
 
-        ShitheadGame singlePlayerGame = new ShitheadGame(numPlayers, numDecks);
+        ShitheadGame singlePlayerGame = new ShitheadGame(numPlayers, new Deck(numDecks, ShitheadGame.REVERSE_JOKER.equals(reverse) ? ShitheadGame.JOKERS_PER_DECK : 0));
         singlePlayerGame.setSevenGoLow(sevenGoLow);
         singlePlayerGame.setInvisibleRank(invisibleRank);
+        singlePlayerGame.setReverseRank(SerializerUtil.rankFromString(reverse));
         singlePlayerGame.deal();
 
         // TODO maybe we want to use AutoPlay for this also?

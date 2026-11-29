@@ -70,8 +70,11 @@ public class UICard {
             else if (game != null && game.isSevenGoLow() && Rank.SEVEN.equals(card.getRank())) {
                 text = "Go Low";
             }
-            else if (game != null && card.getRank().equals(game.getInvisibleRank())) {
+            else if (game != null && game.getInvisibleRank() != null && game.getInvisibleRank().equals(card.getRank())) {
                 text = "Invisible";
+            }
+            else if (game != null && game.getReverseRank() != null && game.getReverseRank().equals(card.getRank())) {
+                text = "Reverse";
             }
         }
         else {

@@ -49,7 +49,7 @@ public class SerializerUtil {
 
     /**
      * @param s the rank char, as used in card strings, e.g. "8"
-     * @return the rank or null if the string is null or not a rank (e.g. "none")
+     * @return the rank or null if the string is null or not a rank (e.g. "none" or "joker")
      */
     public static Rank rankFromString(String s) {
         return s == null || s.length() != 1 ? null : RANK_MAP.get(s.charAt(0));
@@ -59,6 +59,9 @@ public class SerializerUtil {
      * @see Card#valueOf(String)
      */
     public static Card cardFromString(String s) {
+        if (Card.JOKER.toString().equals(s)) {
+            return Card.JOKER;
+        }
         if (s == null || s.length() != 2) {
             throw new IllegalArgumentException("Card string must be non-null and 2 characters long, but was: " + s);
         }

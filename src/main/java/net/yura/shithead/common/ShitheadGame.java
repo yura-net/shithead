@@ -20,6 +20,15 @@ import java.util.Set;
  */
 public class ShitheadGame {
 
+    /**
+     * game option value for the reverse rule when the jokers reverse the direction of play
+     */
+    public static final String REVERSE_JOKER = "joker";
+    /**
+     * the number of jokers added to each deck when using the joker reverse rule
+     */
+    public static final int JOKERS_PER_DECK = 2;
+
     private Set<Player> playersReady = new HashSet<>();
     private List<Player> players = new ArrayList<>();
     private final Deck deck;
@@ -28,6 +37,8 @@ public class ShitheadGame {
     private int currentPlayer = -1;
     private boolean sevenGoLow = false;
     private Rank invisibleRank;
+    private Rank reverseRank;
+    private boolean reversed = false;
 
     public void setPlayers(List<Player> players) {
         this.players = players;
@@ -201,6 +212,9 @@ public class ShitheadGame {
         int bestRank = Integer.MAX_VALUE;
         Card lowest = null;
         for (Card c : cards) {
+            if (c.isJoker()) {
+                continue;
+            }
             int rank = c.getRank().toInt();
             if (rank >= 3 && rank < bestRank) {
                 bestRank = rank;
@@ -303,9 +317,10 @@ public class ShitheadGame {
 
         if (playerWon) {
             players.remove(player);
-            if (currentPlayer >= players.size()) {
-                currentPlayer = 0;
+            if (reversed) {
+                currentPlayer--;
             }
+            wrapCurrentPlayer();
         } else if (!burned) {
             advanceTurn();
         }
@@ -328,7 +343,13 @@ public class ShitheadGame {
         advanceTurn();
     }
 
+    /**
+     * this is called once for each play, so playing more than one reverse card at once only reverses the direction once
+     */
     private boolean applySpecialRules(Rank rank) {
+        if (isReverse(rank)) {
+            reversed = !reversed;
+        }
         boolean burned = false;
         // Ten burns the pile
         if (rank == Rank.TEN) {
@@ -342,7 +363,7 @@ public class ShitheadGame {
             Rank r2 = wastePile.get(size - 2).getRank();
             Rank r3 = wastePile.get(size - 3).getRank();
             Rank r4 = wastePile.get(size - 4).getRank();
-            if (r1 == r2 && r2 == r3 && r3 == r4) {
+            if (r1 != null && r1 == r2 && r2 == r3 && r3 == r4) {
                 wastePile.clear();
                 burned = true;
             }
@@ -350,8 +371,11 @@ public class ShitheadGame {
         return burned;
     }
 
+    /**
+     * @param rank the rank of the card to play, or null for a joker
+     */
     public boolean isPlayable(Rank rank, Card top) {
-        if (rank == Rank.TWO || rank == Rank.TEN || rank.equals(invisibleRank) || top == null) {
+        if (rank == null || rank == Rank.TWO || rank == Rank.TEN || rank.equals(invisibleRank) || top == null) {
             return true;
         }
         if (sevenGoLow && top.getRank() == Rank.SEVEN) {
@@ -380,22 +404,70 @@ public class ShitheadGame {
     }
 
     /**
+     * @return the rank that reverses the direction of play, or null if only jokers reverse the direction
+     * (jokers are only in the deck when the joker reverse rule is used)
+     */
+    public Rank getReverseRank() {
+        return reverseRank;
+    }
+
+    public void setReverseRank(Rank reverseRank) {
+        this.reverseRank = reverseRank;
+    }
+
+    /**
+     * @param rank the rank of a card, or null for a joker
+     * @return true if playing this card reverses the direction of play, jokers always reverse the direction
+     */
+    public boolean isReverse(Rank rank) {
+        return rank == null || rank.equals(reverseRank);
+    }
+
+    /**
+     * @return true if play is going backwards through the list of players
+     */
+    public boolean isReversed() {
+        return reversed;
+    }
+
+    public void setReversed(boolean reversed) {
+        this.reversed = reversed;
+    }
+
+    /**
      * Returns the card that the next card played must beat.
-     * Invisible cards are skipped as if they were not there,
+     * Invisible cards and jokers are skipped as if they were not there,
      * so this returns the first visible card below them, or null if there is none.
      */
     public Card getTopCard() {
         for (int i = wastePile.size() - 1; i >= 0; i--) {
             Card card = wastePile.get(i);
-            if (!card.getRank().equals(invisibleRank)) {
+            if (!isTransparent(card)) {
                 return card;
             }
         }
         return null;
     }
 
+    /**
+     * @return true if the card can be seen through, so the next player has to beat the card under it
+     */
+    public boolean isTransparent(Card card) {
+        return card.isJoker() || card.getRank().equals(invisibleRank);
+    }
+
     private void advanceTurn() {
-        currentPlayer = (currentPlayer + 1) % players.size();
+        currentPlayer = currentPlayer + (reversed ? -1 : 1);
+        wrapCurrentPlayer();
+    }
+
+    private void wrapCurrentPlayer() {
+        if (currentPlayer < 0) {
+            currentPlayer = players.size() - 1;
+        }
+        else if (currentPlayer >= players.size()) {
+            currentPlayer = 0;
+        }
     }
 
     private void refillHand(Player player) {
@@ -440,12 +512,11 @@ public class ShitheadGame {
 
         if (index != -1) {
             players.remove(index);
-            if (index < currentPlayer) {
-                currentPlayer--;
-            } else if (index == currentPlayer) {
-                if (currentPlayer >= players.size()) {
-                    currentPlayer = 0;
+            if (currentPlayer != -1) {
+                if (index < currentPlayer || (index == currentPlayer && reversed)) {
+                    currentPlayer--;
                 }
+                wrapCurrentPlayer();
             }
         }
     }

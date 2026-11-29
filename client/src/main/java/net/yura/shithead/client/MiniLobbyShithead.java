@@ -88,6 +88,14 @@ public class MiniLobbyShithead implements MiniLobbyGame {
         if (invisibleRank != null) {
             rules.add(invisibleRank.toInt() + " " + strings.getProperty("game.invisible"));
         }
+        String reverse = options.get("reverse");
+        Rank reverseRank = SerializerUtil.rankFromString(reverse);
+        if (reverseRank != null) {
+            rules.add(reverseRank.toInt() + " " + strings.getProperty("game.reverse"));
+        }
+        else if (ShitheadGame.REVERSE_JOKER.equals(reverse)) {
+            rules.add(strings.getProperty("game.joker") + " " + strings.getProperty("game.reverse"));
+        }
         return String.join(", ", rules);
     }
 
@@ -102,7 +110,7 @@ public class MiniLobbyShithead implements MiniLobbyGame {
             int timeout = Integer.parseInt(((Option) ((ComboBox) loader.find("TimeoutValue")).getSelectedItem()).getKey());
 
             Hashtable formData = loader.getFormData();
-            formData.keySet().retainAll(Arrays.asList("sevenGoLow", "invisibleRank"));
+            formData.keySet().retainAll(Arrays.asList("sevenGoLow", "invisibleRank", "reverse"));
             // TODO form data not collecting spinner data, remove when switched to new SwingME version
             formData.put("numDecks", String.valueOf((loader.find("numDecks")).getValue()));
             Game newGame = new Game(gameName, SerializerUtil.optionsToJson(formData), numPlayers, timeout);

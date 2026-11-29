@@ -574,4 +574,194 @@ class ShitheadGameTest {
         game.setWastePile(new ArrayList<>(Arrays.asList(ace, Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS))));
         assertEquals(Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS), game.getTopCard());
     }
+
+    private static ShitheadGame createStartedGame(int numPlayers) {
+        List<String> names = new ArrayList<>();
+        for (int i = 0; i < numPlayers; i++) {
+            names.add("Player " + (i + 1));
+        }
+        // empty deck so hands are not refilled
+        ShitheadGame game = new ShitheadGame(names, new Deck(0));
+        for (Player player : game.getPlayers()) {
+            game.playerReady(player);
+        }
+        game.setCurrentPlayer(0);
+        return game;
+    }
+
+    @Test
+    void testReverseEight_reversesDirection() {
+        ShitheadGame game = createStartedGame(3);
+        game.setReverseRank(Rank.EIGHT);
+        List<Player> players = game.getPlayers();
+        Card eight = Card.getCardByRankSuit(Rank.EIGHT, Suit.HEARTS);
+        players.get(0).getHand().addAll(Arrays.asList(eight, Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS)));
+        Card nine = Card.getCardByRankSuit(Rank.NINE, Suit.HEARTS);
+        players.get(2).getHand().addAll(Arrays.asList(nine, Card.getCardByRankSuit(Rank.ACE, Suit.HEARTS)));
+
+        assertFalse(game.isReversed());
+        assertTrue(game.playCards(Collections.singletonList(eight)));
+        assertTrue(game.isReversed());
+        assertSame(players.get(2), game.getCurrentPlayer(), "after a reverse the previous player should go next");
+
+        // a normal card keeps going in the reversed direction
+        assertTrue(game.playCards(Collections.singletonList(nine)));
+        assertTrue(game.isReversed());
+        assertSame(players.get(1), game.getCurrentPlayer());
+    }
+
+    @Test
+    void testReverseEight_mustStillBeatTopCard() {
+        ShitheadGame game = createStartedGame(3);
+        game.setReverseRank(Rank.EIGHT);
+        game.setWastePile(new ArrayList<>(Collections.singletonList(Card.getCardByRankSuit(Rank.NINE, Suit.SPADES))));
+        Card eight = Card.getCardByRankSuit(Rank.EIGHT, Suit.HEARTS);
+        game.getPlayers().get(0).getHand().addAll(Arrays.asList(eight, Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS)));
+
+        assertFalse(game.playCards(Collections.singletonList(eight)), "a reverse Eight is not playable on a Nine");
+        assertFalse(game.isReversed());
+        // a reverse eight is not invisible
+        game.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.NINE, Suit.SPADES), eight)));
+        assertEquals(eight, game.getTopCard());
+    }
+
+    @Test
+    void testReverseThree_twoReversesGoBackToNormalDirection() {
+        ShitheadGame game = createStartedGame(4);
+        game.setReverseRank(Rank.THREE);
+        List<Player> players = game.getPlayers();
+        Card three1 = Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS);
+        Card three2 = Card.getCardByRankSuit(Rank.THREE, Suit.SPADES);
+        players.get(0).getHand().addAll(Arrays.asList(three1, Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS)));
+        players.get(3).getHand().addAll(Arrays.asList(three2, Card.getCardByRankSuit(Rank.ACE, Suit.HEARTS)));
+
+        assertTrue(game.playCards(Collections.singletonList(three1)));
+        assertSame(players.get(3), game.getCurrentPlayer());
+        assertTrue(game.playCards(Collections.singletonList(three2)));
+        assertFalse(game.isReversed());
+        assertSame(players.get(0), game.getCurrentPlayer());
+    }
+
+    @Test
+    void testReverse_playingMultipleReverseCardsReversesOnce() {
+        ShitheadGame game = createStartedGame(3);
+        game.setReverseRank(Rank.EIGHT);
+        List<Card> eights = Arrays.asList(Card.getCardByRankSuit(Rank.EIGHT, Suit.HEARTS), Card.getCardByRankSuit(Rank.EIGHT, Suit.CLUBS));
+        game.getPlayers().get(0).getHand().addAll(eights);
+        game.getPlayers().get(0).getHand().add(Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS));
+
+        assertTrue(game.playCards(eights));
+        assertTrue(game.isReversed());
+        assertSame(game.getPlayers().get(2), game.getCurrentPlayer());
+    }
+
+    @Test
+    void testReverse_pickUpUsesReversedDirection() {
+        ShitheadGame game = createStartedGame(3);
+        game.setReversed(true);
+        game.pickUpWastePile();
+        assertSame(game.getPlayers().get(2), game.getCurrentPlayer());
+        game.pickUpWastePile();
+        assertSame(game.getPlayers().get(1), game.getCurrentPlayer());
+    }
+
+    @Test
+    void testReverse_ruleDoesNotApplyWhenDisabled() {
+        ShitheadGame game = createStartedGame(3);
+        Card eight = Card.getCardByRankSuit(Rank.EIGHT, Suit.HEARTS);
+        game.getPlayers().get(0).getHand().addAll(Arrays.asList(eight, Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS)));
+
+        assertTrue(game.playCards(Collections.singletonList(eight)));
+        assertFalse(game.isReversed());
+        assertSame(game.getPlayers().get(1), game.getCurrentPlayer());
+    }
+
+    @Test
+    void testReverse_winningPlayerPassesTurnInReversedDirection() {
+        ShitheadGame game = createStartedGame(4);
+        game.setReverseRank(Rank.EIGHT);
+        List<Player> players = new ArrayList<>(game.getPlayers());
+        game.setCurrentPlayer(1);
+        Card eight = Card.getCardByRankSuit(Rank.EIGHT, Suit.HEARTS);
+        players.get(1).getHand().add(eight);
+
+        assertTrue(game.playCards(Collections.singletonList(eight)));
+        assertFalse(game.getPlayers().contains(players.get(1)));
+        assertSame(players.get(0), game.getCurrentPlayer());
+    }
+
+    @Test
+    void testReverse_removeCurrentPlayerWhenReversed() {
+        ShitheadGame game = createStartedGame(3);
+        game.setReversed(true);
+        game.removePlayer("Player 1");
+        assertEquals("Player 3", game.getCurrentPlayer().getName());
+    }
+
+    @Test
+    void testJoker_isPlayableOnAnythingAndReversesDirection() {
+        ShitheadGame game = createStartedGame(3);
+        List<Player> players = game.getPlayers();
+        Card ace = Card.getCardByRankSuit(Rank.ACE, Suit.SPADES);
+        game.setWastePile(new ArrayList<>(Collections.singletonList(ace)));
+        players.get(0).getHand().addAll(Arrays.asList(Card.JOKER, Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS)));
+
+        assertTrue(game.isPlayable(null, ace));
+        assertTrue(game.playCards(Collections.singletonList(Card.JOKER)));
+        assertTrue(game.isReversed());
+        assertSame(players.get(2), game.getCurrentPlayer());
+        assertEquals(Arrays.asList(ace, Card.JOKER), game.getWastePile());
+    }
+
+    @Test
+    void testJoker_nextPlayerMustBeatCardUnderneath() {
+        ShitheadGame game = createStartedGame(3);
+        game.setReverseRank(Rank.EIGHT);
+        Card nine = Card.getCardByRankSuit(Rank.NINE, Suit.SPADES);
+        game.setWastePile(new ArrayList<>(Arrays.asList(nine, Card.JOKER, Card.JOKER)));
+        assertEquals(nine, game.getTopCard());
+        assertFalse(game.isPlayable(Rank.FOUR, game.getTopCard()));
+        assertTrue(game.isPlayable(Rank.JACK, game.getTopCard()));
+
+        game.setWastePile(new ArrayList<>(Collections.singletonList(Card.JOKER)));
+        assertNull(game.getTopCard());
+    }
+
+    @Test
+    void testJoker_fourJokersDoNotBurn() {
+        ShitheadGame game = createStartedGame(3);
+        Card king = Card.getCardByRankSuit(Rank.KING, Suit.SPADES);
+        game.setWastePile(new ArrayList<>(Arrays.asList(king, Card.JOKER, Card.JOKER)));
+        List<Card> jokers = Arrays.asList(Card.JOKER, Card.JOKER);
+        game.getPlayers().get(0).getHand().addAll(jokers);
+        game.getPlayers().get(0).getHand().add(Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS));
+
+        assertTrue(game.playCards(jokers));
+        assertEquals(5, game.getWastePile().size(), "jokers should not burn the pile");
+        assertEquals(king, game.getTopCard());
+        assertTrue(game.isReversed());
+    }
+
+    @Test
+    void testJoker_canNotBeMixedWithOtherCards() {
+        ShitheadGame game = createStartedGame(3);
+        Card ace = Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS);
+        game.getPlayers().get(0).getHand().addAll(Arrays.asList(Card.JOKER, ace));
+        assertFalse(game.playCards(Arrays.asList(Card.JOKER, ace)));
+        assertFalse(game.playCards(Arrays.asList(ace, Card.JOKER)));
+    }
+
+    @Test
+    void testJoker_dealAndChooseFirstPlayerWithJokers() {
+        // 2 decks with jokers and 5 players, jokers are often in the upcards
+        for (int i = 0; i < 20; i++) {
+            ShitheadGame game = new ShitheadGame(5, new Deck(2, ShitheadGame.JOKERS_PER_DECK));
+            game.deal();
+            for (Player player : game.getPlayers()) {
+                game.playerReady(player);
+            }
+            assertNotNull(game.getCurrentPlayer());
+        }
+        assertNull(ShitheadGame.findLowestStartCard(Arrays.asList(Card.JOKER, Card.JOKER)));
+    }
 }

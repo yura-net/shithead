@@ -44,6 +44,12 @@ public class GameSerializer extends JsonSerializer<ShitheadGame> {
         if (game.getInvisibleRank() != null) {
             gen.writeStringField("invisibleRank", String.valueOf(game.getInvisibleRank().toChar()));
         }
+        if (game.getReverseRank() != null) {
+            gen.writeStringField("reverseRank", String.valueOf(game.getReverseRank().toChar()));
+        }
+        if (game.isReversed()) {
+            gen.writeBooleanField("reversed", true);
+        }
         gen.writeEndObject();
     }
 

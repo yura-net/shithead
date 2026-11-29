@@ -1,5 +1,6 @@
 package net.yura.shithead.server;
 
+import net.yura.cardsengine.Deck;
 import net.yura.lobby.server.AbstractTurnBasedServerGame;
 import net.yura.lobby.server.LobbySession;
 import net.yura.shithead.common.AutoPlay;
@@ -33,9 +34,11 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
         // TODO may need to shuffle the players
         Map<String, String> options = SerializerUtil.optionsFromJson(startGameOptions);
         int numDecks = options.containsKey("numDecks") ? Integer.parseInt(options.get("numDecks")) : 1;
-        game = new ShitheadGame(Arrays.asList(players), numDecks);
+        String reverse = options.get("reverse");
+        game = new ShitheadGame(Arrays.asList(players), new Deck(numDecks, ShitheadGame.REVERSE_JOKER.equals(reverse) ? ShitheadGame.JOKERS_PER_DECK : 0));
         game.setSevenGoLow("true".equals(options.get("sevenGoLow")));
         game.setInvisibleRank(SerializerUtil.rankFromString(options.get("invisibleRank")));
+        game.setReverseRank(SerializerUtil.rankFromString(reverse));
         game.deal();
         // we are in re-arrange mode, anyone can go
 

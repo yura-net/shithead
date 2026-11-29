@@ -1,0 +1,83 @@
+// Copied from the net.yura:playing-cards 1.0.0 library (LGPL 3.0)
+// https://sourceforge.net/p/lobby/code/HEAD/tree/trunk/src_blackjack/net/yura/cardsengine/
+// Updated to support jokers
+package net.yura.cardsengine;
+
+import java.util.Vector;
+
+public class Hand {
+
+    private final Deck deck;
+    private final Vector<Card> visibleCards = new Vector<>();
+    private final Vector<Card> hiddenCards = new Vector<>();
+
+    public Hand(Deck deck) {
+        this.deck = deck;
+    }
+
+    public Deck getDeck() {
+        return deck;
+    }
+
+    public Card[] getVisibleCards() {
+        return visibleCards.toArray(new Card[0]);
+    }
+
+    public Card[] getHiddenCards() {
+        return hiddenCards.toArray(new Card[0]);
+    }
+
+    public Card dealHiddenCard() throws CardDeckEmptyException {
+        return addHiddenCard(deck.dealCard());
+    }
+
+    public Card dealVisibleCard() throws CardDeckEmptyException {
+        return addVisibleCard(deck.dealCard());
+    }
+
+    public Card addHiddenCard(Card card) {
+        hiddenCards.addElement(card);
+        return card;
+    }
+
+    public Card addVisibleCard(Card card) {
+        visibleCards.addElement(card);
+        return card;
+    }
+
+    public Card removeTopHiddenCard() {
+        return hiddenCards.remove(hiddenCards.size() - 1);
+    }
+
+    public Card removeTopVisibleCard() {
+        return visibleCards.remove(visibleCards.size() - 1);
+    }
+
+    @Override
+    public String toString() {
+        return "visible:" + visibleCards + (hiddenCards.isEmpty() ? "" : " hidden:" + hiddenCards);
+    }
+
+    /**
+     * @param rank the rank to look for, or null to look for a joker
+     */
+    public boolean hiddenContains(Rank rank) {
+        return searchForRank(hiddenCards, rank);
+    }
+
+    /**
+     * @param rank the rank to look for, or null to look for a joker
+     */
+    public boolean visibleContains(Rank rank) {
+        return searchForRank(visibleCards, rank);
+    }
+
+    private boolean searchForRank(Vector<Card> cards, Rank rank) {
+        for (Card card : cards) {
+            if (rank == null ? card.getRank() == null : rank.equals(card.getRank())) {
+                return true;
+            }
+        }
+        return false;
+    }
+}

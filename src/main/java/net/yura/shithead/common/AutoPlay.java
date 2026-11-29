@@ -22,7 +22,7 @@ public class AutoPlay {
 
         for (Card card : source) {
             if (game.isPlayable(card.getRank(), topCard)) {
-                if (card.getRank() == Rank.TWO || card.getRank().equals(game.getInvisibleRank())) {
+                if (card.getRank() == Rank.TWO || game.isTransparent(card)) {
                     if (bestPriorityCard == null || AcesHighCardComparator.getRankValue(card.getRank()) < AcesHighCardComparator.getRankValue(bestPriorityCard.getRank())) {
                         bestPriorityCard = card;
                     }
@@ -45,9 +45,8 @@ public class AutoPlay {
             return Collections.emptyList();
         }
 
-        // two/ten/ace (and invisible card) are the best cards that go on all cards, we wont want to give them away if we have 2
-        if (bestCard.getRank() != Rank.TWO && bestCard.getRank() != Rank.TEN && bestCard.getRank() != Rank.ACE &&
-                !bestCard.getRank().equals(game.getInvisibleRank())) {
+        // two/ten/ace (and invisible card and joker) are the best cards that go on all cards, we wont want to give them away if we have 2
+        if (bestCard.getRank() != Rank.TWO && bestCard.getRank() != Rank.TEN && bestCard.getRank() != Rank.ACE && !game.isTransparent(bestCard)) {
             List<Card> cardsToPlay = new ArrayList<>();
 
             Player player = game.getCurrentPlayer();

@@ -231,21 +231,21 @@ public class GameView extends Panel {
     /**
      * How many cards from the top of the waste pile need to be spread out so their rank can be seen.
      * 1 means just the top card, e.g. 3, 4, 8, 8 with invisible 8 returns 3 (the 4, 8 and 8).
-     * If there are invisible cards on top, this is those cards and the one card under them that the next player has to beat
+     * If there are invisible cards (or jokers) on top, this is those cards and the one card under them that the next player has to beat
      * (a burn can not happen with an invisible card in the sequence, so any more cards of that rank do not matter),
      * otherwise this is the top card and any other cards of that same rank under it, so you can see how many there are.
      */
     static int getNumberOfWasteCardsToShow(List<Card> wastePile, Rank invisibleRank) {
         int size = wastePile.size();
         int count = 1;
-        while (count < size && wastePile.get(size - count).getRank().equals(invisibleRank)) {
+        while (count < size && (wastePile.get(size - count).isJoker() || wastePile.get(size - count).getRank().equals(invisibleRank))) {
             count++;
         }
         if (count > 1) {
             return count;
         }
         Rank rank = wastePile.get(size - count).getRank();
-        while (count < size && wastePile.get(size - count - 1).getRank().equals(rank)) {
+        while (count < size && rank.equals(wastePile.get(size - count - 1).getRank())) {
             count++;
         }
         return count;
