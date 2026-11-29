@@ -27,6 +27,7 @@ public class ShitheadGame {
 
     private int currentPlayer = -1;
     private boolean sevenGoLow = false;
+    private Rank invisibleRank;
 
     public void setPlayers(List<Player> players) {
         this.players = players;
@@ -270,8 +271,7 @@ public class ShitheadGame {
         }
 
         // --- Validation for game rules ---
-        Card top = wastePile.isEmpty() ? null : wastePile.get(wastePile.size() - 1);
-        if (!isPlayable(rank, top)) {
+        if (!isPlayable(rank, getTopCard())) {
             if (sourcePile == player.getDowncards()) {
                 // Penalty for invalid down-card play
                 // We must remove the card from downcards and add it to hand before picking up pile
@@ -351,7 +351,7 @@ public class ShitheadGame {
     }
 
     public boolean isPlayable(Rank rank, Card top) {
-        if (rank == Rank.TWO || rank == Rank.TEN || top == null) {
+        if (rank == Rank.TWO || rank == Rank.TEN || rank.equals(invisibleRank) || top == null) {
             return true;
         }
         if (sevenGoLow && top.getRank() == Rank.SEVEN) {
@@ -366,6 +366,32 @@ public class ShitheadGame {
 
     public void setSevenGoLow(boolean sevenGoLow) {
         this.sevenGoLow = sevenGoLow;
+    }
+
+    /**
+     * @return the rank that is invisible (also known as transparent or glass), or null if no rank is invisible
+     */
+    public Rank getInvisibleRank() {
+        return invisibleRank;
+    }
+
+    public void setInvisibleRank(Rank invisibleRank) {
+        this.invisibleRank = invisibleRank;
+    }
+
+    /**
+     * Returns the card that the next card played must beat.
+     * Invisible cards are skipped as if they were not there,
+     * so this returns the first visible card below them, or null if there is none.
+     */
+    public Card getTopCard() {
+        for (int i = wastePile.size() - 1; i >= 0; i--) {
+            Card card = wastePile.get(i);
+            if (!card.getRank().equals(invisibleRank)) {
+                return card;
+            }
+        }
+        return null;
     }
 
     private void advanceTurn() {
@@ -466,8 +492,7 @@ public class ShitheadGame {
                 throw new IllegalArgumentException("Card is not the top card of the deck.");
             }
 
-            Card top = wastePile.isEmpty() ? null : wastePile.get(wastePile.size() - 1);
-            if (isPlayable(card.getRank(), top)) {
+            if (isPlayable(card.getRank(), getTopCard())) {
                 wastePile.add(card);
                 boolean burned = applySpecialRules(card.getRank());
                 if (!burned) {

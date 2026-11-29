@@ -18,6 +18,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import net.yura.cardsengine.Card;
+import net.yura.cardsengine.Rank;
 import org.apache.commons.collections4.iterators.ReverseListIterator;
 
 public class GameView extends Panel {
@@ -184,22 +185,20 @@ public class GameView extends Panel {
             int stackHeightWaste = CardImageManager.cardHeight + (Math.min(wastePileSize, 3) - 1) * padding;
             int yStartWaste = Math.min(lowestY - stackHeightWaste, centerY - stackHeightWaste / 2);
             List<UICard> existingWasteUiCards = deckAndWasteUICards.stream().filter(c -> c.getLocation() == CardLocation.WASTE).collect(Collectors.toList());
+            int cardsToShow = getNumberOfWasteCardsToShow(wastePile, game.getInvisibleRank());
             for (int i = 0; i < wastePileSize; i++) {
                 Card card = wastePile.get(i);
 
                 UICard wastePileCard = getUICard(available, existingWasteUiCards, card, CardLocation.WASTE, true);
                 wastePileCard.setPosition(centerX + padding / 2, yStartWaste);
-                if (i < (wastePileSize - 3)) {
+                if (i >= wastePileSize - cardsToShow) {
+                    yStartWaste = yStartWaste + CardImageManager.cardHeight / 10;
+                }
+                else if (i < (wastePileSize - 3)) {
                     yStartWaste = yStartWaste + dip;
                 }
                 else {
-                    if ((i == (wastePileSize - 3) && card.getRank() == wastePile.get(wastePileSize - 1).getRank() && wastePile.get(wastePileSize - 2).getRank() == wastePile.get(wastePileSize - 1).getRank()) ||
-                        (i == (wastePileSize - 2) && card.getRank() == wastePile.get(wastePileSize - 1).getRank())) {
-                        yStartWaste = yStartWaste + CardImageManager.cardHeight / 10;
-                    }
-                    else {
-                        yStartWaste = yStartWaste + padding;
-                    }
+                    yStartWaste = yStartWaste + padding;
                 }
             }
         }
@@ -227,6 +226,25 @@ public class GameView extends Panel {
         }
 
         Animation.registerAnimated(this);
+    }
+
+    /**
+     * How many cards from the top of the waste pile need to be spread out so their rank can be seen.
+     * 1 means just the top card, e.g. 3, 4, 8, 8 with invisible 8 returns 3 (the 4, 8 and 8).
+     * This includes any invisible cards on top, the card under them that the next player has to beat,
+     * and any other cards of that same rank under it, so you can see how many there are.
+     */
+    static int getNumberOfWasteCardsToShow(List<Card> wastePile, Rank invisibleRank) {
+        int size = wastePile.size();
+        int count = 1;
+        while (count < size && wastePile.get(size - count).getRank().equals(invisibleRank)) {
+            count++;
+        }
+        Rank rank = wastePile.get(size - count).getRank();
+        while (count < size && wastePile.get(size - count - 1).getRank().equals(rank)) {
+            count++;
+        }
+        return count;
     }
 
     static List<UICard> getUnusedCards(List<UICard> oldUICards, List<Card> currentCards) {
@@ -273,7 +291,7 @@ public class GameView extends Panel {
         hand.isLocalPlayer = isLocalPlayer;
         hand.setWaitingForInput(game.isRearranging() ? !game.getPlayersReady().contains(player) : game.getCurrentPlayer() == player);
 
-        Card top = game.getWastePile().isEmpty() ? null : game.getWastePile().get(game.getWastePile().size() - 1);
+        Card top = game.getTopCard();
 
         // find as many available (not in use) UICards at the start, so we can reuse these when we need a new UICard
         List<UICard> oldDownUiCards = hand.getUiCards(CardLocation.DOWN_CARDS);

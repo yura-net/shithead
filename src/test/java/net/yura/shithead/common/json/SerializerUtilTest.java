@@ -2,6 +2,7 @@ package net.yura.shithead.common.json;
 
 import net.yura.cardsengine.Card;
 import net.yura.cardsengine.Deck;
+import net.yura.cardsengine.Rank;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import org.junit.jupiter.api.BeforeEach;
@@ -109,6 +110,30 @@ public class SerializerUtilTest {
         String jsonSnapshot = loadResourceAsString("/testgame.json");
         ShitheadGame deserialized = SerializerUtil.fromJSON(jsonSnapshot);
         assertFalse(deserialized.isSevenGoLow());
+    }
+
+    @Test
+    public void testInvisibleRankDeserializationRoundtrip() throws Exception {
+        game.setInvisibleRank(Rank.EIGHT);
+        String json = SerializerUtil.toJSON(game, null);
+        assertTrue(json.contains("\"invisibleRank\" : \"8\""), "Expected invisibleRank to be 8 in serialized JSON");
+        ShitheadGame deserialized = SerializerUtil.fromJSON(json);
+        assertEquals(Rank.EIGHT, deserialized.getInvisibleRank());
+    }
+
+    @Test
+    public void testInvisibleRankDefaultIsNullAfterDeserialization() throws IOException {
+        String jsonSnapshot = loadResourceAsString("/testgame.json");
+        ShitheadGame deserialized = SerializerUtil.fromJSON(jsonSnapshot);
+        assertNull(deserialized.getInvisibleRank());
+    }
+
+    @Test
+    public void testRankFromString() {
+        assertEquals(Rank.THREE, SerializerUtil.rankFromString("3"));
+        assertEquals(Rank.EIGHT, SerializerUtil.rankFromString("8"));
+        assertNull(SerializerUtil.rankFromString("none"));
+        assertNull(SerializerUtil.rankFromString(null));
     }
 
     @Test

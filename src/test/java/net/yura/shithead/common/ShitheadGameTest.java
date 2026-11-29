@@ -7,6 +7,8 @@ import net.yura.cardsengine.Rank;
 import net.yura.cardsengine.Suit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Stack;
@@ -453,5 +455,123 @@ class ShitheadGameTest {
         p1.getUpcards().add(Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS));
 
         assertTrue(game.playCards(Collections.singletonList(king)), "A King should be playable on a Seven when sevenGoLow is disabled");
+    }
+
+    @Test
+    void testInvisibleThree_threeIsPlayableOnAnything() {
+        game.setInvisibleRank(Rank.THREE);
+        game.playerReady(p1);
+        game.playerReady(p2);
+
+        game.setWastePile(new ArrayList<>(Collections.singletonList(Card.getCardByRankSuit(Rank.ACE, Suit.SPADES))));
+
+        Card three = Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS);
+        p1.getHand().add(three);
+        p1.getUpcards().add(Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS));
+
+        assertTrue(game.playCards(Collections.singletonList(three)), "A Three should be playable on an Ace when Three is invisible");
+        assertEquals(2, game.getWastePile().size());
+        assertEquals(Card.getCardByRankSuit(Rank.ACE, Suit.SPADES), game.getTopCard());
+    }
+
+    @Test
+    void testInvisibleThree_nextPlayerMustBeatCardUnderneath() {
+        game.setInvisibleRank(Rank.THREE);
+        game.playerReady(p1);
+        game.playerReady(p2);
+
+        game.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.NINE, Suit.SPADES), Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS))));
+
+        Card four = Card.getCardByRankSuit(Rank.FOUR, Suit.HEARTS);
+        Card jack = Card.getCardByRankSuit(Rank.JACK, Suit.HEARTS);
+        p1.getHand().addAll(Arrays.asList(four, jack));
+        p1.getUpcards().add(Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS));
+
+        assertFalse(game.playCards(Collections.singletonList(four)), "A Four should NOT beat a Nine hidden under an invisible Three");
+        assertTrue(game.playCards(Collections.singletonList(jack)), "A Jack should beat a Nine hidden under an invisible Three");
+    }
+
+    @Test
+    void testInvisibleThree_multipleThreesAreAllSkipped() {
+        game.setInvisibleRank(Rank.THREE);
+
+        game.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.SEVEN, Suit.SPADES),
+                Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS), Card.getCardByRankSuit(Rank.THREE, Suit.CLUBS))));
+
+        assertEquals(Card.getCardByRankSuit(Rank.SEVEN, Suit.SPADES), game.getTopCard());
+    }
+
+    @Test
+    void testInvisibleThree_onlyThreesMeansAnyCardIsPlayable() {
+        game.setInvisibleRank(Rank.THREE);
+        game.setWastePile(new ArrayList<>(Collections.singletonList(Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS))));
+
+        assertNull(game.getTopCard());
+        assertTrue(game.isPlayable(Rank.FOUR, game.getTopCard()));
+    }
+
+    @Test
+    void testInvisibleThree_sevenGoLowStillAppliesUnderThree() {
+        game.setInvisibleRank(Rank.THREE);
+        game.setSevenGoLow(true);
+        game.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.SEVEN, Suit.SPADES), Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS))));
+
+        assertTrue(game.isPlayable(Rank.FIVE, game.getTopCard()));
+        assertFalse(game.isPlayable(Rank.NINE, game.getTopCard()));
+    }
+
+    @Test
+    void testInvisibleThree_fourThreesBurnThePile() {
+        game.setInvisibleRank(Rank.THREE);
+        game.playerReady(p1);
+        game.playerReady(p2);
+
+        game.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.KING, Suit.SPADES),
+                Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS), Card.getCardByRankSuit(Rank.THREE, Suit.CLUBS))));
+
+        List<Card> threes = Arrays.asList(Card.getCardByRankSuit(Rank.THREE, Suit.SPADES), Card.getCardByRankSuit(Rank.THREE, Suit.DIAMONDS));
+        p1.getHand().addAll(threes);
+        p1.getUpcards().add(Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS));
+
+        assertTrue(game.playCards(threes));
+        assertEquals(0, game.getWastePile().size(), "Four Threes should burn the pile");
+    }
+
+    @Test
+    void testInvisibleThree_ruleDoesNotApplyWhenDisabled() {
+        game.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.NINE, Suit.SPADES), Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS))));
+
+        assertEquals(Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS), game.getTopCard());
+        assertTrue(game.isPlayable(Rank.FOUR, game.getTopCard()));
+        assertFalse(game.isPlayable(Rank.THREE, Card.getCardByRankSuit(Rank.NINE, Suit.SPADES)));
+    }
+
+    @Test
+    void testInvisibleEight_nextPlayerMustBeatCardUnderneath() {
+        game.setInvisibleRank(Rank.EIGHT);
+        game.playerReady(p1);
+        game.playerReady(p2);
+
+        game.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.QUEEN, Suit.SPADES), Card.getCardByRankSuit(Rank.EIGHT, Suit.HEARTS))));
+
+        Card nine = Card.getCardByRankSuit(Rank.NINE, Suit.HEARTS);
+        Card king = Card.getCardByRankSuit(Rank.KING, Suit.HEARTS);
+        p1.getHand().addAll(Arrays.asList(nine, king));
+        p1.getUpcards().add(Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS));
+
+        assertFalse(game.playCards(Collections.singletonList(nine)), "A Nine should NOT beat a Queen hidden under an invisible Eight");
+        assertTrue(game.playCards(Collections.singletonList(king)), "A King should beat a Queen hidden under an invisible Eight");
+    }
+
+    @Test
+    void testInvisibleEight_eightIsPlayableOnAnythingAndThreeIsNormal() {
+        game.setInvisibleRank(Rank.EIGHT);
+        Card ace = Card.getCardByRankSuit(Rank.ACE, Suit.SPADES);
+
+        assertTrue(game.isPlayable(Rank.EIGHT, ace));
+        assertFalse(game.isPlayable(Rank.THREE, ace));
+
+        game.setWastePile(new ArrayList<>(Arrays.asList(ace, Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS))));
+        assertEquals(Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS), game.getTopCard());
     }
 }

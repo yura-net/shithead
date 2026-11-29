@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
 import net.yura.cardsengine.Card;
 import net.yura.cardsengine.Deck;
+import net.yura.cardsengine.Rank;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import java.io.IOException;
@@ -45,6 +46,7 @@ public class GameDeserializer extends StdDeserializer<ShitheadGame> {
         List<Card> deckCards = null;
         List<Card> wastePile = null;
         boolean sevenGoLow = false;
+        Rank invisibleRank = null;
 
         while (jp.nextToken() != JsonToken.END_OBJECT) {
             String fieldName = jp.getCurrentName();
@@ -62,6 +64,8 @@ public class GameDeserializer extends StdDeserializer<ShitheadGame> {
                 wastePile = readCardsOrCount(jp);
             } else if ("sevenGoLow".equals(fieldName)) {
                 sevenGoLow = jp.getBooleanValue();
+            } else if ("invisibleRank".equals(fieldName)) {
+                invisibleRank = SerializerUtil.rankFromString(jp.getText());
             } else {
                 jp.skipChildren();
             }
@@ -98,6 +102,7 @@ public class GameDeserializer extends StdDeserializer<ShitheadGame> {
         game.setPlayers(players);
         game.setWastePile(wastePile);
         game.setSevenGoLow(sevenGoLow);
+        game.setInvisibleRank(invisibleRank);
 
         // Set the current player index
         if (currentPlayerName != null) {

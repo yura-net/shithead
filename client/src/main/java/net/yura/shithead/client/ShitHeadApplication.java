@@ -11,6 +11,7 @@ import java.util.Scanner;
 import java.util.function.Consumer;
 import java.util.jar.Attributes;
 import java.util.jar.Manifest;
+import net.yura.cardsengine.Rank;
 import net.yura.lobby.client.PushLobbyClient;
 import net.yura.lobby.mini.GameRenderer;
 import net.yura.lobby.mini.MiniLobbyClient;
@@ -24,6 +25,7 @@ import net.yura.mobile.gui.border.BackgroundBorder;
 import net.yura.mobile.gui.border.Border;
 import net.yura.mobile.gui.border.EdgeToEdgeBorder;
 import net.yura.mobile.gui.components.Button;
+import net.yura.mobile.gui.components.ComboBox;
 import net.yura.mobile.gui.components.Frame;
 import net.yura.mobile.gui.components.OptionPane;
 import net.yura.mobile.gui.components.Panel;
@@ -32,6 +34,7 @@ import net.yura.mobile.gui.components.TextComponent;
 import net.yura.mobile.gui.components.Window;
 import net.yura.mobile.gui.layout.XULLoader;
 import net.yura.mobile.logging.Logger;
+import net.yura.mobile.util.Option;
 import net.yura.mobile.util.Properties;
 import net.yura.shithead.common.AutoPlay;
 import net.yura.shithead.common.CommandParser;
@@ -144,7 +147,8 @@ public class ShitHeadApplication extends Application implements ActionListener {
                 int numPlayers = (Integer)players.getValue();
                 int numDecks = (Integer)((Spinner)loader.find("numDecks")).getValue();
                 boolean sevenGoLow = ((Button)loader.find("sevenGoLow")).isSelected();
-                createNewSinglePlayerGame(numPlayers, numDecks, sevenGoLow);
+                Rank invisibleRank = SerializerUtil.rankFromString(((Option)((ComboBox)loader.find("invisibleRank")).getSelectedItem()).getKey());
+                createNewSinglePlayerGame(numPlayers, numDecks, sevenGoLow, invisibleRank);
             });
 
             gameSetupLoader.find("gamenameLabel").setVisible(false);
@@ -223,10 +227,11 @@ public class ShitHeadApplication extends Application implements ActionListener {
         frame.repaint();
     }
 
-    private void createNewSinglePlayerGame(int numPlayers, int numDecks, boolean sevenGoLow) {
+    private void createNewSinglePlayerGame(int numPlayers, int numDecks, boolean sevenGoLow, Rank invisibleRank) {
 
         ShitheadGame singlePlayerGame = new ShitheadGame(numPlayers, numDecks);
         singlePlayerGame.setSevenGoLow(sevenGoLow);
+        singlePlayerGame.setInvisibleRank(invisibleRank);
         singlePlayerGame.deal();
 
         // TODO maybe we want to use AutoPlay for this also?
