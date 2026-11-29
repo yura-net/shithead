@@ -374,6 +374,71 @@ class CardTest {
         assertTrue(Modifier.isFinal(Card.class.getModifiers()), "Card must be final so no subclass can make more instances");
     }
 
+    // ---------------- extra jokers ----------------
+
+    private static final Card GREEN_JOKER = Card.createJoker('G', "Green Joker", 0x008000);
+    private static final Card BLUE_JOKER = Card.createJoker('U', "Blue Joker", 0x0000FF);
+
+    @Test
+    void testStandardJokersAreCreatedTheSameWay() {
+        assertSame(Card.BLACK_JOKER, Card.createJoker('B', "Black Joker", Suit.BLACK));
+        assertSame(Card.RED_JOKER, Card.createJoker('R', "Red Joker", Suit.RED));
+    }
+
+    @Test
+    void testExtraJokers() {
+        for (Card joker : Arrays.asList(GREEN_JOKER, BLUE_JOKER)) {
+            assertTrue(joker.isJoker());
+            assertNull(joker.getRank());
+            assertNull(joker.getSuit());
+            assertFalse(joker.isRed());
+            assertSame(joker, Card.valueOf(joker.toString()));
+        }
+        assertEquals("GJ", GREEN_JOKER.toString());
+        assertEquals("UJ", BLUE_JOKER.toString());
+        assertEquals("Green Joker", GREEN_JOKER.toDisplayString());
+        assertEquals(0x008000, GREEN_JOKER.getColor());
+        assertEquals(0x0000FF, BLUE_JOKER.getColor());
+        // the standard jokers are not changed
+        assertEquals(2, Card.JOKERS.length);
+    }
+
+    @Test
+    void testExtraJokersAreSingleInstances() {
+        assertSame(GREEN_JOKER, Card.createJoker('G', "Green Joker", 0x008000));
+        assertSame(GREEN_JOKER, Card.valueOf("GJ"));
+        assertNotSame(GREEN_JOKER, BLUE_JOKER);
+        assertNotEquals(GREEN_JOKER, BLUE_JOKER);
+        assertNotEquals(GREEN_JOKER, Card.RED_JOKER);
+        assertEquals(GREEN_JOKER, GREEN_JOKER);
+
+        Set<Integer> hashCodes = new HashSet<>();
+        for (Card card : allCards()) {
+            hashCodes.add(card.hashCode());
+        }
+        assertFalse(hashCodes.contains(GREEN_JOKER.hashCode()), "extra jokers get their own hash code");
+        assertNotEquals(GREEN_JOKER.hashCode(), BLUE_JOKER.hashCode());
+    }
+
+    @Test
+    void testCreateJokerInvalid() {
+        // a different joker can not reuse a char
+        assertThrows(IllegalArgumentException.class, () -> Card.createJoker('R', "Another Red Joker", Suit.RED));
+        assertThrows(IllegalArgumentException.class, () -> Card.createJoker('G', "Green Joker", 0x00FF00));
+        assertThrows(IllegalArgumentException.class, () -> Card.createJoker(' ', "Blank Joker", Suit.BLACK));
+        assertThrows(IllegalArgumentException.class, () -> Card.createJoker('Z', null, Suit.BLACK));
+        assertThrows(IllegalArgumentException.class, () -> Card.valueOf("ZJ"));
+    }
+
+    @Test
+    void testJokerCharsCanBeTheSameAsRankChars() {
+        // jokers end with J and no suit can be J, so 'A' can be used for a joker without clashing with any ace
+        Card aJoker = Card.createJoker('A', "Ace Joker", Suit.BLACK);
+        assertSame(aJoker, Card.valueOf("AJ"));
+        assertNotSame(aJoker, Card.valueOf("AS"));
+        assertTrue(aJoker.isJoker());
+    }
+
     private static class ExtraRank2 extends Rank {
         ExtraRank2(String name, int number, char charv) {
             super(name, number, charv);

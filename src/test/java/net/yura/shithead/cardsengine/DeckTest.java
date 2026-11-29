@@ -425,4 +425,33 @@ class DeckTest {
         deck.setSuitColor(Suit.CLUBS, ExtraSuit.GREEN);
         assertEquals(new HashSet<>(Arrays.asList(Suit.RED, Suit.BLACK, ExtraSuit.BLUE, ExtraSuit.GREEN)), colors(deck));
     }
+
+    @Test
+    void testDeckWithFourDifferentJokers() throws CardDeckEmptyException {
+        Card green = Card.createJoker('G', "Green Joker", 0x008000);
+        Card blue = Card.createJoker('U', "Blue Joker", 0x0000FF);
+        Card[] jokers = {Card.BLACK_JOKER, Card.RED_JOKER, green, blue};
+        Deck deck = new Deck(2, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS, jokers);
+        assertEquals(2 * 56, deck.getCards().size());
+        Map<Card, Integer> counts = countCards(deck.getCards());
+        for (Card joker : jokers) {
+            assertEquals(2, counts.get(joker).intValue());
+        }
+        assertEquals(8, deck.getCards().stream().filter(Card::isJoker).count());
+        assertEquals(0x008000, deck.getColor(green));
+
+        deck.shuffle();
+        assertEquals(counts, countCards(dealAll(deck)));
+    }
+
+    @Test
+    void testDeckJokersMustBeJokers() {
+        Card[] notJokers = {Card.getCardByRankSuit(Rank.ACE, Suit.SPADES)};
+        assertThrows(IllegalArgumentException.class, () -> new Deck(1, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS, notJokers));
+    }
+
+    @Test
+    void testJokersPerDeckIsTheSameAsStandardJokers() {
+        assertEquals(new Deck(2, 3).getCards(), new Deck(2, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS, new Card[] {Card.BLACK_JOKER, Card.RED_JOKER, Card.BLACK_JOKER}).getCards());
+    }
 }

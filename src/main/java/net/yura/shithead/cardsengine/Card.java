@@ -13,23 +13,56 @@ import java.util.Map;
  */
 public final class Card {
 
+    private static final Map<String, Card> cards = new HashMap<>();
+    private static int nextId = 1;
+
     /**
      * Jokers have no rank and no suit, there is a black and a red joker.
      */
-    public static final Card BLACK_JOKER = new Card(null, null, 1);
-    public static final Card RED_JOKER = new Card(null, null, 2);
+    public static final Card BLACK_JOKER = createJoker('B', "Black Joker", Suit.BLACK);
+    public static final Card RED_JOKER = createJoker('R', "Red Joker", Suit.RED);
     public static final Card[] JOKERS = {BLACK_JOKER, RED_JOKER};
-
-    private static final Map<String, Card> cards = new HashMap<>();
 
     private final Rank rank;
     private final Suit suit;
     private final int id;
+    // only used by jokers
+    private final char jokerChar;
+    private final String jokerName;
+    private final int jokerColor;
 
-    private Card(Rank r, Suit s, int id) {
+    private Card(Rank r, Suit s, char jokerChar, String jokerName, int jokerColor) {
         suit = s;
         rank = r;
-        this.id = id;
+        this.jokerChar = jokerChar;
+        this.jokerName = jokerName;
+        this.jokerColor = jokerColor;
+        id = nextId++;
+    }
+
+    /**
+     * Very rarely needed, most games should only use {@link #BLACK_JOKER} and {@link #RED_JOKER}.
+     * Get or create an extra joker, for decks that have more than 2 different jokers,
+     * calling this again with the same values returns the same joker.
+     * @param charv the joker is written as this char followed by 'J', e.g. 'G' is "GJ" (B and R are used by the black and red joker)
+     * @param color the colour as 0xRRGGBB
+     * @throws IllegalArgumentException if a different joker already uses this char, or the char can not be used
+     * @see Deck#Deck(int, Suit[], Rank[], Card[]) to make a deck with these jokers
+     */
+    public static synchronized Card createJoker(char charv, String name, int color) {
+        if (name == null || Character.isWhitespace(charv)) {
+            throw new IllegalArgumentException("can not create joker " + name + " with char '" + charv + "'");
+        }
+        String key = charv + "J";
+        Card joker = cards.get(key);
+        if (joker == null) {
+            joker = new Card(null, null, charv, name, color);
+            cards.put(key, joker);
+        }
+        else if (!name.equals(joker.jokerName) || color != joker.jokerColor) {
+            throw new IllegalArgumentException("char '" + charv + "' is already used by " + joker.jokerName);
+        }
+        return joker;
     }
 
     /**
@@ -40,8 +73,13 @@ public final class Card {
         if (value == null || value.length() != 2) {
             throw new IllegalArgumentException("card string must be 2 characters long: " + value);
         }
-        for (Card joker : JOKERS) {
-            if (joker.toString().equals(value)) {
+        if (value.charAt(1) == 'J') {
+            // no suit can use J, so this can only be a joker
+            synchronized (Card.class) {
+                Card joker = cards.get(value);
+                if (joker == null) {
+                    throw new IllegalArgumentException("unknown joker: " + value);
+                }
                 return joker;
             }
         }
@@ -63,7 +101,7 @@ public final class Card {
         String key = "" + r.toChar() + s.toChar();
         Card card = cards.get(key);
         if (card == null) {
-            card = new Card(r, s, cards.size() + JOKERS.length + 1);
+            card = new Card(r, s, ' ', null, 0);
             cards.put(key, card);
         }
         return card;
@@ -88,11 +126,11 @@ public final class Card {
     }
 
     /**
-     * @return the colour of the suit, or {@link Suit#RED} or {@link Suit#BLACK} for the jokers
+     * @return the colour of the suit, or the colour of the joker
      * @see Deck#getColor(Card) for the colour of the card in a deck that changed the suit colours
      */
     public int getColor() {
-        return isJoker() ? (this == RED_JOKER ? Suit.RED : Suit.BLACK) : suit.getColor();
+        return isJoker() ? jokerColor : suit.getColor();
     }
 
     /**
@@ -103,7 +141,7 @@ public final class Card {
     }
 
     public String toDisplayString() {
-        return isJoker() ? (this == RED_JOKER ? "Red Joker" : "Black Joker") : rank + " of " + suit;
+        return isJoker() ? jokerName : rank + " of " + suit;
     }
 
     /**
@@ -115,15 +153,18 @@ public final class Card {
     }
 
     /**
-     * every card has a different hash code, 1 and 2 for the jokers, then each card gets the next number when it is first made
+     * every card has a different hash code, 1 and 2 for the black and red jokers, then each card gets the next number when it is first made
      */
     @Override
     public int hashCode() {
         return id;
     }
 
+    /**
+     * @return 2 chars, the rank char then the suit char, e.g. "AS", or for jokers the joker char then 'J', e.g. "RJ"
+     */
     @Override
     public String toString() {
-        return isJoker() ? (this == RED_JOKER ? "RJ" : "BJ") : "" + rank.toChar() + suit.toChar();
+        return isJoker() ? jokerChar + "J" : "" + rank.toChar() + suit.toChar();
     }
 }

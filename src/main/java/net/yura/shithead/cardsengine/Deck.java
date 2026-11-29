@@ -32,19 +32,37 @@ public class Deck {
     }
 
     public Deck(int numberOfDecks, Suit[] suits, Rank[] ranks, int jokersPerDeck) {
+        this(numberOfDecks, suits, ranks, standardJokers(jokersPerDeck));
+    }
+
+    /**
+     * @param jokers the jokers to add to each deck, e.g. from {@link Card#createJoker(char, String, int)}
+     */
+    public Deck(int numberOfDecks, Suit[] suits, Rank[] ranks, Card[] jokers) {
         Vector<Card> oneDeck = new Vector<>();
         for (Suit suit : suits) {
             for (Rank rank : ranks) {
                 oneDeck.addElement(Card.getCardByRankSuit(rank, suit));
             }
         }
-        for (int i = 0; i < jokersPerDeck; i++) {
-            oneDeck.addElement(Card.JOKERS[i % Card.JOKERS.length]);
+        for (Card joker : jokers) {
+            if (!joker.isJoker()) {
+                throw new IllegalArgumentException("not a joker: " + joker);
+            }
+            oneDeck.addElement(joker);
         }
         cards = new Stack<>();
         for (int i = 0; i < numberOfDecks; i++) {
             cards.addAll(oneDeck);
         }
+    }
+
+    private static Card[] standardJokers(int count) {
+        Card[] jokers = new Card[Math.max(0, count)];
+        for (int i = 0; i < jokers.length; i++) {
+            jokers[i] = Card.JOKERS[i % Card.JOKERS.length];
+        }
+        return jokers;
     }
 
     public Random getRandom() {
