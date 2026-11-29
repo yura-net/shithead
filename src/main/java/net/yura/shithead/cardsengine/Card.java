@@ -12,8 +12,8 @@ public class Card {
     /**
      * Jokers have no rank and no suit, there is a black and a red joker.
      */
-    public static final Card BLACK_JOKER = new Card(false);
-    public static final Card RED_JOKER = new Card(true);
+    public static final Card BLACK_JOKER = new Card(null, null);
+    public static final Card RED_JOKER = new Card(null, null);
     public static final Card[] JOKERS = {BLACK_JOKER, RED_JOKER};
 
     private static final Vector<Card> cards = new Vector<>();
@@ -28,18 +28,10 @@ public class Card {
 
     private final Rank rank;
     private final Suit suit;
-    private final boolean redJoker;
 
     private Card(Rank r, Suit s) {
         suit = s;
         rank = r;
-        redJoker = false;
-    }
-
-    private Card(boolean redJoker) {
-        suit = null;
-        rank = null;
-        this.redJoker = redJoker;
     }
 
     /**
@@ -107,33 +99,35 @@ public class Card {
      * @return true for hearts, diamonds and the red joker
      */
     public boolean isRed() {
-        return isJoker() ? redJoker : suit.isRed();
+        return isJoker() ? this == RED_JOKER : suit.isRed();
     }
 
     public String toDisplayString() {
-        return isJoker() ? (redJoker ? "Red Joker" : "Black Joker") : rank + " of " + suit;
+        return isJoker() ? (this == RED_JOKER ? "Red Joker" : "Black Joker") : rank + " of " + suit;
     }
 
+    /**
+     * jokers are only equal to themselves, as both jokers have no rank or suit
+     */
     @Override
     public boolean equals(Object obj) {
-        if (obj instanceof Card) {
+        if (obj == this) {
+            return true;
+        }
+        if (obj instanceof Card && !isJoker()) {
             Card card = (Card) obj;
-            return equals(card.rank, rank) && equals(card.suit, suit) && card.redJoker == redJoker;
+            return rank.equals(card.rank) && suit.equals(card.suit);
         }
         return false;
     }
 
-    private static boolean equals(Object a, Object b) {
-        return a == null ? b == null : a.equals(b);
-    }
-
     @Override
     public int hashCode() {
-        return isJoker() ? (redJoker ? 1 : 2) : rank.hashCode() + 31 * suit.hashCode();
+        return isJoker() ? (this == RED_JOKER ? 1 : 2) : rank.hashCode() + 31 * suit.hashCode();
     }
 
     @Override
     public String toString() {
-        return isJoker() ? (redJoker ? "RJ" : "BJ") : "" + rank.toChar() + suit.toChar();
+        return isJoker() ? (this == RED_JOKER ? "RJ" : "BJ") : "" + rank.toChar() + suit.toChar();
     }
 }
