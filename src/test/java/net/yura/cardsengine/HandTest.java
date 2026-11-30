@@ -25,24 +25,24 @@ public class HandTest {
         assertThrows(IndexOutOfBoundsException.class, hand::removeTopHiddenCard);
 
         assertSame(ACE_OF_SPADES, hand.addVisibleCard(ACE_OF_SPADES));
+        // same card can be added more than once (multiple decks)
+        assertSame(ACE_OF_SPADES, hand.addVisibleCard(ACE_OF_SPADES));
         assertSame(Card.RED_JOKER, hand.addVisibleCard(Card.RED_JOKER));
         assertSame(KING_OF_HEARTS, hand.addHiddenCard(KING_OF_HEARTS));
         assertSame(Card.BLACK_JOKER, hand.addHiddenCard(Card.BLACK_JOKER));
-        // same card can be added more than once (multiple decks)
-        assertSame(ACE_OF_SPADES, hand.addVisibleCard(ACE_OF_SPADES));
-        assertArrayEquals(new Card[] {ACE_OF_SPADES, Card.RED_JOKER, ACE_OF_SPADES}, hand.getVisibleCards());
+        assertArrayEquals(new Card[] {ACE_OF_SPADES, ACE_OF_SPADES, Card.RED_JOKER}, hand.getVisibleCards());
         assertArrayEquals(new Card[] {KING_OF_HEARTS, Card.BLACK_JOKER}, hand.getHiddenCards());
-        assertEquals("visible:[AS, RJ, AS] hidden:[KH, BJ]", hand.toString());
+        assertEquals("visible:[AS, AS, RJ] hidden:[KH, BJ]", hand.toString());
 
         // the arrays are copies, changing them does not change the hand
         hand.getVisibleCards()[0] = Card.RED_JOKER;
         hand.getHiddenCards()[0] = Card.RED_JOKER;
-        assertArrayEquals(new Card[] {ACE_OF_SPADES, Card.RED_JOKER, ACE_OF_SPADES}, hand.getVisibleCards());
+        assertArrayEquals(new Card[] {ACE_OF_SPADES, ACE_OF_SPADES, Card.RED_JOKER}, hand.getVisibleCards());
         assertArrayEquals(new Card[] {KING_OF_HEARTS, Card.BLACK_JOKER}, hand.getHiddenCards());
 
-        // cards are removed from the top
-        assertSame(ACE_OF_SPADES, hand.removeTopVisibleCard());
+        // cards are removed from the top (the last card added)
         assertSame(Card.RED_JOKER, hand.removeTopVisibleCard());
+        assertSame(ACE_OF_SPADES, hand.removeTopVisibleCard());
         assertSame(Card.BLACK_JOKER, hand.removeTopHiddenCard());
         assertSame(KING_OF_HEARTS, hand.removeTopHiddenCard());
         assertArrayEquals(new Card[] {ACE_OF_SPADES}, hand.getVisibleCards());
