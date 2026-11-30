@@ -28,17 +28,14 @@ compileJava {
 }
 
 dependencies {
-    // net.yura.cardsengine was copied from 'net.yura:playing-cards:1.0.0' into src/main/java and updated to support jokers and extra suits/ranks
-    // original source code can be found here:
+    // source code to cardsengine can be found here:
     // https://sourceforge.net/p/lobby/code/HEAD/tree/trunk/src_blackjack/net/yura/cardsengine/
+    api 'net.yura:playing-cards:1.0.1'
     // jackson needs to use same version as Lobby Server or version clashes happen
     // TODO  both need to be upgraded at the same time (see https://sourceforge.net/p/lobby/code/HEAD/tree/trunk/lib/jackson-core-2.10.0.jar)
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.10.0'
     testImplementation 'org.junit.jupiter:junit-jupiter-api:5.7.0'
     testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.7.0'
-    // the cardsengine tests use junit 4, they run on the junit platform with the vintage engine
-    testImplementation 'junit:junit:4.13.2'
-    testRuntimeOnly 'org.junit.vintage:junit-vintage-engine:5.7.0'
     testImplementation "org.mockito:mockito-core:$mockitoVersion"
     testImplementation "org.mockito:mockito-junit-jupiter:$mockitoVersion"
 }
