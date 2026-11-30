@@ -1,6 +1,6 @@
 package net.yura.cardsengine;
 
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
@@ -9,19 +9,19 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.Assert.*;
 
-class RankTest {
+public class RankTest {
 
     @Test
-    void testConstructorIsProtected() {
+    public void testConstructorIsProtected() {
         for (Constructor<?> constructor : Rank.class.getDeclaredConstructors()) {
-            assertTrue(Modifier.isProtected(constructor.getModifiers()), "Rank constructor should be protected so it can be extended: " + constructor);
+            assertTrue("Rank constructor should be protected so it can be extended: " + constructor, Modifier.isProtected(constructor.getModifiers()));
         }
     }
 
     @Test
-    void testThirteenRanks() {
+    public void testThirteenRanks() {
         assertEquals(13, Rank.THIRTEEN_RANKS.length);
         for (int i = 0; i < 13; i++) {
             assertEquals(i + 1, Rank.THIRTEEN_RANKS[i].toInt());
@@ -32,16 +32,16 @@ class RankTest {
     }
 
     @Test
-    void testExtraRanks() {
+    public void testExtraRanks() {
         assertEquals(11, ExtraRank.ELEVEN.toInt());
         assertEquals(12, ExtraRank.TWELVE.toInt());
         assertEquals("Eleven", ExtraRank.ELEVEN.toString());
-        assertNotEquals(Rank.JACK, ExtraRank.ELEVEN, "same number but a different rank");
+        assertNotEquals("same number but a different rank", Rank.JACK, ExtraRank.ELEVEN);
         assertEquals(Rank.JACK.toInt(), ExtraRank.ELEVEN.toInt());
     }
 
     @Test
-    void testRanksAreUnique() {
+    public void testRanksAreUnique() {
         Set<Character> chars = new HashSet<>();
         Set<String> names = new HashSet<>();
         for (Rank rank : ExtraRank.ALL) {
@@ -53,7 +53,7 @@ class RankTest {
     }
 
     @Test
-    void testEqualsAndHashCode() {
+    public void testEqualsAndHashCode() {
         for (Rank a : ExtraRank.ALL) {
             for (Rank b : ExtraRank.ALL) {
                 assertEquals(a == b, a.equals(b));
@@ -63,7 +63,7 @@ class RankTest {
     }
 
     @Test
-    void testStandardRankValues() {
+    public void testStandardRankValues() {
         // these must not change, as saved games use these chars
         String chars = "A23456789XJQK";
         String[] names = {"Ace", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Jack", "Queen", "King"};
@@ -75,19 +75,19 @@ class RankTest {
     }
 
     @Test
-    void testMethodsUsedByCardAreFinal() throws NoSuchMethodException {
+    public void testMethodsUsedByCardAreFinal() throws NoSuchMethodException {
         // so a subclass can not change the char used in card strings
         for (String method : new String[] {"toChar", "toInt"}) {
-            assertTrue(Modifier.isFinal(Rank.class.getMethod(method).getModifiers()), method + " should be final");
+            assertTrue(method + " should be final", Modifier.isFinal(Rank.class.getMethod(method).getModifiers()));
         }
         // each rank is a constant, so it is only equal to itself, and a subclass can not change that
-        assertTrue(Modifier.isFinal(Rank.class.getMethod("equals", Object.class).getModifiers()), "equals should be final");
-        assertTrue(Modifier.isFinal(Rank.class.getMethod("hashCode").getModifiers()), "hashCode should be final");
+        assertTrue("equals should be final", Modifier.isFinal(Rank.class.getMethod("equals", Object.class).getModifiers()));
+        assertTrue("hashCode should be final", Modifier.isFinal(Rank.class.getMethod("hashCode").getModifiers()));
         assertFalse(Rank.class.getMethod("equals", Object.class).getDeclaringClass() == Object.class);
     }
 
     @Test
-    void testFaceValueIsNotASortOrder() {
+    public void testFaceValueIsNotASortOrder() {
         // eleven and twelve have the same face value as jack and queen
         assertEquals(Rank.JACK.toInt(), ExtraRank.ELEVEN.toInt());
         assertEquals(Rank.QUEEN.toInt(), ExtraRank.TWELVE.toInt());

@@ -1,24 +1,24 @@
 package net.yura.cardsengine;
 
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.Assert.*;
 
-class SuitTest {
+public class SuitTest {
 
     @Test
-    void testConstructorIsProtected() {
+    public void testConstructorIsProtected() {
         for (Constructor<?> constructor : Suit.class.getDeclaredConstructors()) {
-            assertTrue(Modifier.isProtected(constructor.getModifiers()), "Suit constructor should be protected so it can be extended: " + constructor);
+            assertTrue("Suit constructor should be protected so it can be extended: " + constructor, Modifier.isProtected(constructor.getModifiers()));
         }
     }
 
     @Test
-    void testFourSuits() {
+    public void testFourSuits() {
         assertArrayEquals(new Suit[] {Suit.SPADES, Suit.HEARTS, Suit.DIAMONDS, Suit.CLUBS}, Suit.FOUR_SUITS);
         for (int i = 0; i < 4; i++) {
             assertEquals(i + 1, Suit.FOUR_SUITS[i].toInt());
@@ -26,7 +26,7 @@ class SuitTest {
     }
 
     @Test
-    void testSuitsAreUnique() {
+    public void testSuitsAreUnique() {
         Set<Character> chars = new HashSet<>();
         Set<Integer> numbers = new HashSet<>();
         Set<String> names = new HashSet<>();
@@ -41,7 +41,7 @@ class SuitTest {
     }
 
     @Test
-    void testEqualsAndHashCode() {
+    public void testEqualsAndHashCode() {
         for (Suit a : ExtraSuit.ALL) {
             for (Suit b : ExtraSuit.ALL) {
                 assertEquals(a == b, a.equals(b));
@@ -52,7 +52,7 @@ class SuitTest {
     }
 
     @Test
-    void testNamesAndColours() {
+    public void testNamesAndColours() {
         assertEquals("Spades", Suit.SPADES.toString());
         assertEquals("Hearts", Suit.HEARTS.toString());
         assertEquals("Diamonds", Suit.DIAMONDS.toString());
@@ -61,14 +61,14 @@ class SuitTest {
 
         Set<Suit> red = new HashSet<>(Arrays.asList(Suit.HEARTS, Suit.DIAMONDS, ExtraSuit.CROWNS, ExtraSuit.FLAMES));
         for (Suit suit : ExtraSuit.ALL) {
-            assertEquals(red.contains(suit), suit.isRed(), suit.toString());
-            assertEquals(red.contains(suit), suit.getColor() == Suit.RED, suit.toString());
+            assertEquals(suit.toString(), red.contains(suit), suit.isRed());
+            assertEquals(suit.toString(), red.contains(suit), suit.getColor() == Suit.RED);
         }
         // colours are 0xFFRRGGBB
         assertEquals(0xFF000000, Suit.SPADES.getColor());
         assertEquals(0xFFFF0000, Suit.HEARTS.getColor());
         for (Suit suit : ExtraSuit.ALL) {
-            assertEquals(0xFF, suit.getColor() >>> 24, suit + " colour should have full alpha");
+            assertEquals(suit + " colour should have full alpha", 0xFF, suit.getColor() >>> 24);
         }
         assertEquals(Suit.BLACK, Suit.SPADES.getColor());
         assertEquals(Suit.RED, Suit.HEARTS.getColor());
@@ -79,7 +79,7 @@ class SuitTest {
     }
 
     @Test
-    void testStandardSuitValues() {
+    public void testStandardSuitValues() {
         // these must not change, as saved games use these chars
         String chars = "SHDC";
         String[] names = {"Spades", "Hearts", "Diamonds", "Clubs"};
@@ -93,19 +93,19 @@ class SuitTest {
     }
 
     @Test
-    void testMethodsUsedByCardAreFinal() throws NoSuchMethodException {
+    public void testMethodsUsedByCardAreFinal() throws NoSuchMethodException {
         // so a subclass can not change the char used in card strings or the colour
         for (String method : new String[] {"toChar", "toInt", "getColor", "isRed"}) {
-            assertTrue(Modifier.isFinal(Suit.class.getMethod(method).getModifiers()), method + " should be final");
+            assertTrue(method + " should be final", Modifier.isFinal(Suit.class.getMethod(method).getModifiers()));
         }
         // each suit is a constant, so it is only equal to itself, and a subclass can not change that
-        assertTrue(Modifier.isFinal(Suit.class.getMethod("equals", Object.class).getModifiers()), "equals should be final");
-        assertTrue(Modifier.isFinal(Suit.class.getMethod("hashCode").getModifiers()), "hashCode should be final");
+        assertTrue("equals should be final", Modifier.isFinal(Suit.class.getMethod("equals", Object.class).getModifiers()));
+        assertTrue("hashCode should be final", Modifier.isFinal(Suit.class.getMethod("hashCode").getModifiers()));
         assertFalse(Suit.class.getMethod("equals", Object.class).getDeclaringClass() == Object.class);
     }
 
     @Test
-    void testIsRedOnlyForExactlyRed() {
+    public void testIsRedOnlyForExactlyRed() {
         assertTrue(new TestSuit("Red", 20, 'Y', Suit.RED).isRed());
         // a different red, or red with no alpha, is not red
         assertFalse(new TestSuit("Dark Red", 21, 'Y', 0xFFCC0000).isRed());

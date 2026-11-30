@@ -1,6 +1,6 @@
 package net.yura.cardsengine;
 
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
 import java.io.Serializable;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -18,9 +18,9 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.Assert.*;
 
-class CardTest {
+public class CardTest {
 
     private static final Card ACE_OF_SPADES = Card.getCardByRankSuit(Rank.ACE, Suit.SPADES);
     private static final Card ACE_OF_CLUBS = Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS);
@@ -55,31 +55,31 @@ class CardTest {
     // ---------------- single instance ----------------
 
     @Test
-    void testOnlyPrivateConstructors() {
+    public void testOnlyPrivateConstructors() {
         for (Constructor<?> constructor : Card.class.getDeclaredConstructors()) {
-            assertTrue(Modifier.isPrivate(constructor.getModifiers()), "Card must not have a public constructor: " + constructor);
+            assertTrue("Card must not have a public constructor: " + constructor, Modifier.isPrivate(constructor.getModifiers()));
         }
     }
 
     @Test
-    void testNotSerializable() {
+    public void testNotSerializable() {
         // java serialization would create new instances when read back, breaking the one instance per card rule
         assertFalse(Serializable.class.isAssignableFrom(Card.class));
     }
 
     @Test
-    void testGetCardByRankSuitAlwaysReturnsSameInstance() {
+    public void testGetCardByRankSuitAlwaysReturnsSameInstance() {
         for (Suit suit : ExtraSuit.ALL) {
             for (Rank rank : Rank.THIRTEEN_RANKS) {
                 Card card = Card.getCardByRankSuit(rank, suit);
                 assertNotNull(card);
-                assertSame(card, Card.getCardByRankSuit(rank, suit), rank + " of " + suit);
+                assertSame(rank + " of " + suit, card, Card.getCardByRankSuit(rank, suit));
             }
         }
     }
 
     @Test
-    void testValueOfReturnsSameInstanceAsGetCardByRankSuit() {
+    public void testValueOfReturnsSameInstanceAsGetCardByRankSuit() {
         for (Suit suit : ExtraSuit.ALL) {
             for (Rank rank : Rank.THIRTEEN_RANKS) {
                 Card card = Card.getCardByRankSuit(rank, suit);
@@ -92,7 +92,7 @@ class CardTest {
     }
 
     @Test
-    void testAllCardsAreDifferentInstances() {
+    public void testAllCardsAreDifferentInstances() {
         List<Card> all = allCards();
         assertEquals(ALL_CARDS, all.size());
         for (int i = 0; i < all.size(); i++) {
@@ -108,7 +108,7 @@ class CardTest {
     }
 
     @Test
-    void testJokersArray() {
+    public void testJokersArray() {
         assertEquals(2, Card.JOKERS.length);
         assertSame(Card.BLACK_JOKER, Card.JOKERS[0]);
         assertSame(Card.RED_JOKER, Card.JOKERS[1]);
@@ -116,7 +116,7 @@ class CardTest {
     }
 
     @Test
-    void testSameInstancesFromManyThreads() throws Exception {
+    public void testSameInstancesFromManyThreads() throws Exception {
         ExecutorService executor = Executors.newFixedThreadPool(8);
         try {
             Map<String, Card> seen = new ConcurrentHashMap<>();
@@ -147,7 +147,7 @@ class CardTest {
     // ---------------- rank, suit and joker ----------------
 
     @Test
-    void testRankAndSuit() {
+    public void testRankAndSuit() {
         for (Suit suit : ExtraSuit.ALL) {
             for (Rank rank : Rank.THIRTEEN_RANKS) {
                 Card card = Card.getCardByRankSuit(rank, suit);
@@ -159,7 +159,7 @@ class CardTest {
     }
 
     @Test
-    void testJokersHaveNoRankOrSuit() {
+    public void testJokersHaveNoRankOrSuit() {
         for (Card joker : Card.JOKERS) {
             assertNull(joker.getRank());
             assertNull(joker.getSuit());
@@ -168,7 +168,7 @@ class CardTest {
     }
 
     @Test
-    void testIsRed() {
+    public void testIsRed() {
         for (Rank rank : Rank.THIRTEEN_RANKS) {
             assertTrue(Card.getCardByRankSuit(rank, Suit.HEARTS).isRed());
             assertTrue(Card.getCardByRankSuit(rank, Suit.DIAMONDS).isRed());
@@ -185,7 +185,7 @@ class CardTest {
     }
 
     @Test
-    void testGetColor() {
+    public void testGetColor() {
         for (Rank rank : ExtraRank.ALL) {
             for (Suit suit : ExtraSuit.ALL) {
                 assertEquals(suit.getColor(), Card.getCardByRankSuit(rank, suit).getColor());
@@ -198,7 +198,7 @@ class CardTest {
     }
 
     @Test
-    void testGetCardByRankSuitInvalid() {
+    public void testGetCardByRankSuitInvalid() {
         assertThrows(IllegalArgumentException.class, () -> Card.getCardByRankSuit(Rank.ACE, null));
         assertThrows(IllegalArgumentException.class, () -> Card.getCardByRankSuit(null, Suit.SPADES));
         // there are 2 jokers, so null/null can not choose one
@@ -208,17 +208,17 @@ class CardTest {
     // ---------------- equals and hashCode ----------------
 
     @Test
-    void testEqualsOnlyToItself() {
+    public void testEqualsOnlyToItself() {
         List<Card> all = allCards();
         for (Card a : all) {
             for (Card b : all) {
-                assertEquals(a == b, a.equals(b), a + " equals " + b);
+                assertEquals(a + " equals " + b, a == b, a.equals(b));
             }
         }
     }
 
     @Test
-    void testEqualsWithOtherObjects() {
+    public void testEqualsWithOtherObjects() {
         for (Card card : allCards()) {
             assertNotEquals(null, card);
             assertFalse(card.equals(null));
@@ -228,7 +228,7 @@ class CardTest {
     }
 
     @Test
-    void testEqualsAndHashCodeAreNotOverridden() throws NoSuchMethodException {
+    public void testEqualsAndHashCodeAreNotOverridden() throws NoSuchMethodException {
         // there is only one instance of each card, so the Object identity equals and hashCode are correct
         assertEquals(Object.class, Card.class.getMethod("equals", Object.class).getDeclaringClass());
         assertEquals(Object.class, Card.class.getMethod("hashCode").getDeclaringClass());
@@ -239,12 +239,12 @@ class CardTest {
     }
 
     @Test
-    void testOnlyRankAndSuitFields() {
+    public void testOnlyRankAndSuitFields() {
         // no extra state, a card is just a rank and a suit
         List<String> fields = new ArrayList<>();
         for (Field field : Card.class.getDeclaredFields()) {
             if (!Modifier.isStatic(field.getModifiers())) {
-                assertTrue(Modifier.isFinal(field.getModifiers()), field.getName() + " should be final");
+                assertTrue(field.getName() + " should be final", Modifier.isFinal(field.getModifiers()));
                 fields.add(field.getName());
             }
         }
@@ -252,7 +252,7 @@ class CardTest {
     }
 
     @Test
-    void testHashSetAndHashMap() {
+    public void testHashSetAndHashMap() {
         Set<Card> set = new HashSet<>(allCards());
         assertEquals(ALL_CARDS, set.size());
         set.addAll(allCards());
@@ -272,7 +272,7 @@ class CardTest {
     }
 
     @Test
-    void testListOperationsWithJokers() {
+    public void testListOperationsWithJokers() {
         List<Card> cards = new ArrayList<>(Arrays.asList(Card.BLACK_JOKER, ACE_OF_SPADES, Card.RED_JOKER, Card.BLACK_JOKER));
         assertTrue(cards.contains(ACE_OF_SPADES));
         assertFalse(cards.contains(ACE_OF_CLUBS));
@@ -292,7 +292,7 @@ class CardTest {
     // ---------------- strings ----------------
 
     @Test
-    void testToString() {
+    public void testToString() {
         assertEquals("AS", ACE_OF_SPADES.toString());
         assertEquals("XH", Card.getCardByRankSuit(Rank.TEN, Suit.HEARTS).toString());
         assertEquals("2D", Card.getCardByRankSuit(Rank.TWO, Suit.DIAMONDS).toString());
@@ -305,11 +305,11 @@ class CardTest {
             assertEquals(2, card.toString().length());
             strings.add(card.toString());
         }
-        assertEquals(ALL_CARDS, strings.size(), "every card should have a different string");
+        assertEquals("every card should have a different string", ALL_CARDS, strings.size());
     }
 
     @Test
-    void testToDisplayString() {
+    public void testToDisplayString() {
         assertEquals("Ace of Spades", ACE_OF_SPADES.toDisplayString());
         assertEquals("Ten of Hearts", Card.getCardByRankSuit(Rank.TEN, Suit.HEARTS).toDisplayString());
         assertEquals("Queen of Diamonds", Card.getCardByRankSuit(Rank.QUEEN, Suit.DIAMONDS).toDisplayString());
@@ -324,21 +324,21 @@ class CardTest {
     }
 
     @Test
-    void testValueOfRoundTripForAllCards() {
+    public void testValueOfRoundTripForAllCards() {
         for (Card card : allCards()) {
             assertSame(card, parse(card.toString()));
         }
     }
 
     @Test
-    void testValueOfInvalid() {
+    public void testValueOfInvalid() {
         for (String invalid : Arrays.asList(null, "", "A", "ASX", "RJX", "ZS", "AZ", "1S", "TS", "as", "rj", "JK", "  ")) {
-            assertThrows(IllegalArgumentException.class, () -> Card.valueOf(invalid), "should not be a card: " + invalid);
+            assertThrows("should not be a card: " + invalid, IllegalArgumentException.class, () -> Card.valueOf(invalid));
         }
     }
 
     @Test
-    void testJokerStringsDoNotClashWithNormalCards() {
+    public void testJokerStringsDoNotClashWithNormalCards() {
         // R and B are not rank chars and J is not a suit char, so RJ and BJ can never be a normal card
         for (Rank rank : Rank.THIRTEEN_RANKS) {
             assertNotEquals('R', rank.toChar());
@@ -351,7 +351,7 @@ class CardTest {
     }
 
     @Test
-    void testExtraSuitCards() {
+    public void testExtraSuitCards() {
         Card aceOfStars = Card.getCardByRankSuit(Rank.ACE, ExtraSuit.STARS);
         assertSame(Rank.ACE, aceOfStars.getRank());
         assertSame(ExtraSuit.STARS, aceOfStars.getSuit());
@@ -376,7 +376,7 @@ class CardTest {
     }
 
     @Test
-    void testStandardValueOfRoundTripForAllStandardCards() {
+    public void testStandardValueOfRoundTripForAllStandardCards() {
         // this is the one most games use, e.g. to save and load games
         for (Suit suit : Suit.FOUR_SUITS) {
             for (Rank rank : Rank.THIRTEEN_RANKS) {
@@ -390,19 +390,19 @@ class CardTest {
     }
 
     @Test
-    void testStandardValueOfOnlyKnowsStandardCards() {
+    public void testStandardValueOfOnlyKnowsStandardCards() {
         for (String standard : Arrays.asList("AS", "XH", "KD", "2C", "RJ", "BJ")) {
             assertSame(parse(standard), Card.valueOf(standard));
         }
         // extra suits and ranks need the game to pass its suits and ranks
         for (String extra : Arrays.asList("AT", "AW", "ES", "WW")) {
-            assertThrows(IllegalArgumentException.class, () -> Card.valueOf(extra), extra);
+            assertThrows(extra, IllegalArgumentException.class, () -> Card.valueOf(extra));
             assertNotNull(parse(extra));
         }
     }
 
     @Test
-    void testTwoGamesCanUseTheSameChars() {
+    public void testTwoGamesCanUseTheSameChars() {
         // both games use 'W' and 'E', and the other game has a suit that uses 'S', but they are different suits and ranks
         Card aceOfWheels = Card.getCardByRankSuit(Rank.ACE, ExtraSuit.WHEELS);
         Card aceOfWaves = Card.getCardByRankSuit(Rank.ACE, WAVES);
@@ -430,7 +430,7 @@ class CardTest {
     }
 
     @Test
-    void testManySuitsWithTheSameChar() {
+    public void testManySuitsWithTheSameChar() {
         // cards are found with a binary search on their chars, so many suits with the same char must still each get their own cards
         List<Suit> suits = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
@@ -442,7 +442,7 @@ class CardTest {
                 cards.add(Card.getCardByRankSuit(rank, suit));
             }
         }
-        assertEquals(cards.size(), new HashSet<>(cards).size(), "every card is a different instance");
+        assertEquals("every card is a different instance", cards.size(), new HashSet<>(cards).size());
         int i = 0;
         for (Suit suit : suits) {
             for (Rank rank : ExtraRank.ALL) {
@@ -455,7 +455,7 @@ class CardTest {
     }
 
     @Test
-    void testValueOfChecksTheSuitsAndRanks() {
+    public void testValueOfChecksTheSuitsAndRanks() {
         // in one game every suit and every rank needs a different char
         assertThrows(IllegalArgumentException.class, () -> Card.valueOf("AS", new Suit[] {Suit.SPADES, SPIRALS}, Rank.THIRTEEN_RANKS));
         assertThrows(IllegalArgumentException.class, () -> Card.valueOf("AW", new Suit[] {ExtraSuit.WHEELS, WAVES}, Rank.THIRTEEN_RANKS));
@@ -475,7 +475,7 @@ class CardTest {
     }
 
     @Test
-    void testRankAndSuitMustHaveANameAndChar() {
+    public void testRankAndSuitMustHaveANameAndChar() {
         assertThrows(IllegalArgumentException.class, () -> new OtherGameSuit(null, 7, 'Y', Suit.BLACK));
         assertThrows(IllegalArgumentException.class, () -> new OtherGameSuit("Blank", 7, ' ', Suit.BLACK));
         assertThrows(IllegalArgumentException.class, () -> new OtherGameRank(null, 20, 'Y'));
@@ -483,7 +483,7 @@ class CardTest {
     }
 
     @Test
-    void testDeckChecksTheSuitsAndRanks() {
+    public void testDeckChecksTheSuitsAndRanks() {
         // mistakes are found when the deck is made, not later when a saved game is loaded
         Suit[] jesters = {new OtherGameSuit("Jesters", 7, 'J', Suit.BLACK)};
         assertThrows(IllegalArgumentException.class, () -> new Deck(1, jesters, Rank.THIRTEEN_RANKS));
@@ -500,20 +500,20 @@ class CardTest {
     }
 
     @Test
-    void testSubclassCanNotMakeTwoSuitsShareCards() {
+    public void testSubclassCanNotMakeTwoSuitsShareCards() {
         // even if a subclass wanted suits with the same char to be equal, it can not override equals or hashCode
         assertNotEquals(ExtraSuit.WHEELS, WAVES);
-        assertNotEquals(ExtraSuit.WHEELS.hashCode(), WAVES.hashCode(), "different suits should normally have different hash codes");
+        assertNotEquals("different suits should normally have different hash codes", ExtraSuit.WHEELS.hashCode(), WAVES.hashCode());
         assertNotSame(Card.getCardByRankSuit(Rank.ACE, ExtraSuit.WHEELS), Card.getCardByRankSuit(Rank.ACE, WAVES));
     }
 
     @Test
-    void testCardIsFinal() {
-        assertTrue(Modifier.isFinal(Card.class.getModifiers()), "Card must be final so no subclass can make more instances");
+    public void testCardIsFinal() {
+        assertTrue("Card must be final so no subclass can make more instances", Modifier.isFinal(Card.class.getModifiers()));
     }
 
     @Test
-    void testOnlyTwoJokers() {
+    public void testOnlyTwoJokers() {
         // decks with more jokers have more than one of each
         assertEquals(Arrays.asList(Card.BLACK_JOKER, Card.RED_JOKER), Arrays.asList(Card.JOKERS));
         assertNotSame(Card.BLACK_JOKER, Card.RED_JOKER);
@@ -522,7 +522,7 @@ class CardTest {
     }
 
     @Test
-    void testCardsCreatedAtTheSameTimeByManyThreads() throws Exception {
+    public void testCardsCreatedAtTheSameTimeByManyThreads() throws Exception {
         // a new suit each time, so its cards do not exist yet and all the threads try to create the same new card at once
         int threads = 16;
         ExecutorService executor = Executors.newFixedThreadPool(threads);
@@ -544,7 +544,7 @@ class CardTest {
                 Card first = futures.get(0).get();
                 assertSame(suit, first.getSuit());
                 for (Future<Card> future : futures) {
-                    assertSame(first, future.get(), "all threads should get the same card");
+                    assertSame("all threads should get the same card", first, future.get());
                 }
             }
         }

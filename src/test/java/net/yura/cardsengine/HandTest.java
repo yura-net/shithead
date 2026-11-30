@@ -1,20 +1,20 @@
 package net.yura.cardsengine;
 
-import org.junit.jupiter.api.Test;
+import org.junit.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Random;
 import java.util.Set;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.Assert.*;
 
-class HandTest {
+public class HandTest {
 
     private static final Card ACE_OF_SPADES = Card.getCardByRankSuit(Rank.ACE, Suit.SPADES);
     private static final Card KING_OF_HEARTS = Card.getCardByRankSuit(Rank.KING, Suit.HEARTS);
 
     @Test
-    void testNewHandIsEmpty() {
+    public void testNewHandIsEmpty() {
         Deck deck = new Deck(1);
         Hand hand = new Hand(deck);
         assertSame(deck, hand.getDeck());
@@ -24,7 +24,7 @@ class HandTest {
     }
 
     @Test
-    void testDealFromDeck() throws CardDeckEmptyException {
+    public void testDealFromDeck() throws CardDeckEmptyException {
         Deck deck = new Deck(1, new Suit[] {Suit.SPADES}, new Rank[] {Rank.ACE}, 2);
         Hand hand = new Hand(deck);
 
@@ -44,7 +44,7 @@ class HandTest {
     }
 
     @Test
-    void testAddCards() {
+    public void testAddCards() {
         Hand hand = new Hand(new Deck(new ArrayList<Card>()));
         assertSame(ACE_OF_SPADES, hand.addVisibleCard(ACE_OF_SPADES));
         assertSame(Card.RED_JOKER, hand.addVisibleCard(Card.RED_JOKER));
@@ -58,7 +58,7 @@ class HandTest {
     }
 
     @Test
-    void testGetCardsReturnsCopy() {
+    public void testGetCardsReturnsCopy() {
         Hand hand = new Hand(new Deck(new ArrayList<Card>()));
         hand.addVisibleCard(ACE_OF_SPADES);
         hand.addHiddenCard(KING_OF_HEARTS);
@@ -71,7 +71,7 @@ class HandTest {
     }
 
     @Test
-    void testRemoveTopCards() {
+    public void testRemoveTopCards() {
         Hand hand = new Hand(new Deck(new ArrayList<Card>()));
         hand.addVisibleCard(ACE_OF_SPADES);
         hand.addVisibleCard(Card.BLACK_JOKER);
@@ -88,7 +88,7 @@ class HandTest {
     }
 
     @Test
-    void testUnknownCardsAreNotAllowed() {
+    public void testUnknownCardsAreNotAllowed() {
         Hand hand = new Hand(new Deck(Arrays.asList((Card) null)));
         // the mistake is found when the unknown card is added, not later
         assertThrows(IllegalArgumentException.class, hand::dealHiddenCard);
@@ -99,14 +99,14 @@ class HandTest {
     }
 
     @Test
-    void testRemoveFromEmptyHand() {
+    public void testRemoveFromEmptyHand() {
         Hand hand = new Hand(new Deck(new ArrayList<Card>()));
         assertThrows(IndexOutOfBoundsException.class, hand::removeTopVisibleCard);
         assertThrows(IndexOutOfBoundsException.class, hand::removeTopHiddenCard);
     }
 
     @Test
-    void testContainsRank() {
+    public void testContainsRank() {
         Hand hand = new Hand(new Deck(new ArrayList<Card>()));
         for (Rank rank : Rank.THIRTEEN_RANKS) {
             assertFalse(hand.visibleContains(rank));
@@ -128,7 +128,7 @@ class HandTest {
     }
 
     @Test
-    void testContainsJoker() {
+    public void testContainsJoker() {
         Hand hand = new Hand(new Deck(new ArrayList<Card>()));
         hand.addVisibleCard(ACE_OF_SPADES);
         hand.addVisibleCard(Card.RED_JOKER);
@@ -139,7 +139,7 @@ class HandTest {
         // the ace of spades is visible, but the joker does not match any rank
         assertTrue(hand.visibleContains(Rank.ACE));
         for (Rank rank : Rank.THIRTEEN_RANKS) {
-            assertEquals(rank == Rank.ACE, hand.visibleContains(rank), rank.toString());
+            assertEquals(rank.toString(), rank == Rank.ACE, hand.visibleContains(rank));
             assertFalse(hand.hiddenContains(rank));
         }
 
@@ -151,13 +151,13 @@ class HandTest {
         jokers.addVisibleCard(Card.RED_JOKER);
         jokers.addVisibleCard(Card.BLACK_JOKER);
         for (Rank rank : ExtraRank.ALL) {
-            assertFalse(jokers.visibleContains(rank), rank.toString());
+            assertFalse(rank.toString(), jokers.visibleContains(rank));
         }
         assertTrue(jokers.visibleContains(null));
     }
 
     @Test
-    void testHandsShareADeck() throws CardDeckEmptyException {
+    public void testHandsShareADeck() throws CardDeckEmptyException {
         Deck deck = new Deck(1);
         deck.setRandom(new Random(7));
         deck.shuffle();
@@ -173,6 +173,6 @@ class HandTest {
             assertEquals(13, hand.getVisibleCards().length);
             all.addAll(Arrays.asList(hand.getVisibleCards()));
         }
-        assertEquals(52, all.size(), "every card dealt exactly once");
+        assertEquals("every card dealt exactly once", 52, all.size());
     }
 }
