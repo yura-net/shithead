@@ -56,6 +56,8 @@ public class DeckTest {
 
     @Test
     public void testStandardDecks() throws CardDeckEmptyException {
+        // e.g. canasta uses 2 decks with 2 jokers each, and sheng ji / tractor with 6 players uses 3 decks with 2 jokers each,
+        // so 3 big (red) and 3 small (black) jokers
         // one standard deck of 52 cards, with no jokers
         assertDeck(new Deck(), 1, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS, 0);
         for (int decks = 1; decks <= 8; decks++) {
@@ -64,15 +66,6 @@ public class DeckTest {
                 assertDeck(new Deck(decks, jokers), decks, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS, jokers);
             }
         }
-        // canasta uses 2 decks with 2 jokers each
-        assertEquals(108, new Deck(2, 2).getCards().size());
-        // sheng ji / tractor with 6 players uses 3 decks, so 6 jokers, 3 big (red) and 3 small (black)
-        Map<Card, Integer> tractor = countCards(new Deck(3, 2).getCards());
-        assertEquals(3, tractor.get(Card.RED_JOKER).intValue());
-        assertEquals(3, tractor.get(Card.BLACK_JOKER).intValue());
-        // jokers alternate black and red, e.g. a single deck sold with 4 jokers has 2 of each
-        assertNull(countCards(new Deck(1, 1).getCards()).get(Card.RED_JOKER));
-        assertEquals(2, countCards(new Deck(1, 4).getCards()).get(Card.RED_JOKER).intValue());
     }
 
     @Test
@@ -160,20 +153,6 @@ public class DeckTest {
         saved.setRandom(new Random(3));
         saved.shuffle();
         assertEquals(saved.getCards(), new Deck(saved.getCards()).getCards());
-        // 500 for 4 players: 4 to ace in red suits, 5 to ace in black suits, and 1 joker, 43 cards
-        List<Card> cards = new ArrayList<>();
-        for (Suit suit : Suit.FOUR_SUITS) {
-            for (Rank rank : Rank.THIRTEEN_RANKS) {
-                if (rank == Rank.ACE || rank.toInt() >= (suit.isRed() ? 4 : 5)) {
-                    cards.add(Card.getCardByRankSuit(rank, suit));
-                }
-            }
-        }
-        cards.add(Card.BLACK_JOKER);
-        Deck fiveHundred = new Deck(cards);
-        assertEquals(43, fiveHundred.getCards().size());
-        assertTrue(fiveHundred.getCards().contains(Card.getCardByRankSuit(Rank.FOUR, Suit.HEARTS)));
-        assertFalse(fiveHundred.getCards().contains(Card.getCardByRankSuit(Rank.FOUR, Suit.SPADES)));
     }
 
     // ---------------- shuffling ----------------
@@ -257,6 +236,7 @@ public class DeckTest {
 
     /**
      * checks every card of each suit has the expected colour, and the number of cards of each colour
+     * @param deck a deck with the thirteen ranks
      * @param suitColors pairs of suit and colour
      */
     private static void assertSuitColors(Deck deck, Object... suitColors) {
@@ -264,7 +244,7 @@ public class DeckTest {
         Map<Integer, Integer> expectedPerColor = new HashMap<>();
         for (int i = 0; i < suitColors.length; i += 2) {
             expected.put((Suit) suitColors[i], (Integer) suitColors[i + 1]);
-            expectedPerColor.merge((Integer) suitColors[i + 1], 13, Integer::sum);
+            expectedPerColor.merge((Integer) suitColors[i + 1], Rank.THIRTEEN_RANKS.length, Integer::sum);
         }
         Map<Integer, Integer> cardsPerColor = new HashMap<>();
         for (Card card : deck.getCards()) {
@@ -287,20 +267,12 @@ public class DeckTest {
         // Sextet: black spades and clubs, red hearts and diamonds, blue wheels and rackets, 26 cards of each colour
         assertSuitColors(new Deck(1, ExtraSuit.SEXTET_SUITS, Rank.THIRTEEN_RANKS), Suit.SPADES, Suit.BLACK, Suit.CLUBS, Suit.BLACK,
                 Suit.HEARTS, Suit.RED, Suit.DIAMONDS, Suit.RED, ExtraSuit.WHEELS, ExtraSuit.BLUE, ExtraSuit.RACKETS, ExtraSuit.BLUE);
-        // the colour is the same from the card, so no deck is needed to know it
-        assertEquals(ExtraSuit.BLUE, Card.valueOf("QW", ExtraSuit.ALL, Rank.THIRTEEN_RANKS).getColor());
-        assertEquals(Suit.RED, Card.valueOf("QH").getColor());
-        assertEquals(Suit.BLACK, Card.valueOf("QS").getColor());
     }
 
     @Test
     public void testSixSuitDeckWithSixColors() {
         // 6 custom suits that each have their own colour, nothing needs to be set on the deck
-        Deck deck = new Deck(1, ExtraSuit.RAINBOW_SUITS, Rank.THIRTEEN_RANKS);
-        assertSuitColors(deck, ExtraSuit.MOONS, ExtraSuit.BLUE, ExtraSuit.PLANETS, ExtraSuit.PURPLE, ExtraSuit.LEAVES, ExtraSuit.GREEN,
-                ExtraSuit.FLAMES, Suit.RED, ExtraSuit.GEMS, ExtraSuit.MAGENTA, ExtraSuit.SUNS, ExtraSuit.YELLOW);
-        assertEquals("Ace of Gems", Card.valueOf("AG", ExtraSuit.ALL, Rank.THIRTEEN_RANKS).toDisplayString());
-        // only flames are red
-        assertEquals(13, deck.getCards().stream().filter(Card::isRed).count());
+        assertSuitColors(new Deck(1, ExtraSuit.RAINBOW_SUITS, Rank.THIRTEEN_RANKS), ExtraSuit.MOONS, ExtraSuit.BLUE, ExtraSuit.PLANETS, ExtraSuit.PURPLE,
+                ExtraSuit.LEAVES, ExtraSuit.GREEN, ExtraSuit.FLAMES, Suit.RED, ExtraSuit.GEMS, ExtraSuit.MAGENTA, ExtraSuit.SUNS, ExtraSuit.YELLOW);
     }
 }

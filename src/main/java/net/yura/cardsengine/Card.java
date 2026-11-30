@@ -173,7 +173,10 @@ public final class Card {
         return card;
     }
 
-    private static int compare(Card card, Rank r, Suit s) {
+    /**
+     * compares a card with a rank and suit, by rank char then suit char, the order the cards are sorted in
+     */
+    static int compare(Card card, Rank r, Suit s) {
         int diff = card.rank.toChar() - r.toChar();
         return diff != 0 ? diff : card.suit.toChar() - s.toChar();
     }

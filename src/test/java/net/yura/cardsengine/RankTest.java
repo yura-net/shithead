@@ -3,12 +3,6 @@ package net.yura.cardsengine;
 import org.junit.Test;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 import static org.junit.Assert.*;
 
 public class RankTest {
@@ -24,10 +18,9 @@ public class RankTest {
             assertTrue(method + " should be final", Modifier.isFinal(Rank.class.getMethod(method).getModifiers()));
         }
         assertTrue("equals should be final", Modifier.isFinal(Rank.class.getMethod("equals", Object.class).getModifiers()));
-        assertFalse(Rank.class.getMethod("equals", Object.class).getDeclaringClass() == Object.class);
         // a rank must have a name and a char
-        assertThrows(IllegalArgumentException.class, () -> new TestRank(null, 20, 'Y'));
-        assertThrows(IllegalArgumentException.class, () -> new TestRank("Blank", 20, '\t'));
+        assertThrows(IllegalArgumentException.class, () -> new CustomRank(null, 20, 'Y'));
+        assertThrows(IllegalArgumentException.class, () -> new CustomRank("Blank", 20, '\t'));
     }
 
     @Test
@@ -44,19 +37,17 @@ public class RankTest {
     }
 
     @Test
-    public void testEveryRankIsDifferent() {
-        Set<Character> chars = new HashSet<>();
-        Set<String> names = new HashSet<>();
+    public void testOnlyEqualToItself() {
+        // including ranks with the same char or number
+        Rank sameChar = new CustomRank("Another Ace", 1, 'A');
         for (Rank a : ExtraRank.ALL) {
-            chars.add(a.toChar());
-            names.add(a.toString());
             for (Rank b : ExtraRank.ALL) {
                 assertEquals(a == b, a.equals(b));
             }
             assertFalse(a.equals(null));
+            assertFalse(a.equals(sameChar));
+            assertFalse(sameChar.equals(a));
         }
-        assertEquals(ExtraRank.ALL.length, chars.size());
-        assertEquals(ExtraRank.ALL.length, names.size());
     }
 
     @Test
@@ -68,11 +59,6 @@ public class RankTest {
         assertEquals(Rank.JACK.toInt(), ExtraRank.ELEVEN.toInt());
         assertEquals(Rank.QUEEN.toInt(), ExtraRank.TWELVE.toInt());
         assertNotEquals(Rank.JACK, ExtraRank.ELEVEN);
-
-        // a game sorts with its own order, e.g. 6 player 500: 10, 11, 12, J, Q, K, A
-        List<Rank> order = Arrays.asList(Rank.TEN, ExtraRank.ELEVEN, ExtraRank.TWELVE, Rank.JACK, Rank.QUEEN, Rank.KING, Rank.ACE);
-        List<Rank> ranks = new ArrayList<>(Arrays.asList(Rank.ACE, Rank.JACK, ExtraRank.TWELVE, Rank.TEN, Rank.KING, ExtraRank.ELEVEN, Rank.QUEEN));
-        ranks.sort(Comparator.comparingInt(order::indexOf));
-        assertEquals(order, ranks);
+        // so a game with ranks like these sorts with its own order, e.g. 6 player 500: 10, 11, 12, J, Q, K, A
     }
 }

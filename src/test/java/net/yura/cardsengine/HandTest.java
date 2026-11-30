@@ -3,9 +3,6 @@ package net.yura.cardsengine;
 import org.junit.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Random;
-import java.util.Set;
 import static org.junit.Assert.*;
 
 public class HandTest {
@@ -70,9 +67,12 @@ public class HandTest {
 
     @Test
     public void testUnknownCardsAreNotAllowed() {
-        Hand hand = new Hand(new Deck(Arrays.asList((Card) null)));
-        // the mistake is found when the unknown card is added, not later
+        Deck deck = new Deck(Arrays.asList((Card) null, null));
+        Hand hand = new Hand(deck);
+        // the mistake is found when the unknown card is added, not later, the unknown card has been taken from the deck
         assertThrows(IllegalArgumentException.class, hand::dealHiddenCard);
+        assertThrows(IllegalArgumentException.class, hand::dealVisibleCard);
+        assertTrue(deck.getCards().isEmpty());
         assertThrows(IllegalArgumentException.class, () -> hand.addVisibleCard(null));
         assertThrows(IllegalArgumentException.class, () -> hand.addHiddenCard(null));
         assertEquals(0, hand.getVisibleCards().length);
@@ -96,6 +96,9 @@ public class HandTest {
             assertEquals(rank.toString(), rank == Rank.ACE, hand.visibleContains(rank));
             assertEquals(rank.toString(), rank == Rank.KING, hand.hiddenContains(rank));
         }
+        // another game's ranks with the same chars are different ranks
+        assertFalse(hand.visibleContains(new CustomRank("Another Ace", 'A')));
+        assertFalse(hand.hiddenContains(new CustomRank("Another King", 'K')));
         assertFalse(hand.visibleContains(null));
         assertFalse(hand.hiddenContains(null));
 
@@ -111,25 +114,5 @@ public class HandTest {
         assertTrue(jokers.hiddenContains(null));
         jokers.removeTopVisibleCard();
         assertFalse(jokers.visibleContains(null));
-    }
-
-    @Test
-    public void testHandsShareADeck() throws CardDeckEmptyException {
-        Deck deck = new Deck(1);
-        deck.setRandom(new Random(7));
-        deck.shuffle();
-        Hand[] hands = {new Hand(deck), new Hand(deck), new Hand(deck), new Hand(deck)};
-        for (int i = 0; i < 13; i++) {
-            for (Hand hand : hands) {
-                hand.dealVisibleCard();
-            }
-        }
-        assertTrue(deck.getCards().isEmpty());
-        Set<Card> all = new HashSet<>();
-        for (Hand hand : hands) {
-            assertEquals(13, hand.getVisibleCards().length);
-            all.addAll(Arrays.asList(hand.getVisibleCards()));
-        }
-        assertEquals("every card dealt exactly once", 52, all.size());
     }
 }

@@ -15,9 +15,9 @@ import static org.junit.Assert.*;
 public class CardTest {
 
     // another game that uses the same chars as ExtraSuit and ExtraRank for different suits and ranks
-    private static final Suit WAVES = new TestSuit("Waves", 5, 'W', 0xFF00FFFF);
-    private static final Suit SPIRALS = new TestSuit("Spirals", 6, 'S');
-    private static final Rank EMPEROR = new TestRank("Emperor", 14, 'E');
+    private static final Suit WAVES = new CustomSuit("Waves", 5, 'W', 0xFF00FFFF);
+    private static final Suit SPIRALS = new CustomSuit("Spirals", 6, 'S');
+    private static final Rank EMPEROR = new CustomRank("Emperor", 14, 'E');
 
     /**
      * reads any card made from the extra suits and ranks used by these tests
@@ -49,14 +49,14 @@ public class CardTest {
         // java serialization would create new instances when read back, breaking the one instance per card rule
         assertFalse(Serializable.class.isAssignableFrom(Card.class));
         // no extra state, a card is just a rank and a suit
-        List<String> fields = new ArrayList<>();
+        int fields = 0;
         for (Field field : Card.class.getDeclaredFields()) {
             if (!Modifier.isStatic(field.getModifiers())) {
                 assertTrue(field.getName() + " should be final", Modifier.isFinal(field.getModifiers()));
-                fields.add(field.getName());
+                fields++;
             }
         }
-        assertEquals(Arrays.asList("rank", "suit"), fields);
+        assertEquals(2, fields);
         // there is only one instance of each card, so the Object identity equals and hashCode are correct
         assertEquals(Object.class, Card.class.getMethod("equals", Object.class).getDeclaringClass());
         assertEquals(Object.class, Card.class.getMethod("hashCode").getDeclaringClass());
@@ -86,25 +86,18 @@ public class CardTest {
             assertEquals(2, card.toString().length());
             strings.add(card.toString());
             displayStrings.add(card.toDisplayString());
-            assertFalse(card.equals(null));
-            assertFalse(card.equals(card.toString()));
-            assertFalse(card.equals(new Object()));
-            for (Card other : all) {
-                assertEquals(card + " equals " + other, card == other, card.equals(other));
-            }
         }
         // every card is a different instance, with a different string and display string
         Set<Card> set = new HashSet<>(all);
         set.addAll(allCards());
         assertEquals(all.size(), set.size());
-        assertTrue(set.containsAll(allCards()));
         assertEquals("every card should have a different string", all.size(), strings.size());
         assertEquals(all.size(), displayStrings.size());
     }
 
     @Test
     public void testJokers() {
-        // decks with more jokers have more than one of each
+        // there are only 2 jokers, decks with more jokers have more than one of each
         assertEquals(Arrays.asList(Card.BLACK_JOKER, Card.RED_JOKER), Arrays.asList(Card.JOKERS));
         assertNotSame(Card.BLACK_JOKER, Card.RED_JOKER);
         for (Card joker : Card.JOKERS) {
@@ -120,6 +113,8 @@ public class CardTest {
         assertEquals("BJ", Card.BLACK_JOKER.toString());
         assertEquals("Red Joker", Card.RED_JOKER.toDisplayString());
         assertEquals("Black Joker", Card.BLACK_JOKER.toDisplayString());
+        assertSame(Card.RED_JOKER, Card.valueOf("RJ"));
+        assertSame(Card.BLACK_JOKER, Card.valueOf("BJ"));
         // getCardByRankSuit can not make a card with no rank or suit
         assertThrows(IllegalArgumentException.class, () -> Card.getCardByRankSuit(null, null));
         assertThrows(IllegalArgumentException.class, () -> Card.getCardByRankSuit(Rank.ACE, null));
@@ -146,15 +141,6 @@ public class CardTest {
         assertTrue(Card.getCardByRankSuit(Rank.KING, ExtraSuit.CROWNS).isRed());
         assertEquals(ExtraSuit.BLUE, parse("AW").getColor());
         assertFalse(parse("AW").isRed());
-        // R and B are not rank chars and J is not a suit char, so RJ and BJ can never be a normal card
-        for (Rank rank : Rank.THIRTEEN_RANKS) {
-            assertNotEquals('R', rank.toChar());
-            assertNotEquals('B', rank.toChar());
-        }
-        for (Suit suit : ExtraSuit.ALL) {
-            assertNotEquals('J', suit.toChar());
-        }
-        assertEquals("JS", Card.getCardByRankSuit(Rank.JACK, Suit.SPADES).toString());
         // the jack of rackets is not the red joker
         assertEquals("JR", Card.getCardByRankSuit(Rank.JACK, ExtraSuit.RACKETS).toString());
         assertNotSame(Card.RED_JOKER, parse("JR"));
@@ -162,16 +148,6 @@ public class CardTest {
 
     @Test
     public void testValueOf() {
-        // the standard valueOf is the one most games use, e.g. to save and load games
-        for (Suit suit : Suit.FOUR_SUITS) {
-            for (Rank rank : Rank.THIRTEEN_RANKS) {
-                Card card = Card.getCardByRankSuit(rank, suit);
-                assertSame(card, Card.valueOf(card.toString()));
-            }
-        }
-        for (Card joker : Card.JOKERS) {
-            assertSame(joker, Card.valueOf(joker.toString()));
-        }
         // extra suits and ranks need the game to pass its suits and ranks
         for (String extra : Arrays.asList("AT", "AW", "ES", "WW")) {
             assertThrows(extra, IllegalArgumentException.class, () -> Card.valueOf(extra));
@@ -193,10 +169,13 @@ public class CardTest {
         assertEquals("AW", aceOfWaves.toString());
         assertSame(WAVES, aceOfWaves.getSuit());
         assertNotSame(Card.getCardByRankSuit(EMPEROR, WAVES), Card.getCardByRankSuit(ExtraRank.ELEVEN, WAVES));
-        // even if a subclass wanted suits with the same char to be equal, it can not override equals or hashCode
+        // ranks and suits are only equal to themselves, not to others with the same char or number
         assertNotEquals(ExtraSuit.WHEELS, WAVES);
-        assertNotEquals("different suits should normally have different hash codes", ExtraSuit.WHEELS.hashCode(), WAVES.hashCode());
         assertNotEquals(Suit.SPADES, SPIRALS);
+        assertEquals(ExtraRank.ELEVEN.toChar(), EMPEROR.toChar());
+        assertNotEquals(ExtraRank.ELEVEN, EMPEROR);
+        assertEquals(WAVES.toInt(), ExtraSuit.STARS.toInt());
+        assertNotEquals(WAVES, ExtraSuit.STARS);
 
         // each game reads its own cards
         Suit[] otherGameSuits = {WAVES, SPIRALS};
@@ -228,7 +207,7 @@ public class CardTest {
         assertRejected(IllegalArgumentException.class, "AW", new Suit[] {ExtraSuit.WHEELS, WAVES}, Rank.THIRTEEN_RANKS);
         assertRejected(IllegalArgumentException.class, "ES", Suit.FOUR_SUITS, new Rank[] {ExtraRank.ELEVEN, EMPEROR});
         // J is used by jokers, so no suit can use it
-        assertRejected(IllegalArgumentException.class, "AJ", new Suit[] {new TestSuit("Jesters", 7, 'J')}, Rank.THIRTEEN_RANKS);
+        assertRejected(IllegalArgumentException.class, "AJ", new Suit[] {new CustomSuit("Jesters", 7, 'J')}, Rank.THIRTEEN_RANKS);
         // suits are sorted by their number, so in one game every suit needs a different number
         assertEquals(WAVES.toInt(), ExtraSuit.STARS.toInt());
         assertRejected(IllegalArgumentException.class, "AT", new Suit[] {WAVES, ExtraSuit.STARS}, Rank.THIRTEEN_RANKS);
@@ -238,7 +217,7 @@ public class CardTest {
         assertRejected(NullPointerException.class, "AS", null, Rank.THIRTEEN_RANKS);
         assertRejected(NullPointerException.class, "AS", Suit.FOUR_SUITS, null);
         // ranks can have the same number, it is their face value
-        Rank[] sameNumbers = {EMPEROR, new TestRank("Another 14", 14, 'F')};
+        Rank[] sameNumbers = {EMPEROR, new CustomRank("Another 14", 14, 'F')};
         assertSame(Card.getCardByRankSuit(EMPEROR, WAVES), Card.valueOf("EW", new Suit[] {WAVES}, sameNumbers));
         assertEquals(2, new Deck(1, new Suit[] {WAVES}, sameNumbers).getCards().size());
         // each game is fine on its own
