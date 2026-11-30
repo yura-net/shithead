@@ -1,7 +1,8 @@
 package net.yura.cardsengine;
 
 /**
- * example of extending {@link Rank} to add the 11 and 12 used in 6 player 500 decks
+ * example of extending {@link Rank} to add the 11 and 12 used in 6 player 500 decks,
+ * tests can also make more ranks with it, e.g. ranks that share chars
  */
 public class ExtraRank extends Rank {
 
@@ -10,7 +11,11 @@ public class ExtraRank extends Rank {
 
     public static final Rank[] ALL = {ACE, TWO, THREE, FOUR, FIVE, SIX, SEVEN, EIGHT, NINE, TEN, ELEVEN, TWELVE, JACK, QUEEN, KING};
 
-    private ExtraRank(String name, int number, char charv) {
+    public ExtraRank(String name, int number, char charv) {
         super(name, number, charv);
+    }
+
+    public ExtraRank(String name, char charv) {
+        this(name, 1, charv);
     }
 }

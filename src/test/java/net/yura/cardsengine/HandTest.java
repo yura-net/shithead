@@ -97,8 +97,8 @@ public class HandTest {
             assertEquals(rank.toString(), rank == Rank.KING, hand.hiddenContains(rank));
         }
         // another game's ranks with the same chars are different ranks
-        assertFalse(hand.visibleContains(new CustomRank("Another Ace", 'A')));
-        assertFalse(hand.hiddenContains(new CustomRank("Another King", 'K')));
+        assertFalse(hand.visibleContains(new ExtraRank("Another Ace", 'A')));
+        assertFalse(hand.hiddenContains(new ExtraRank("Another King", 'K')));
         assertFalse(hand.visibleContains(null));
         assertFalse(hand.hiddenContains(null));
 

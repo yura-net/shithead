@@ -119,15 +119,15 @@ public class CardLookupTest {
      */
     private static Vector<Card> layout(int before, List<Card> group, int after) {
         Vector<Card> cards = new Vector<Card>();
-        Suit suit = new CustomSuit("Filler", 1, 'm');
+        Suit suit = new ExtraSuit("Filler", 1, 'm');
         for (int i = 0; i < before; i++) {
             // lower rank chars than the group
-            cards.add(make(new CustomRank("Before " + i, (char) ('A' + i)), suit));
+            cards.add(make(new ExtraRank("Before " + i, (char) ('A' + i)), suit));
         }
         cards.addAll(group);
         for (int i = 0; i < after; i++) {
             // higher rank chars than the group
-            cards.add(make(new CustomRank("After " + i, (char) ('a' + i)), suit));
+            cards.add(make(new ExtraRank("After " + i, (char) ('a' + i)), suit));
         }
         assertSorted(cards);
         return cards;
@@ -136,7 +136,7 @@ public class CardLookupTest {
     private static List<Card> sameCharsGroup(Rank rank, int size) {
         List<Card> group = new ArrayList<>();
         for (int i = 0; i < size; i++) {
-            group.add(make(rank, new CustomSuit("Same " + i, 10 + i, 'm')));
+            group.add(make(rank, new ExtraSuit("Same " + i, 10 + i, 'm')));
         }
         return group;
     }
@@ -167,10 +167,10 @@ public class CardLookupTest {
     @Test
     public void testAddAndFindKeepsTheCardsSorted() {
         Vector<Card> cards = new Vector<Card>();
-        Rank a = new CustomRank("A", 'A');
-        Rank b = new CustomRank("B", 'B');
-        Suit x = new CustomSuit("X", 1, 'X');
-        Suit y = new CustomSuit("Y", 2, 'Y');
+        Rank a = new ExtraRank("A", 'A');
+        Rank b = new ExtraRank("B", 'B');
+        Suit x = new ExtraSuit("X", 1, 'X');
+        Suit y = new ExtraSuit("Y", 2, 'Y');
         Card by = Card.getCard(cards, b, y);
         assertEquals(1, cards.size());
         assertSame(b, by.getRank());
@@ -184,8 +184,8 @@ public class CardLookupTest {
         Card ax = Card.getCard(cards, a, x);
         assertEquals(Arrays.asList(ax, ay, bx, by), cards);
         // added at the start and the end
-        Card first = Card.getCard(cards, new CustomRank("0", '0'), x);
-        Card last = Card.getCard(cards, new CustomRank("Z", 'Z'), x);
+        Card first = Card.getCard(cards, new ExtraRank("0", '0'), x);
+        Card last = Card.getCard(cards, new ExtraRank("Z", 'Z'), x);
         assertEquals(Arrays.asList(first, ax, ay, bx, by, last), cards);
     }
 
@@ -198,8 +198,8 @@ public class CardLookupTest {
         List<Suit> suits = new ArrayList<>();
         List<int[]> pairs = new ArrayList<>();
         for (int i = 0; i < chars.length; i++) {
-            ranks.add(new CustomRank("Rank " + i, chars[i]));
-            suits.add(new CustomSuit("Suit " + i, i, chars[i]));
+            ranks.add(new ExtraRank("Rank " + i, chars[i]));
+            suits.add(new ExtraSuit("Suit " + i, i, chars[i]));
             for (int j = 0; j < chars.length; j++) {
                 pairs.add(new int[] {i, j});
             }
@@ -229,7 +229,7 @@ public class CardLookupTest {
         // every size of group, with every number of cards before and after it (including none), so the search lands on every
         // position in the group, and has to look left, right, or finds the card straight away,
         // then a new card with the same chars is added, so the search finds the group but not the card
-        Rank rank = new CustomRank("Rank", 'M');
+        Rank rank = new ExtraRank("Rank", 'M');
         for (int size = 1; size <= 9; size++) {
             for (int before = 0; before <= 6; before++) {
                 for (int after = 0; after <= 6; after++) {
@@ -240,7 +240,7 @@ public class CardLookupTest {
                         assertFound(cards, card);
                     }
                     assertEquals("finding a card must not change the cards", copy, cards);
-                    Suit newSuit = new CustomSuit("New", 99, 'm');
+                    Suit newSuit = new ExtraSuit("New", 99, 'm');
                     Card newCard = Card.getCard(cards, rank, newSuit);
                     assertSame(rank, newCard.getRank());
                     assertSame(newSuit, newCard.getSuit());
@@ -264,17 +264,17 @@ public class CardLookupTest {
         // groups for 'B', 'C' and 'D' made in a mixed up order, so the look left and right must stop at the end of its own group,
         // then cards for 'A' and 'E' must go before and after them, and new cards for each group must go in their own group
         Vector<Card> cards = new Vector<Card>();
-        List<Rank> ranks = Arrays.<Rank>asList(new CustomRank("B", 'B'), new CustomRank("C", 'C'), new CustomRank("D", 'D'));
+        List<Rank> ranks = Arrays.<Rank>asList(new ExtraRank("B", 'B'), new ExtraRank("C", 'C'), new ExtraRank("D", 'D'));
         Map<Rank, List<Card>> made = new IdentityHashMap<>();
         for (int i = 0; i < 4; i++) {
-            Suit suit = new CustomSuit("Same " + i, i, 'm');
+            Suit suit = new ExtraSuit("Same " + i, i, 'm');
             for (Rank rank : ranks) {
                 made.computeIfAbsent(rank, k -> new ArrayList<>()).add(Card.getCard(cards, rank, suit));
             }
         }
-        Suit suit = new CustomSuit("Suit", 1, 'm');
-        Card a = Card.getCard(cards, new CustomRank("A", 'A'), suit);
-        Card e = Card.getCard(cards, new CustomRank("E", 'E'), suit);
+        Suit suit = new ExtraSuit("Suit", 1, 'm');
+        Card a = Card.getCard(cards, new ExtraRank("A", 'A'), suit);
+        Card e = Card.getCard(cards, new ExtraRank("E", 'E'), suit);
         for (Rank rank : ranks) {
             made.get(rank).add(Card.getCard(cards, rank, suit));
         }
@@ -298,9 +298,9 @@ public class CardLookupTest {
     public void testOnlyLooksAtAFewCards() {
         // 1000 cards with different chars, finding any of them should only look at about log2(1000) = 10 cards
         CountingVector cards = new CountingVector();
-        Suit suit = new CustomSuit("Suit", 1, 'S');
+        Suit suit = new ExtraSuit("Suit", 1, 'S');
         for (int i = 0; i < 1000; i++) {
-            Card.getCard(cards, new CustomRank("Rank " + i, (char) (0x4000 + i)), suit);
+            Card.getCard(cards, new ExtraRank("Rank " + i, (char) (0x4000 + i)), suit);
         }
         for (Card card : new ArrayList<>(cards)) {
             cards.reads = 0;
@@ -310,7 +310,7 @@ public class CardLookupTest {
         }
         // a card that is not there yet
         cards.reads = 0;
-        Card.getCard(cards, new CustomRank("New", (char) 0x4800), suit);
+        Card.getCard(cards, new ExtraRank("New", (char) 0x4800), suit);
         assertTrue("looked at " + cards.reads + " cards", cards.reads <= bitLength(1000) + 1);
     }
 
@@ -320,24 +320,24 @@ public class CardLookupTest {
         // the same rank char but lower and higher suit chars, finding one of the group should look at the binary search,
         // plus at most the group and the 1 card past each end of it, not the cards next to it with the same rank char
         char rankChar = (char) 0x4100;
-        Rank rank = new CustomRank("Rank", rankChar);
-        Suit filler = new CustomSuit("Filler", 1, 'S');
+        Rank rank = new ExtraRank("Rank", rankChar);
+        Suit filler = new ExtraSuit("Filler", 1, 'S');
         int neighbours = 20;
         for (int groupSize : new int[] {5, 300}) {
             for (int position = 0; position <= 1000; position += 100) {
                 CountingVector cards = new CountingVector();
                 for (int i = 0; i < 1000; i++) {
                     // rank chars below the group, then above it, so the group is at this position
-                    cards.add(make(new CustomRank("Rank " + i, (char) (i < position ? 0x3400 + i : 0x5000 + i)), filler));
+                    cards.add(make(new ExtraRank("Rank " + i, (char) (i < position ? 0x3400 + i : 0x5000 + i)), filler));
                 }
                 List<Card> group = sameCharsGroup(rank, groupSize);
                 List<Card> block = new ArrayList<>();
                 for (int i = 0; i < neighbours; i++) {
-                    block.add(make(new CustomRank("Low " + i, rankChar), new CustomSuit("Low " + i, i, (char) ('A' + i))));
+                    block.add(make(new ExtraRank("Low " + i, rankChar), new ExtraSuit("Low " + i, i, (char) ('A' + i))));
                 }
                 block.addAll(group);
                 for (int i = 0; i < neighbours; i++) {
-                    block.add(make(new CustomRank("High " + i, rankChar), new CustomSuit("High " + i, i, (char) ('n' + i))));
+                    block.add(make(new ExtraRank("High " + i, rankChar), new ExtraSuit("High " + i, i, (char) ('n' + i))));
                 }
                 cards.addAll(position, block);
                 assertSorted(cards);
@@ -349,7 +349,7 @@ public class CardLookupTest {
                 // a new card with the same chars, the look left and right goes over the whole group and must then stop
                 cards.reads = 0;
                 int size = cards.size();
-                Card newCard = Card.getCard(cards, rank, new CustomSuit("New", 999, 'm'));
+                Card newCard = Card.getCard(cards, rank, new ExtraSuit("New", 999, 'm'));
                 assertTrue("position " + position + " looked at " + cards.reads + " cards to add a card", cards.reads <= bitLength(size) + groupSize + 2);
                 assertEquals(size + 1, cards.size());
                 assertSorted(cards);
@@ -371,8 +371,8 @@ public class CardLookupTest {
             List<Suit> suits = new ArrayList<>();
             for (int i = 0; i < 12; i++) {
                 // only a few different chars, so many ranks and suits share chars
-                ranks.add(new CustomRank("Rank " + i, (char) ('A' + random.nextInt(4))));
-                suits.add(new CustomSuit("Suit " + i, i, (char) ('a' + random.nextInt(4))));
+                ranks.add(new ExtraRank("Rank " + i, (char) ('A' + random.nextInt(4))));
+                suits.add(new ExtraSuit("Suit " + i, i, (char) ('a' + random.nextInt(4))));
             }
             Vector<Card> cards = new Vector<Card>();
             Map<Rank, Map<Suit, Card>> expected = new IdentityHashMap<>();
@@ -406,10 +406,10 @@ public class CardLookupTest {
         List<Rank> ranks = new ArrayList<>();
         List<Suit> suits = new ArrayList<>();
         for (Rank rank : Rank.THIRTEEN_RANKS) {
-            ranks.add(new CustomRank("Fake " + rank, rank.toChar()));
+            ranks.add(new ExtraRank("Fake " + rank, rank.toChar()));
         }
         for (Suit suit : Suit.FOUR_SUITS) {
-            suits.add(new CustomSuit("Fake " + suit, suit.toInt(), suit.toChar()));
+            suits.add(new ExtraSuit("Fake " + suit, suit.toInt(), suit.toChar()));
         }
         Set<Card> fakes = new HashSet<>();
         // fake ranks with real suits, real ranks with fake suits, and fake with fake
@@ -441,7 +441,7 @@ public class CardLookupTest {
     public void testManyThreadsMakingTheSameNewCard() throws Exception {
         // a new suit each time, so its card does not exist yet and all the threads try to make the same new card at once
         for (int round = 0; round < 200; round++) {
-            final Suit suit = new CustomSuit("Concurrent " + round, 100 + round, 'Z');
+            final Suit suit = new ExtraSuit("Concurrent " + round, 100 + round, 'Z');
             List<Card> cards = runAtTheSameTime(thread -> Card.getCardByRankSuit(Rank.ACE, suit));
             assertSame(suit, cards.get(0).getSuit());
             for (Card card : cards) {
@@ -456,8 +456,8 @@ public class CardLookupTest {
         final List<Rank> ranks = new ArrayList<>();
         final List<Suit> suits = new ArrayList<>();
         for (int i = 0; i < 6; i++) {
-            ranks.add(new CustomRank("Threads Rank " + i, (char) (0x4E00 + i % 2)));
-            suits.add(new CustomSuit("Threads Suit " + i, i, (char) (0x4E00 + i % 3)));
+            ranks.add(new ExtraRank("Threads Rank " + i, (char) (0x4E00 + i % 2)));
+            suits.add(new ExtraSuit("Threads Suit " + i, i, (char) (0x4E00 + i % 3)));
         }
         List<Card[][]> results = runAtTheSameTime(thread -> {
             Random random = new Random(thread);
@@ -493,7 +493,7 @@ public class CardLookupTest {
         // in the real cache while they are being searched for
         final List<Rank> ranks = new ArrayList<>();
         for (int i = 0; i < 10; i++) {
-            ranks.add(new CustomRank("Storm Rank " + i, (char) ('0' + i % 2)));
+            ranks.add(new ExtraRank("Storm Rank " + i, (char) ('0' + i % 2)));
         }
         final int suitsPerThread = 20;
         final List<Card> standard = new Deck().getCards();
@@ -511,7 +511,7 @@ public class CardLookupTest {
             List<Suit> suits = new ArrayList<>();
             List<int[]> order = new ArrayList<>();
             for (int s = 0; s < suitsPerThread; s++) {
-                suits.add(new CustomSuit("Storm Suit " + thread + " " + s, s, (char) (0x5000 + s % 2)));
+                suits.add(new ExtraSuit("Storm Suit " + thread + " " + s, s, (char) (0x5000 + s % 2)));
                 for (int r = 0; r < ranks.size(); r++) {
                     order.add(new int[] {r, s});
                 }

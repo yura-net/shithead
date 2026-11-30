@@ -15,9 +15,9 @@ import static org.junit.Assert.*;
 public class CardTest {
 
     // another game that uses the same chars as ExtraSuit and ExtraRank for different suits and ranks
-    private static final Suit WAVES = new CustomSuit("Waves", 5, 'W', 0xFF00FFFF);
-    private static final Suit SPIRALS = new CustomSuit("Spirals", 6, 'S');
-    private static final Rank EMPEROR = new CustomRank("Emperor", 14, 'E');
+    private static final Suit WAVES = new ExtraSuit("Waves", 5, 'W', 0xFF00FFFF);
+    private static final Suit SPIRALS = new ExtraSuit("Spirals", 6, 'S');
+    private static final Rank EMPEROR = new ExtraRank("Emperor", 14, 'E');
 
     /**
      * reads any card made from the extra suits and ranks used by these tests
@@ -207,7 +207,7 @@ public class CardTest {
         assertRejected(IllegalArgumentException.class, "AW", new Suit[] {ExtraSuit.WHEELS, WAVES}, Rank.THIRTEEN_RANKS);
         assertRejected(IllegalArgumentException.class, "ES", Suit.FOUR_SUITS, new Rank[] {ExtraRank.ELEVEN, EMPEROR});
         // J is used by jokers, so no suit can use it
-        assertRejected(IllegalArgumentException.class, "AJ", new Suit[] {new CustomSuit("Jesters", 7, 'J')}, Rank.THIRTEEN_RANKS);
+        assertRejected(IllegalArgumentException.class, "AJ", new Suit[] {new ExtraSuit("Jesters", 7, 'J')}, Rank.THIRTEEN_RANKS);
         // suits are sorted by their number, so in one game every suit needs a different number
         assertEquals(WAVES.toInt(), ExtraSuit.STARS.toInt());
         assertRejected(IllegalArgumentException.class, "AT", new Suit[] {WAVES, ExtraSuit.STARS}, Rank.THIRTEEN_RANKS);
@@ -217,7 +217,7 @@ public class CardTest {
         assertRejected(NullPointerException.class, "AS", null, Rank.THIRTEEN_RANKS);
         assertRejected(NullPointerException.class, "AS", Suit.FOUR_SUITS, null);
         // ranks can have the same number, it is their face value
-        Rank[] sameNumbers = {EMPEROR, new CustomRank("Another 14", 14, 'F')};
+        Rank[] sameNumbers = {EMPEROR, new ExtraRank("Another 14", 14, 'F')};
         assertSame(Card.getCardByRankSuit(EMPEROR, WAVES), Card.valueOf("EW", new Suit[] {WAVES}, sameNumbers));
         assertEquals(2, new Deck(1, new Suit[] {WAVES}, sameNumbers).getCards().size());
         // each game is fine on its own

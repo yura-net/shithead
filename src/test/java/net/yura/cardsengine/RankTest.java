@@ -19,8 +19,8 @@ public class RankTest {
         }
         assertTrue("equals should be final", Modifier.isFinal(Rank.class.getMethod("equals", Object.class).getModifiers()));
         // a rank must have a name and a char
-        assertThrows(IllegalArgumentException.class, () -> new CustomRank(null, 20, 'Y'));
-        assertThrows(IllegalArgumentException.class, () -> new CustomRank("Blank", 20, '\t'));
+        assertThrows(IllegalArgumentException.class, () -> new ExtraRank(null, 20, 'Y'));
+        assertThrows(IllegalArgumentException.class, () -> new ExtraRank("Blank", 20, '\t'));
     }
 
     @Test
@@ -39,7 +39,7 @@ public class RankTest {
     @Test
     public void testOnlyEqualToItself() {
         // including ranks with the same char or number
-        Rank sameChar = new CustomRank("Another Ace", 1, 'A');
+        Rank sameChar = new ExtraRank("Another Ace", 1, 'A');
         for (Rank a : ExtraRank.ALL) {
             for (Rank b : ExtraRank.ALL) {
                 assertEquals(a == b, a.equals(b));

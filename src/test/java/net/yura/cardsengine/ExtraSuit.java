@@ -1,7 +1,8 @@
 package net.yura.cardsengine;
 
 /**
- * example of extending {@link Suit} to add the extra suits used by 5 and 6 suit decks
+ * example of extending {@link Suit} to add the extra suits used by 5 and 6 suit decks,
+ * tests can also make more suits with it, e.g. suits that share chars
  */
 public class ExtraSuit extends Suit {
 
@@ -37,7 +38,11 @@ public class ExtraSuit extends Suit {
     public static final Suit[] ALL = {SPADES, HEARTS, DIAMONDS, CLUBS, STARS, WHEELS, RACKETS, CROWNS, ANCHORS,
             MOONS, PLANETS, LEAVES, FLAMES, GEMS, SUNS};
 
-    private ExtraSuit(String name, int number, char charv, int color) {
+    public ExtraSuit(String name, int number, char charv, int color) {
         super(name, number, charv, color);
+    }
+
+    public ExtraSuit(String name, int number, char charv) {
+        this(name, number, charv, BLACK);
     }
 }

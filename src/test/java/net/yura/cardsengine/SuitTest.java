@@ -19,8 +19,8 @@ public class SuitTest {
         }
         assertTrue("equals should be final", Modifier.isFinal(Suit.class.getMethod("equals", Object.class).getModifiers()));
         // a suit must have a name and a char
-        assertThrows(IllegalArgumentException.class, () -> new CustomSuit(null, 7, 'Y'));
-        assertThrows(IllegalArgumentException.class, () -> new CustomSuit("Blank", 7, ' '));
+        assertThrows(IllegalArgumentException.class, () -> new ExtraSuit(null, 7, 'Y'));
+        assertThrows(IllegalArgumentException.class, () -> new ExtraSuit("Blank", 7, ' '));
     }
 
     @Test
@@ -46,7 +46,7 @@ public class SuitTest {
     @Test
     public void testOnlyEqualToItself() {
         // including suits with the same char or number
-        Suit sameCharAndNumber = new CustomSuit("Another Spades", 1, 'S');
+        Suit sameCharAndNumber = new ExtraSuit("Another Spades", 1, 'S');
         for (Suit a : ExtraSuit.ALL) {
             for (Suit b : ExtraSuit.ALL) {
                 assertEquals(a == b, a.equals(b));
@@ -63,10 +63,10 @@ public class SuitTest {
         assertEquals(ExtraSuit.BLUE, ExtraSuit.WHEELS.getColor());
         assertFalse(ExtraSuit.WHEELS.isRed());
         assertTrue(ExtraSuit.CROWNS.isRed());
-        assertTrue(new CustomSuit("Red", 20, 'Y', Suit.RED).isRed());
+        assertTrue(new ExtraSuit("Red", 20, 'Y', Suit.RED).isRed());
         // a different red, or red with no alpha, is not red
-        assertFalse(new CustomSuit("Dark Red", 21, 'Y', 0xFFCC0000).isRed());
-        assertFalse(new CustomSuit("No Alpha Red", 22, 'Y', 0x00FF0000).isRed());
-        assertFalse(new CustomSuit("Pink", 23, 'Y', 0xFFFF00FF).isRed());
+        assertFalse(new ExtraSuit("Dark Red", 21, 'Y', 0xFFCC0000).isRed());
+        assertFalse(new ExtraSuit("No Alpha Red", 22, 'Y', 0x00FF0000).isRed());
+        assertFalse(new ExtraSuit("Pink", 23, 'Y', 0xFFFF00FF).isRed());
     }
 }
