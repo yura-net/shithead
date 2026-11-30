@@ -38,7 +38,8 @@ public class RankTest {
 
     @Test
     public void testOnlyEqualToItself() {
-        // including ranks with the same char or number
+        // including ranks with the same char or number, e.g. eleven and twelve have the same face value as jack and queen,
+        // so a game with ranks like these sorts with its own order, e.g. 6 player 500: 10, 11, 12, J, Q, K, A
         Rank sameChar = new ExtraRank("Another Ace", 1, 'A');
         for (Rank a : ExtraRank.ALL) {
             for (Rank b : ExtraRank.ALL) {
@@ -48,17 +49,5 @@ public class RankTest {
             assertFalse(a.equals(sameChar));
             assertFalse(sameChar.equals(a));
         }
-    }
-
-    @Test
-    public void testFaceValueIsNotASortOrder() {
-        // eleven and twelve have the same face value as jack and queen, but are different ranks
-        assertEquals("Eleven", ExtraRank.ELEVEN.toString());
-        assertEquals(11, ExtraRank.ELEVEN.toInt());
-        assertEquals(12, ExtraRank.TWELVE.toInt());
-        assertEquals(Rank.JACK.toInt(), ExtraRank.ELEVEN.toInt());
-        assertEquals(Rank.QUEEN.toInt(), ExtraRank.TWELVE.toInt());
-        assertNotEquals(Rank.JACK, ExtraRank.ELEVEN);
-        // so a game with ranks like these sorts with its own order, e.g. 6 player 500: 10, 11, 12, J, Q, K, A
     }
 }

@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Vector;
 import static org.junit.Assert.*;
 
 public class CardTest {
@@ -60,6 +61,8 @@ public class CardTest {
         // there is only one instance of each card, so the Object identity equals and hashCode are correct
         assertEquals(Object.class, Card.class.getMethod("equals", Object.class).getDeclaringClass());
         assertEquals(Object.class, Card.class.getMethod("hashCode").getDeclaringClass());
+        // getCard is only package private for tests, and can never make another joker
+        assertThrows(IllegalArgumentException.class, () -> Card.getCard(new Vector<Card>(), null, null));
     }
 
     @Test
@@ -169,13 +172,6 @@ public class CardTest {
         assertEquals("AW", aceOfWaves.toString());
         assertSame(WAVES, aceOfWaves.getSuit());
         assertNotSame(Card.getCardByRankSuit(EMPEROR, WAVES), Card.getCardByRankSuit(ExtraRank.ELEVEN, WAVES));
-        // ranks and suits are only equal to themselves, not to others with the same char or number
-        assertNotEquals(ExtraSuit.WHEELS, WAVES);
-        assertNotEquals(Suit.SPADES, SPIRALS);
-        assertEquals(ExtraRank.ELEVEN.toChar(), EMPEROR.toChar());
-        assertNotEquals(ExtraRank.ELEVEN, EMPEROR);
-        assertEquals(WAVES.toInt(), ExtraSuit.STARS.toInt());
-        assertNotEquals(WAVES, ExtraSuit.STARS);
 
         // each game reads its own cards
         Suit[] otherGameSuits = {WAVES, SPIRALS};
@@ -203,14 +199,15 @@ public class CardTest {
     @Test
     public void testSuitsAndRanksOfAGameAreChecked() {
         // mistakes are found when the deck is made or a card is read, in one game every suit and rank needs a different char
-        assertRejected(IllegalArgumentException.class, "AS", new Suit[] {Suit.SPADES, SPIRALS}, Rank.THIRTEEN_RANKS);
-        assertRejected(IllegalArgumentException.class, "AW", new Suit[] {ExtraSuit.WHEELS, WAVES}, Rank.THIRTEEN_RANKS);
-        assertRejected(IllegalArgumentException.class, "ES", Suit.FOUR_SUITS, new Rank[] {ExtraRank.ELEVEN, EMPEROR});
+        // (the clashes are not next to each other, so every suit and rank is checked against all the others)
+        assertRejected(IllegalArgumentException.class, "AS", new Suit[] {Suit.SPADES, Suit.HEARTS, SPIRALS}, Rank.THIRTEEN_RANKS);
+        assertRejected(IllegalArgumentException.class, "AW", new Suit[] {ExtraSuit.WHEELS, Suit.HEARTS, WAVES}, Rank.THIRTEEN_RANKS);
+        assertRejected(IllegalArgumentException.class, "ES", Suit.FOUR_SUITS, new Rank[] {ExtraRank.ELEVEN, Rank.ACE, EMPEROR});
         // J is used by jokers, so no suit can use it
-        assertRejected(IllegalArgumentException.class, "AJ", new Suit[] {new ExtraSuit("Jesters", 7, 'J')}, Rank.THIRTEEN_RANKS);
+        assertRejected(IllegalArgumentException.class, "AJ", new Suit[] {Suit.HEARTS, new ExtraSuit("Jesters", 7, 'J')}, Rank.THIRTEEN_RANKS);
         // suits are sorted by their number, so in one game every suit needs a different number
         assertEquals(WAVES.toInt(), ExtraSuit.STARS.toInt());
-        assertRejected(IllegalArgumentException.class, "AT", new Suit[] {WAVES, ExtraSuit.STARS}, Rank.THIRTEEN_RANKS);
+        assertRejected(IllegalArgumentException.class, "AT", new Suit[] {WAVES, Suit.HEARTS, ExtraSuit.STARS}, Rank.THIRTEEN_RANKS);
         // a null in the arrays is not valid, null arrays are a programming mistake and throw a NullPointerException
         assertRejected(IllegalArgumentException.class, "AS", new Suit[] {Suit.SPADES, null}, Rank.THIRTEEN_RANKS);
         assertRejected(IllegalArgumentException.class, "AS", Suit.FOUR_SUITS, new Rank[] {null});

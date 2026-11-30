@@ -44,6 +44,7 @@ public class HandTest {
         assertSame(KING_OF_HEARTS, hand.removeTopHiddenCard());
         assertArrayEquals(new Card[] {ACE_OF_SPADES}, hand.getVisibleCards());
         assertEquals(0, hand.getHiddenCards().length);
+        assertEquals("visible:[AS]", hand.toString());
     }
 
     @Test

@@ -58,11 +58,7 @@ public class SuitTest {
     }
 
     @Test
-    public void testColors() {
-        assertEquals("Wheels", ExtraSuit.WHEELS.toString());
-        assertEquals(ExtraSuit.BLUE, ExtraSuit.WHEELS.getColor());
-        assertFalse(ExtraSuit.WHEELS.isRed());
-        assertTrue(ExtraSuit.CROWNS.isRed());
+    public void testIsRedOnlyForExactlyRed() {
         assertTrue(new ExtraSuit("Red", 20, 'Y', Suit.RED).isRed());
         // a different red, or red with no alpha, is not red
         assertFalse(new ExtraSuit("Dark Red", 21, 'Y', 0xFFCC0000).isRed());

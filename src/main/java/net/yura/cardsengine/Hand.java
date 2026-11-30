@@ -89,7 +89,9 @@ public class Hand {
     }
 
     private boolean searchForRank(Vector<Card> cards, Rank rank) {
-        for (Card card : cards) {
+        // a loop with an index, so no Iterator is made, as this may be called when painting
+        for (int i = 0; i < cards.size(); i++) {
+            Card card = cards.elementAt(i);
             if (rank == null ? card.getRank() == null : rank.equals(card.getRank())) {
                 return true;
             }

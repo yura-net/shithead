@@ -118,9 +118,6 @@ public final class Card {
      * jokers can not be got with this method as they have no rank or suit, use {@link #RED_JOKER} or {@link #BLACK_JOKER}
      */
     public static Card getCardByRankSuit(Rank r, Suit s) {
-        if (r == null || s == null) {
-            throw new IllegalArgumentException("unknown card with " + r + " and " + s);
-        }
         synchronized (cards) {
             return getCard(cards, r, s);
         }
@@ -128,10 +125,15 @@ public final class Card {
 
     /**
      * finds the card in the sorted cards, or makes it and adds it where it keeps the cards sorted.
-     * Only package private so it can be tested, the caller must hold the lock on the cards.
+     * Only package private so it can be tested with other Vectors, the caller must hold the lock on the cards,
+     * never call it with any other Vector outside of tests, as that would make more than one instance of a card.
      * @param cards sorted by rank char then suit char
+     * @throws IllegalArgumentException if the rank or suit is null, so this can never make another joker
      */
     static Card getCard(Vector<Card> cards, Rank r, Suit s) {
+        if (r == null || s == null) {
+            throw new IllegalArgumentException("unknown card with " + r + " and " + s);
+        }
         int low = 0;
         int high = cards.size() - 1;
         while (low <= high) {

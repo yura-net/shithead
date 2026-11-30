@@ -153,6 +153,12 @@ public class CardLookupTest {
             reads++;
             return super.elementAt(index);
         }
+
+        @Override
+        public synchronized Card get(int index) {
+            reads++;
+            return super.get(index);
+        }
     }
 
     /**
@@ -233,30 +239,42 @@ public class CardLookupTest {
         for (int size = 1; size <= 9; size++) {
             for (int before = 0; before <= 6; before++) {
                 for (int after = 0; after <= 6; after++) {
-                    List<Card> group = sameCharsGroup(rank, size);
-                    Vector<Card> cards = layout(before, group, after);
-                    List<Card> copy = new ArrayList<>(cards);
-                    for (Card card : group) {
-                        assertFound(cards, card);
+                    try {
+                        assertGroup(rank, size, before, after);
                     }
-                    assertEquals("finding a card must not change the cards", copy, cards);
-                    Suit newSuit = new ExtraSuit("New", 99, 'm');
-                    Card newCard = Card.getCard(cards, rank, newSuit);
-                    assertSame(rank, newCard.getRank());
-                    assertSame(newSuit, newCard.getSuit());
-                    assertEquals(before + size + 1 + after, cards.size());
-                    assertSorted(cards);
-                    int index = cards.indexOf(newCard);
-                    assertTrue("new card should be with the group", index >= before && index <= before + size);
-                    // the new card and all the old ones are still found, and nothing else is added
-                    assertFound(cards, newCard);
-                    for (Card card : group) {
-                        assertFound(cards, card);
+                    catch (AssertionError ex) {
+                        throw new AssertionError("group of " + size + " with " + before + " cards before and " + after + " after: " + ex.getMessage(), ex);
                     }
-                    assertEquals(before + size + 1 + after, cards.size());
                 }
             }
         }
+    }
+
+    /**
+     * a group of cards with the same chars, every card in it is found, and a new card with the same chars is added to it
+     */
+    private static void assertGroup(Rank rank, int size, int before, int after) {
+        List<Card> group = sameCharsGroup(rank, size);
+        Vector<Card> cards = layout(before, group, after);
+        List<Card> copy = new ArrayList<>(cards);
+        for (Card card : group) {
+            assertFound(cards, card);
+        }
+        assertEquals("finding a card must not change the cards", copy, cards);
+        Suit newSuit = new ExtraSuit("New", 99, 'm');
+        Card newCard = Card.getCard(cards, rank, newSuit);
+        assertSame(rank, newCard.getRank());
+        assertSame(newSuit, newCard.getSuit());
+        assertEquals(before + size + 1 + after, cards.size());
+        assertSorted(cards);
+        int index = cards.indexOf(newCard);
+        assertTrue("new card should be with the group", index >= before && index <= before + size);
+        // the new card and all the old ones are still found, and nothing else is added
+        assertFound(cards, newCard);
+        for (Card card : group) {
+            assertFound(cards, card);
+        }
+        assertEquals(before + size + 1 + after, cards.size());
     }
 
     @Test
@@ -366,35 +384,43 @@ public class CardLookupTest {
         // many ranks and suits, with lots of shared chars, looked up in a random order many times,
         // checked against a simple map that is known to be right
         for (long seed = 0; seed < 20; seed++) {
-            Random random = new Random(seed);
-            List<Rank> ranks = new ArrayList<>();
-            List<Suit> suits = new ArrayList<>();
-            for (int i = 0; i < 12; i++) {
-                // only a few different chars, so many ranks and suits share chars
-                ranks.add(new ExtraRank("Rank " + i, (char) ('A' + random.nextInt(4))));
-                suits.add(new ExtraSuit("Suit " + i, i, (char) ('a' + random.nextInt(4))));
+            try {
+                assertRandomLookups(new Random(seed));
             }
-            Vector<Card> cards = new Vector<Card>();
-            Map<Rank, Map<Suit, Card>> expected = new IdentityHashMap<>();
-            for (int i = 0; i < 3000; i++) {
-                Rank rank = ranks.get(random.nextInt(ranks.size()));
-                Suit suit = suits.get(random.nextInt(suits.size()));
-                int sizeBefore = cards.size();
-                Card card = Card.getCard(cards, rank, suit);
-                assertSame(rank, card.getRank());
-                assertSame(suit, card.getSuit());
-                Card previous = expected.computeIfAbsent(rank, k -> new IdentityHashMap<>()).putIfAbsent(suit, card);
-                if (previous == null) {
-                    assertEquals("a new card should be added once", sizeBefore + 1, cards.size());
-                    assertSorted(cards);
-                }
-                else {
-                    assertSame("seed " + seed + " lookup " + i, previous, card);
-                    assertEquals("finding a card must not add one", sizeBefore, cards.size());
-                }
+            catch (AssertionError ex) {
+                throw new AssertionError("seed " + seed + ": " + ex.getMessage(), ex);
             }
-            assertEquals("no card is in the Vector twice", cards.size(), new HashSet<>(cards).size());
         }
+    }
+
+    private static void assertRandomLookups(Random random) {
+        List<Rank> ranks = new ArrayList<>();
+        List<Suit> suits = new ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            // only a few different chars, so many ranks and suits share chars
+            ranks.add(new ExtraRank("Rank " + i, (char) ('A' + random.nextInt(4))));
+            suits.add(new ExtraSuit("Suit " + i, i, (char) ('a' + random.nextInt(4))));
+        }
+        Vector<Card> cards = new Vector<Card>();
+        Map<Rank, Map<Suit, Card>> expected = new IdentityHashMap<>();
+        for (int i = 0; i < 3000; i++) {
+            Rank rank = ranks.get(random.nextInt(ranks.size()));
+            Suit suit = suits.get(random.nextInt(suits.size()));
+            int sizeBefore = cards.size();
+            Card card = Card.getCard(cards, rank, suit);
+            assertSame(rank, card.getRank());
+            assertSame(suit, card.getSuit());
+            Card previous = expected.computeIfAbsent(rank, k -> new IdentityHashMap<>()).putIfAbsent(suit, card);
+            if (previous == null) {
+                assertEquals("a new card should be added once", sizeBefore + 1, cards.size());
+                assertSorted(cards);
+            }
+            else {
+                assertSame("lookup " + i, previous, card);
+                assertEquals("finding a card must not add one", sizeBefore, cards.size());
+            }
+        }
+        assertEquals("no card is in the Vector twice", cards.size(), new HashSet<>(cards).size());
     }
 
     // ---------------- the real cache ----------------
