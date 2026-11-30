@@ -13,6 +13,12 @@ import java.util.Set;
 import java.util.Vector;
 import static org.junit.Assert.*;
 
+/**
+ * Tests for {@link Card}: there is only ever one instance of each card, jokers,
+ * card strings, and how a game's suits and ranks are checked.
+ *
+ * @author Claude (Anthropic)
+ */
 public class CardTest {
 
     // another game that uses the same chars as ExtraSuit and ExtraRank for different suits and ranks

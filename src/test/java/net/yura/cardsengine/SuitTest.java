@@ -5,6 +5,11 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
 import static org.junit.Assert.*;
 
+/**
+ * Tests for {@link Suit}: the standard suits and colours, and that a subclass can add suits but not change how they behave.
+ *
+ * @author Claude (Anthropic)
+ */
 public class SuitTest {
 
     @Test

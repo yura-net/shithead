@@ -5,6 +5,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import static org.junit.Assert.*;
 
+/**
+ * Tests for {@link Hand}: adding, removing, dealing and finding cards.
+ *
+ * @author Claude (Anthropic)
+ */
 public class HandTest {
 
     private static final Card ACE_OF_SPADES = Card.getCardByRankSuit(Rank.ACE, Suit.SPADES);

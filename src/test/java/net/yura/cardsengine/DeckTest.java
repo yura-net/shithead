@@ -10,6 +10,11 @@ import java.util.Map;
 import java.util.Random;
 import static org.junit.Assert.*;
 
+/**
+ * Tests for {@link Deck}: standard and custom decks, jokers, dealing, and shuffling.
+ *
+ * @author Claude (Anthropic)
+ */
 public class DeckTest {
 
     private static Map<Card, Integer> countCards(List<Card> cards) {

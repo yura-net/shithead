@@ -30,6 +30,8 @@ import static org.junit.Assert.*;
  * when the search finds a card with the same chars it has to look at the cards next to it (left and right)
  * for the exact rank and suit, as 2 games can use the same chars.
  * Most tests use their own Vector and their own ranks and suits, so they do not depend on any other test.
+ *
+ * @author Claude (Anthropic)
  */
 public class CardLookupTest {
 

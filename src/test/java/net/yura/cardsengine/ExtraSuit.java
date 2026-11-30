@@ -3,6 +3,8 @@ package net.yura.cardsengine;
 /**
  * example of extending {@link Suit} to add the extra suits used by 5 and 6 suit decks,
  * tests can also make more suits with it, e.g. suits that share chars
+ *
+ * @author Claude (Anthropic)
  */
 public class ExtraSuit extends Suit {
 

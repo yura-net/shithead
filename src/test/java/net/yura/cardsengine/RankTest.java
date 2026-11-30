@@ -5,6 +5,11 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
 import static org.junit.Assert.*;
 
+/**
+ * Tests for {@link Rank}: the standard ranks, and that a subclass can add ranks but not change how they behave.
+ *
+ * @author Claude (Anthropic)
+ */
 public class RankTest {
 
     @Test
