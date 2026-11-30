@@ -40,7 +40,8 @@ public class Deck {
      * @see #Deck(int, Suit[], Rank[], int)
      */
     public Deck(int numberOfDecks, int jokersPerDeck) {
-        this(numberOfDecks, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS, jokersPerDeck);
+        // the standard suits and ranks do not need checking
+        addDecks(numberOfDecks, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS, jokersPerDeck);
     }
 
     /**
@@ -66,10 +67,14 @@ public class Deck {
      * @throws NullPointerException if suits or ranks is null
      */
     public Deck(int numberOfDecks, Suit[] suits, Rank[] ranks, int jokersPerDeck) {
+        Card.checkSuitsAndRanks(suits, ranks);
+        addDecks(numberOfDecks, suits, ranks, jokersPerDeck);
+    }
+
+    private void addDecks(int numberOfDecks, Suit[] suits, Rank[] ranks, int jokersPerDeck) {
         if (numberOfDecks < 1 || jokersPerDeck < 0) {
             throw new IllegalArgumentException("can not make " + numberOfDecks + " decks with " + jokersPerDeck + " jokers each");
         }
-        Card.checkSuitsAndRanks(suits, ranks);
         Vector<Card> oneDeck = new Vector<Card>();
         for (Suit suit : suits) {
             for (Rank rank : ranks) {
