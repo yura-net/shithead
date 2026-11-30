@@ -18,9 +18,10 @@ public final class Card {
 
     /**
      * Jokers have no rank and no suit, there is a black and a red joker.
+     * Decks can have more than 2 jokers by having more than one of each, see {@link Deck#Deck(int, Suit[], Rank[], int)}
      */
-    public static final Card BLACK_JOKER = createJoker();
-    public static final Card RED_JOKER = createJoker();
+    public static final Card BLACK_JOKER = new Card(null, null);
+    public static final Card RED_JOKER = new Card(null, null);
     public static final Card[] JOKERS = {BLACK_JOKER, RED_JOKER};
 
     private final Rank rank;
@@ -29,19 +30,6 @@ public final class Card {
     private Card(Rank r, Suit s) {
         suit = s;
         rank = r;
-    }
-
-    /**
-     * Very rarely needed, most games should only use {@link #BLACK_JOKER} and {@link #RED_JOKER}.
-     * Creates a new joker, for decks that have more than 2 different jokers.
-     * Every call makes a new different joker, so keep the jokers you create, e.g. as constants.
-     * Like all jokers, it has no rank and no suit, extra jokers are black.
-     * Extra jokers are written as "JK" by {@link #toString()} and can not be read by {@link #valueOf(String)},
-     * so if a game needs to save them, it needs to keep track of them itself.
-     * @see Deck#Deck(int, Suit[], Rank[], Card[]) to make a deck with these jokers
-     */
-    public static Card createJoker() {
-        return new Card(null, null);
     }
 
     /**
@@ -100,7 +88,7 @@ public final class Card {
     }
 
     /**
-     * @return the colour of the suit, or {@link Suit#RED} for the red joker and {@link Suit#BLACK} for all other jokers
+     * @return the colour of the suit, or {@link Suit#RED} or {@link Suit#BLACK} for the jokers
      * @see Deck#getColor(Card) for the colour of the card in a deck that changed the suit colours
      */
     public int getColor() {
@@ -116,18 +104,18 @@ public final class Card {
 
     public String toDisplayString() {
         if (isJoker()) {
-            return this == RED_JOKER ? "Red Joker" : this == BLACK_JOKER ? "Black Joker" : "Joker";
+            return this == RED_JOKER ? "Red Joker" : "Black Joker";
         }
         return rank + " of " + suit;
     }
 
     /**
-     * @return 2 chars, the rank char then the suit char, e.g. "AS", or for jokers the joker char then 'J', e.g. "RJ"
+     * @return 2 chars, the rank char then the suit char, e.g. "AS", or "RJ" and "BJ" for the red and black joker
      */
     @Override
     public String toString() {
         if (isJoker()) {
-            return this == RED_JOKER ? "RJ" : this == BLACK_JOKER ? "BJ" : "JK";
+            return this == RED_JOKER ? "RJ" : "BJ";
         }
         return "" + rank.toChar() + suit.toChar();
     }

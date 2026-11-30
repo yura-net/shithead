@@ -3,6 +3,8 @@ package net.yura.shithead.cardsengine;
 import org.junit.jupiter.api.Test;
 import java.io.Serializable;
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -229,7 +231,7 @@ class CardTest {
     void testOnlyRankAndSuitFields() {
         // no extra state, a card is just a rank and a suit
         List<String> fields = new ArrayList<>();
-        for (java.lang.reflect.Field field : Card.class.getDeclaredFields()) {
+        for (Field field : Card.class.getDeclaredFields()) {
             if (!Modifier.isStatic(field.getModifiers())) {
                 assertTrue(Modifier.isFinal(field.getModifiers()), field.getName() + " should be final");
                 fields.add(field.getName());
@@ -386,45 +388,16 @@ class CardTest {
         assertTrue(Modifier.isFinal(Card.class.getModifiers()), "Card must be final so no subclass can make more instances");
     }
 
-    // ---------------- extra jokers ----------------
-
-    private static final Card GREEN_JOKER = Card.createJoker();
-    private static final Card BLUE_JOKER = Card.createJoker();
-
     @Test
-    void testExtraJokers() {
-        for (Card joker : Arrays.asList(GREEN_JOKER, BLUE_JOKER)) {
-            assertTrue(joker.isJoker());
-            assertNull(joker.getRank());
-            assertNull(joker.getSuit());
-            assertFalse(joker.isRed());
-            assertEquals(Suit.BLACK, joker.getColor());
-            assertEquals("JK", joker.toString());
-            assertEquals("Joker", joker.toDisplayString());
-        }
-        // extra jokers can not be read back, the game has to keep track of them
-        assertThrows(IllegalArgumentException.class, () -> Card.valueOf("JK"));
-        // the standard jokers are not changed
+    void testOnlyTwoJokers() {
+        // there is no way to make any other card with no rank or suit, decks with more jokers have more than one of each
         assertEquals(2, Card.JOKERS.length);
-        assertSame(Card.RED_JOKER, Card.valueOf("RJ"));
-        assertSame(Card.BLACK_JOKER, Card.valueOf("BJ"));
-    }
-
-    @Test
-    void testEveryCreateJokerIsADifferentCard() {
-        Card joker1 = Card.createJoker();
-        Card joker2 = Card.createJoker();
-        assertNotSame(joker1, joker2);
-        assertNotEquals(joker1, joker2);
-        assertNotEquals(GREEN_JOKER, BLUE_JOKER);
-        assertNotEquals(GREEN_JOKER, Card.RED_JOKER);
-        assertNotEquals(GREEN_JOKER, Card.BLACK_JOKER);
-        assertEquals(GREEN_JOKER, GREEN_JOKER);
-        assertEquals(2, new HashSet<>(Arrays.asList(GREEN_JOKER, BLUE_JOKER, GREEN_JOKER)).size());
-
-        List<Card> cards = new ArrayList<>(Arrays.asList(Card.RED_JOKER, GREEN_JOKER, BLUE_JOKER));
-        assertTrue(cards.remove(BLUE_JOKER));
-        assertEquals(Arrays.asList(Card.RED_JOKER, GREEN_JOKER), cards);
+        assertEquals(Arrays.asList(Card.BLACK_JOKER, Card.RED_JOKER), Arrays.asList(Card.JOKERS));
+        for (Method method : Card.class.getMethods()) {
+            if (Modifier.isStatic(method.getModifiers()) && method.getReturnType() == Card.class) {
+                assertTrue(method.getParameterCount() > 0, "no static method should make new jokers: " + method);
+            }
+        }
     }
 
     private static class ExtraRank2 extends Rank {

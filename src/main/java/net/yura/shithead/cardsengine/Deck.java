@@ -22,6 +22,7 @@ public class Deck {
 
     /**
      * @param jokersPerDeck how many jokers to add for each deck, normally 0 or 2, alternating black and red jokers
+     * @see #Deck(int, Suit[], Rank[], int)
      */
     public Deck(int numberOfDecks, int jokersPerDeck) {
         this(numberOfDecks, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS, jokersPerDeck);
@@ -31,38 +32,24 @@ public class Deck {
         this(numberOfDecks, suits, ranks, 0);
     }
 
-    public Deck(int numberOfDecks, Suit[] suits, Rank[] ranks, int jokersPerDeck) {
-        this(numberOfDecks, suits, ranks, standardJokers(jokersPerDeck));
-    }
-
     /**
-     * @param jokers the jokers to add to each deck, e.g. from {@link Card#createJoker(char, String, int)}
+     * @param jokersPerDeck how many jokers to add for each deck, alternating black and red jokers,
+     * e.g. 2 gives a black and a red joker in each deck, and 4 gives 2 black and 2 red jokers in each deck
      */
-    public Deck(int numberOfDecks, Suit[] suits, Rank[] ranks, Card[] jokers) {
+    public Deck(int numberOfDecks, Suit[] suits, Rank[] ranks, int jokersPerDeck) {
         Vector<Card> oneDeck = new Vector<>();
         for (Suit suit : suits) {
             for (Rank rank : ranks) {
                 oneDeck.addElement(Card.getCardByRankSuit(rank, suit));
             }
         }
-        for (Card joker : jokers) {
-            if (!joker.isJoker()) {
-                throw new IllegalArgumentException("not a joker: " + joker);
-            }
-            oneDeck.addElement(joker);
+        for (int i = 0; i < jokersPerDeck; i++) {
+            oneDeck.addElement(Card.JOKERS[i % Card.JOKERS.length]);
         }
         cards = new Stack<>();
         for (int i = 0; i < numberOfDecks; i++) {
             cards.addAll(oneDeck);
         }
-    }
-
-    private static Card[] standardJokers(int count) {
-        Card[] jokers = new Card[Math.max(0, count)];
-        for (int i = 0; i < jokers.length; i++) {
-            jokers[i] = Card.JOKERS[i % Card.JOKERS.length];
-        }
-        return jokers;
     }
 
     public Random getRandom() {

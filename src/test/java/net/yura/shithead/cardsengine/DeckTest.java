@@ -495,31 +495,23 @@ class DeckTest {
     }
 
     @Test
-    void testDeckWithFourDifferentJokers() throws CardDeckEmptyException {
-        Card green = Card.createJoker();
-        Card blue = Card.createJoker();
-        Card[] jokers = {Card.BLACK_JOKER, Card.RED_JOKER, green, blue};
-        Deck deck = new Deck(2, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS, jokers);
-        assertEquals(2 * 56, deck.getCards().size());
+    void testTractorDeckWithSixJokers() {
+        // sheng ji / tractor with 6 players uses 3 decks, so 6 jokers, 3 big (red) and 3 small (black)
+        Deck deck = new Deck(3, 2);
+        assertEquals(162, deck.getCards().size());
         Map<Card, Integer> counts = countCards(deck.getCards());
-        for (Card joker : jokers) {
-            assertEquals(2, counts.get(joker).intValue());
-        }
-        assertEquals(8, deck.getCards().stream().filter(Card::isJoker).count());
-        assertEquals(Suit.BLACK, deck.getColor(green));
-
-        deck.shuffle();
-        assertEquals(counts, countCards(dealAll(deck)));
+        assertEquals(3, counts.get(Card.RED_JOKER).intValue());
+        assertEquals(3, counts.get(Card.BLACK_JOKER).intValue());
     }
 
     @Test
-    void testDeckJokersMustBeJokers() {
-        Card[] notJokers = {Card.getCardByRankSuit(Rank.ACE, Suit.SPADES)};
-        assertThrows(IllegalArgumentException.class, () -> new Deck(1, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS, notJokers));
+    void testFourJokersInOneDeck() {
+        // e.g. a single deck sold with 4 jokers
+        Deck deck = new Deck(1, 4);
+        assertEquals(56, deck.getCards().size());
+        assertEquals(2, countCards(deck.getCards()).get(Card.RED_JOKER).intValue());
+        assertEquals(2, countCards(deck.getCards()).get(Card.BLACK_JOKER).intValue());
+        assertEquals(4, deck.getCards().stream().filter(Card::isJoker).count());
     }
 
-    @Test
-    void testJokersPerDeckIsTheSameAsStandardJokers() {
-        assertEquals(new Deck(2, 3).getCards(), new Deck(2, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS, new Card[] {Card.BLACK_JOKER, Card.RED_JOKER, Card.BLACK_JOKER}).getCards());
-    }
 }
