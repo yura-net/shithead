@@ -11,7 +11,6 @@ import java.util.Scanner;
 import java.util.function.Consumer;
 import java.util.jar.Attributes;
 import java.util.jar.Manifest;
-import net.yura.cardsengine.Deck;
 import net.yura.cardsengine.Rank;
 import net.yura.lobby.client.PushLobbyClient;
 import net.yura.lobby.mini.GameRenderer;
@@ -234,7 +233,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
      */
     private void createNewSinglePlayerGame(int numPlayers, int numDecks, boolean sevenGoLow, Rank invisibleRank, String reverse) {
 
-        ShitheadGame singlePlayerGame = new ShitheadGame(numPlayers, new Deck(numDecks, ShitheadGame.REVERSE_JOKER.equals(reverse) ? ShitheadGame.JOKERS_PER_DECK : 0));
+        ShitheadGame singlePlayerGame = new ShitheadGame(numPlayers, ShitheadGame.newDeck(numDecks, reverse));
         singlePlayerGame.setSevenGoLow(sevenGoLow);
         singlePlayerGame.setInvisibleRank(invisibleRank);
         singlePlayerGame.setReverseRank(SerializerUtil.rankFromString(reverse));

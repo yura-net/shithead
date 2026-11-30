@@ -29,6 +29,16 @@ public class ShitheadGame {
      */
     public static final int JOKERS_PER_DECK = 2;
 
+    /**
+     * @param numDecks how many standard 52 card decks to use
+     * @param reverse the reverse card option, {@link #REVERSE_JOKER}, a rank e.g. "8", or null or "none",
+     * if it is {@link #REVERSE_JOKER} then {@link #JOKERS_PER_DECK} jokers are added to each deck
+     * @return the deck for a new game, {@link #deal()} shuffles it
+     */
+    public static Deck newDeck(int numDecks, String reverse) {
+        return new Deck(numDecks, REVERSE_JOKER.equals(reverse) ? JOKERS_PER_DECK : 0);
+    }
+
     private Set<Player> playersReady = new HashSet<>();
     private List<Player> players = new ArrayList<>();
     private final Deck deck;

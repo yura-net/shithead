@@ -9,7 +9,9 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Stack;
 import java.util.Vector;
 import static org.junit.jupiter.api.Assertions.*;
@@ -19,6 +21,44 @@ class ShitheadGameTest {
     private ShitheadGame game;
     private Player p1;
     private Player p2;
+
+    /**
+     * @return how many of each card the deck should have, every standard card once per deck,
+     * and a red and a black joker per deck only when the jokers reverse the direction
+     */
+    static Map<Card, Integer> expectedCards(int decks, boolean jokers) {
+        Map<Card, Integer> expected = new HashMap<>();
+        for (Suit suit : Suit.FOUR_SUITS) {
+            for (Rank rank : Rank.THIRTEEN_RANKS) {
+                expected.put(Card.getCardByRankSuit(rank, suit), decks);
+            }
+        }
+        if (jokers) {
+            expected.put(Card.RED_JOKER, decks);
+            expected.put(Card.BLACK_JOKER, decks);
+        }
+        return expected;
+    }
+
+    static Map<Card, Integer> countCards(List<Card> cards) {
+        Map<Card, Integer> counts = new HashMap<>();
+        for (Card card : cards) {
+            counts.merge(card, 1, Integer::sum);
+        }
+        return counts;
+    }
+
+    @Test
+    void testNewDeckHasTheRightCards() {
+        for (int decks = 1; decks <= 3; decks++) {
+            for (String reverse : Arrays.asList(null, "none", "8", "3", "joker")) {
+                Deck deck = ShitheadGame.newDeck(decks, reverse);
+                String message = decks + " decks with reverse " + reverse;
+                assertEquals(expectedCards(decks, "joker".equals(reverse)), countCards(deck.getCards()), message);
+                assertEquals(("joker".equals(reverse) ? 54 : 52) * decks, deck.getCards().size(), message);
+            }
+        }
+    }
 
     @BeforeEach
     void setUp() {
