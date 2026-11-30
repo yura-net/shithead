@@ -122,40 +122,55 @@ public final class Card {
             throw new IllegalArgumentException("unknown card with " + r + " and " + s);
         }
         synchronized (cards) {
-            int low = 0;
-            int high = cards.size() - 1;
-            while (low <= high) {
-                int mid = (low + high) >>> 1;
-                int diff = compare(cards.elementAt(mid), r, s);
-                if (diff < 0) {
-                    low = mid + 1;
-                }
-                else if (diff > 0) {
-                    high = mid - 1;
-                }
-                else {
-                    // same chars, 2 games can use the same chars, so look for this rank and suit next to it
-                    for (int i = mid; i >= 0 && compare(cards.elementAt(i), r, s) == 0; i--) {
-                        Card card = cards.elementAt(i);
-                        if (card.rank == r && card.suit == s) {
-                            return card;
-                        }
-                    }
-                    for (int i = mid + 1; i < cards.size() && compare(cards.elementAt(i), r, s) == 0; i++) {
-                        Card card = cards.elementAt(i);
-                        if (card.rank == r && card.suit == s) {
-                            return card;
-                        }
-                    }
-                    low = mid;
-                    break;
-                }
-            }
-            // not made yet, add it where it keeps the cards sorted
-            Card card = new Card(r, s);
-            cards.insertElementAt(card, low);
-            return card;
+            return getCard(cards, r, s);
         }
+    }
+
+    /**
+     * finds the card in the sorted cards, or makes it and adds it where it keeps the cards sorted.
+     * Only package private so it can be tested, the caller must hold the lock on the cards.
+     * @param cards sorted by rank char then suit char
+     */
+    static Card getCard(Vector<Card> cards, Rank r, Suit s) {
+        int low = 0;
+        int high = cards.size() - 1;
+        while (low <= high) {
+            int mid = (low + high) >>> 1;
+            int diff = compare(cards.elementAt(mid), r, s);
+            if (diff < 0) {
+                low = mid + 1;
+            }
+            else if (diff > 0) {
+                high = mid - 1;
+            }
+            else {
+                // same chars, 2 games can use the same chars, so look for this rank and suit next to it
+                for (int i = mid; i >= 0; i--) {
+                    Card card = cards.elementAt(i);
+                    if (compare(card, r, s) != 0) {
+                        break;
+                    }
+                    if (card.rank == r && card.suit == s) {
+                        return card;
+                    }
+                }
+                for (int i = mid + 1; i < cards.size(); i++) {
+                    Card card = cards.elementAt(i);
+                    if (compare(card, r, s) != 0) {
+                        break;
+                    }
+                    if (card.rank == r && card.suit == s) {
+                        return card;
+                    }
+                }
+                low = mid;
+                break;
+            }
+        }
+        // not made yet, add it where it keeps the cards sorted
+        Card card = new Card(r, s);
+        cards.insertElementAt(card, low);
+        return card;
     }
 
     private static int compare(Card card, Rank r, Suit s) {
