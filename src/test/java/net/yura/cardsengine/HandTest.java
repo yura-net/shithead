@@ -124,14 +124,24 @@ class HandTest {
 
         assertTrue(hand.visibleContains(null));
         assertTrue(hand.hiddenContains(null));
-        // a joker does not match any rank
+        // the ace of spades is visible, but the joker does not match any rank
         assertTrue(hand.visibleContains(Rank.ACE));
         for (Rank rank : Rank.THIRTEEN_RANKS) {
+            assertEquals(rank == Rank.ACE, hand.visibleContains(rank), rank.toString());
             assertFalse(hand.hiddenContains(rank));
         }
 
         hand.removeTopVisibleCard();
         assertFalse(hand.visibleContains(null));
+
+        // a hand with only jokers does not contain any rank
+        Hand jokers = new Hand(new Deck(0));
+        jokers.addVisibleCard(Card.RED_JOKER);
+        jokers.addVisibleCard(Card.BLACK_JOKER);
+        for (Rank rank : ExtraRank.ALL) {
+            assertFalse(jokers.visibleContains(rank), rank.toString());
+        }
+        assertTrue(jokers.visibleContains(null));
     }
 
     @Test

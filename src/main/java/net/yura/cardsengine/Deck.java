@@ -70,7 +70,8 @@ public class Deck {
     }
 
     /**
-     * @return the cards in this deck, the first card is the bottom of the deck and the last card is the top
+     * @return the cards in this deck, the first card is the bottom of the deck and the last card is the top.
+     * This is the deck's own list, not a copy, so changing it changes the deck
      */
     public Vector<Card> getCards() {
         return cards;

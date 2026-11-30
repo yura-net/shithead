@@ -14,6 +14,8 @@ import java.util.Map;
  * so equals and hashCode are not overridden, a card is only ever equal to itself.
  * Cards are made the first time they are needed, so this works for any {@link Suit} or {@link Rank} subclass too.
  * This class is final and has no public constructor, so no other code can make extra instances of a card.
+ * In games that use more than one deck, the copies of a card are the same instance, e.g. both Aces of Spades,
+ * so a game that needs to know which copy a card is (e.g. decks with different backs) needs to keep track of that itself.
  */
 public final class Card {
 
@@ -145,7 +147,7 @@ public final class Card {
     }
 
     /**
-     * @return true for red suits and the red joker
+     * @return true for the red joker and for suits whose colour is exactly {@link Suit#RED}, see {@link Suit#isRed()}
      */
     public boolean isRed() {
         return getColor() == Suit.RED;

@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test;
 import java.io.Serializable;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -13,7 +12,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -456,13 +457,42 @@ class CardTest {
 
     @Test
     void testOnlyTwoJokers() {
-        // there is no way to make any other card with no rank or suit, decks with more jokers have more than one of each
-        assertEquals(2, Card.JOKERS.length);
+        // decks with more jokers have more than one of each
         assertEquals(Arrays.asList(Card.BLACK_JOKER, Card.RED_JOKER), Arrays.asList(Card.JOKERS));
-        for (Method method : Card.class.getMethods()) {
-            if (Modifier.isStatic(method.getModifiers()) && method.getReturnType() == Card.class) {
-                assertTrue(method.getParameterCount() > 0, "no static method should make new jokers: " + method);
+        assertNotSame(Card.BLACK_JOKER, Card.RED_JOKER);
+        // getCardByRankSuit can not make a card with no rank or suit
+        assertThrows(IllegalArgumentException.class, () -> Card.getCardByRankSuit(null, null));
+    }
+
+    @Test
+    void testCardsCreatedAtTheSameTimeByManyThreads() throws Exception {
+        // a new suit each time, so its cards do not exist yet and all the threads try to create the same new card at once
+        int threads = 16;
+        ExecutorService executor = Executors.newFixedThreadPool(threads);
+        try {
+            for (int round = 0; round < 200; round++) {
+                final Suit suit = new OtherGameSuit("Concurrent " + round, 100 + round, 'Z', Suit.BLACK);
+                final CountDownLatch start = new CountDownLatch(1);
+                List<Future<Card>> futures = new ArrayList<>();
+                for (int t = 0; t < threads; t++) {
+                    futures.add(executor.submit(new Callable<Card>() {
+                        @Override
+                        public Card call() throws Exception {
+                            start.await();
+                            return Card.getCardByRankSuit(Rank.ACE, suit);
+                        }
+                    }));
+                }
+                start.countDown();
+                Card first = futures.get(0).get();
+                assertSame(suit, first.getSuit());
+                for (Future<Card> future : futures) {
+                    assertSame(first, future.get(), "all threads should get the same card");
+                }
             }
+        }
+        finally {
+            executor.shutdown();
         }
     }
 

@@ -7,6 +7,8 @@ package net.yura.cardsengine;
  * The 13 standard ranks are constants here, extra ranks can be added by extending this class, e.g.
  * <pre>
  * public class FiveHundredRank extends Rank {
+ *     // these have the same face value as the jack and queen,
+ *     // the game's own comparator sorts them between the ten and the jack
  *     public static final Rank ELEVEN = new FiveHundredRank("Eleven", 11, 'E');
  *     public static final Rank TWELVE = new FiveHundredRank("Twelve", 12, 'W');
  *     private FiveHundredRank(String name, int number, char charv) {
@@ -42,7 +44,7 @@ public class Rank {
 
     /**
      * only create ranks as constants
-     * @param number the value of the rank, e.g. 11 for an eleven
+     * @param number the face value of the rank, e.g. 11 for an eleven, see {@link #toInt()}
      * @param charv the char used for this rank in card strings, e.g. 'E' then "ES" is this rank of spades
      */
     protected Rank(String name, int number, char charv) {
@@ -55,6 +57,11 @@ public class Rank {
         return charv;
     }
 
+    /**
+     * @return the face value: the ace is 1, numbered cards are their number, the jack, queen and king are 11, 12 and 13.
+     * This is not a sort order: games with their own order (e.g. aces high, or extra ranks like 11 and 12)
+     * sort with their own comparator, and extra ranks may have the same face value as a standard rank.
+     */
     public final int toInt() {
         return number;
     }

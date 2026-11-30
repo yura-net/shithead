@@ -39,7 +39,7 @@ public class Suit {
 
     /**
      * only create suits as constants
-     * @param number used for sorting, the standard suits are 1 to 4
+     * @param number used for sorting, the standard suits are 1 to 4, see {@link #toInt()}
      * @param charv the char used for this suit in card strings, e.g. 'W' then "AW" is the ace of this suit,
      * this can not be 'J' as jokers are written as "RJ" and "BJ"
      * @param color the colour as 0xFFRRGGBB, e.g. {@link #RED}, {@link #BLACK} or 0xFF0000FF for blue
@@ -58,6 +58,10 @@ public class Suit {
         return color;
     }
 
+    /**
+     * @return true only if the colour is exactly {@link #RED},
+     * so a custom suit that counts as red in a game's rules should use {@link #RED} as its colour
+     */
     public final boolean isRed() {
         return color == RED;
     }
@@ -67,7 +71,8 @@ public class Suit {
     }
 
     /**
-     * @return 1 to 4 for the standard suits
+     * @return a number for sorting the suits of a game, 1 to 4 for the standard suits,
+     * custom suits should use a number that is different from the other suits used by the same game
      */
     public final int toInt() {
         return number;

@@ -5,6 +5,10 @@ package net.yura.cardsengine;
 
 import java.util.Vector;
 
+/**
+ * The visible and hidden cards of one player, e.g. in blackjack.
+ * A hand only holds known cards, null cards are not supported.
+ */
 public class Hand {
 
     private final Deck deck;

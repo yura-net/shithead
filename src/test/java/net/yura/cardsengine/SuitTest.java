@@ -103,4 +103,19 @@ class SuitTest {
         assertTrue(Modifier.isFinal(Suit.class.getMethod("hashCode").getModifiers()), "hashCode should be final");
         assertFalse(Suit.class.getMethod("equals", Object.class).getDeclaringClass() == Object.class);
     }
+
+    @Test
+    void testIsRedOnlyForExactlyRed() {
+        assertTrue(new TestSuit("Red", 20, 'Y', Suit.RED).isRed());
+        // a different red, or red with no alpha, is not red
+        assertFalse(new TestSuit("Dark Red", 21, 'Y', 0xFFCC0000).isRed());
+        assertFalse(new TestSuit("No Alpha Red", 22, 'Y', 0x00FF0000).isRed());
+        assertFalse(new TestSuit("Pink", 23, 'Y', 0xFFFF00FF).isRed());
+    }
+
+    private static class TestSuit extends Suit {
+        TestSuit(String name, int number, char charv, int color) {
+            super(name, number, charv, color);
+        }
+    }
 }

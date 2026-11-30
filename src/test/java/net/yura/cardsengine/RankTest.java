@@ -3,7 +3,11 @@ package net.yura.cardsengine;
 import org.junit.jupiter.api.Test;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -80,5 +84,23 @@ class RankTest {
         assertTrue(Modifier.isFinal(Rank.class.getMethod("equals", Object.class).getModifiers()), "equals should be final");
         assertTrue(Modifier.isFinal(Rank.class.getMethod("hashCode").getModifiers()), "hashCode should be final");
         assertFalse(Rank.class.getMethod("equals", Object.class).getDeclaringClass() == Object.class);
+    }
+
+    @Test
+    void testFaceValueIsNotASortOrder() {
+        // eleven and twelve have the same face value as jack and queen
+        assertEquals(Rank.JACK.toInt(), ExtraRank.ELEVEN.toInt());
+        assertEquals(Rank.QUEEN.toInt(), ExtraRank.TWELVE.toInt());
+
+        // a game sorts with its own order, e.g. 6 player 500: 10, 11, 12, J, Q, K, A
+        final List<Rank> order = Arrays.asList(Rank.TEN, ExtraRank.ELEVEN, ExtraRank.TWELVE, Rank.JACK, Rank.QUEEN, Rank.KING, Rank.ACE);
+        List<Rank> ranks = new ArrayList<>(Arrays.asList(Rank.ACE, Rank.JACK, ExtraRank.TWELVE, Rank.TEN, Rank.KING, ExtraRank.ELEVEN, Rank.QUEEN));
+        ranks.sort(Comparator.comparingInt(order::indexOf));
+        assertEquals(order, ranks);
+
+        // sorting by face value can not tell them apart
+        List<Rank> byFaceValue = new ArrayList<>(Arrays.asList(Rank.JACK, ExtraRank.ELEVEN));
+        byFaceValue.sort(Comparator.comparingInt(Rank::toInt));
+        assertEquals(0, Integer.compare(byFaceValue.get(0).toInt(), byFaceValue.get(1).toInt()));
     }
 }
