@@ -527,4 +527,187 @@ class CardLookupTest {
             executor.shutdown();
         }
     }
+
+    // ---------------- more ways to try and break it ----------------
+
+    @Test
+    void testCustomCardsWithTheStandardCharsInTheRealCache() {
+        // another game uses the same chars as the standard ranks and suits, the standard cards must not change
+        Card aceOfSpades = Card.getCardByRankSuit(Rank.ACE, Suit.SPADES);
+        Card kingOfHearts = Card.getCardByRankSuit(Rank.KING, Suit.HEARTS);
+        List<Rank> ranks = new ArrayList<>();
+        List<Suit> suits = new ArrayList<>();
+        for (Rank rank : Rank.THIRTEEN_RANKS) {
+            ranks.add(new TestRank("Fake " + rank, rank.toChar()));
+        }
+        for (Suit suit : Suit.FOUR_SUITS) {
+            suits.add(new TestSuit("Fake " + suit, suit.toInt(), suit.toChar()));
+        }
+        Set<Card> fakes = new HashSet<>();
+        // fake ranks with real suits, real ranks with fake suits, and fake with fake
+        for (int r = 0; r < 13; r++) {
+            for (int s = 0; s < 4; s++) {
+                fakes.add(Card.getCardByRankSuit(ranks.get(r), Suit.FOUR_SUITS[s]));
+                fakes.add(Card.getCardByRankSuit(Rank.THIRTEEN_RANKS[r], suits.get(s)));
+                fakes.add(Card.getCardByRankSuit(ranks.get(r), suits.get(s)));
+            }
+        }
+        assertEquals(3 * 52, fakes.size(), "every fake card is a different card");
+        for (Suit suit : Suit.FOUR_SUITS) {
+            for (Rank rank : Rank.THIRTEEN_RANKS) {
+                Card card = Card.getCardByRankSuit(rank, suit);
+                assertFalse(fakes.contains(card), "a standard card was mixed up with a fake one: " + card.toDisplayString());
+                assertSame(rank, card.getRank());
+                assertSame(suit, card.getSuit());
+                assertSame(card, Card.valueOf(card.toString()));
+            }
+        }
+        assertSame(aceOfSpades, Card.valueOf("AS"));
+        assertSame(kingOfHearts, Card.valueOf("KH"));
+        // and the fakes are still found too
+        for (Card fake : fakes) {
+            assertSame(fake, Card.getCardByRankSuit(fake.getRank(), fake.getSuit()));
+        }
+    }
+
+    @Test
+    void testManyThreadsAddingNewCardsAtTheSameTime() throws Exception {
+        // every thread adds lots of new cards with shared chars at the same time, while other threads look up standard cards,
+        // so cards are inserted all over the real cache while it is being searched
+        final int threads = 8;
+        final List<Rank> ranks = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            ranks.add(new TestRank("Storm Rank " + i, (char) ('\u5000' + i % 3)));
+        }
+        final List<List<Suit>> suitsPerThread = new ArrayList<>();
+        for (int t = 0; t < threads; t++) {
+            List<Suit> suits = new ArrayList<>();
+            for (int i = 0; i < 20; i++) {
+                suits.add(new TestSuit("Storm Suit " + t + " " + i, i, (char) ('\u5000' + i % 2)));
+            }
+            suitsPerThread.add(suits);
+        }
+        final Map<String, Card> standard = new java.util.HashMap<>();
+        for (Suit suit : Suit.FOUR_SUITS) {
+            for (Rank rank : Rank.THIRTEEN_RANKS) {
+                Card card = Card.getCardByRankSuit(rank, suit);
+                standard.put(card.toString(), card);
+            }
+        }
+        ExecutorService executor = Executors.newFixedThreadPool(threads * 2);
+        try {
+            final CountDownLatch start = new CountDownLatch(1);
+            List<Future<Card[][]>> adders = new ArrayList<>();
+            List<Future<?>> readers = new ArrayList<>();
+            for (int t = 0; t < threads; t++) {
+                final List<Suit> suits = suitsPerThread.get(t);
+                final long seed = t;
+                adders.add(executor.submit(() -> {
+                    start.await();
+                    Card[][] made = new Card[ranks.size()][suits.size()];
+                    List<int[]> order = new ArrayList<>();
+                    for (int r = 0; r < ranks.size(); r++) {
+                        for (int s = 0; s < suits.size(); s++) {
+                            order.add(new int[] {r, s});
+                        }
+                    }
+                    Collections.shuffle(order, new Random(seed));
+                    for (int[] pair : order) {
+                        made[pair[0]][pair[1]] = Card.getCardByRankSuit(ranks.get(pair[0]), suits.get(pair[1]));
+                    }
+                    return made;
+                }));
+                readers.add(executor.submit(() -> {
+                    start.await();
+                    for (int i = 0; i < 2000; i++) {
+                        for (Card card : standard.values()) {
+                            if (Card.getCardByRankSuit(card.getRank(), card.getSuit()) != card) {
+                                throw new AssertionError("standard card changed: " + card);
+                            }
+                        }
+                    }
+                    return null;
+                }));
+            }
+            start.countDown();
+            for (Future<?> reader : readers) {
+                reader.get();
+            }
+            Set<Card> all = new HashSet<>();
+            for (int t = 0; t < threads; t++) {
+                Card[][] made = adders.get(t).get();
+                List<Suit> suits = suitsPerThread.get(t);
+                for (int r = 0; r < ranks.size(); r++) {
+                    for (int s = 0; s < suits.size(); s++) {
+                        Card card = made[r][s];
+                        assertSame(ranks.get(r), card.getRank());
+                        assertSame(suits.get(s), card.getSuit());
+                        assertSame(card, Card.getCardByRankSuit(ranks.get(r), suits.get(s)), "found again after the storm");
+                        all.add(card);
+                    }
+                }
+            }
+            assertEquals(threads * ranks.size() * 20, all.size(), "every new card is a different card");
+        }
+        finally {
+            executor.shutdown();
+        }
+    }
+
+    @Test
+    void testAVeryLargeGroupWithTheSameChars() {
+        // 300 suits with the same char, the look left and right must find every card, and still stop at the group ends
+        Rank rank = new TestRank("Rank", 'M');
+        List<Card> group = sameCharsGroup(rank, 300);
+        CountingVector cards = new CountingVector();
+        cards.addAll(layout(5, new ArrayList<Card>(), 5));
+        cards.addAll(5, group);
+        assertSorted(cards);
+        for (Card card : group) {
+            cards.reads = 0;
+            assertSame(card, Card.getCard(cards, rank, card.getSuit()));
+            assertTrue(cards.reads <= log2(cards.size()) + group.size() + 2, "looked at " + cards.reads + " cards");
+        }
+        assertEquals(310, cards.size());
+        // and a new one is added in the group
+        Card newCard = Card.getCard(cards, rank, new TestSuit("New", 999, 'm'));
+        assertEquals(311, cards.size());
+        assertSorted(cards);
+        int index = cards.indexOf(newCard);
+        assertTrue(index >= 5 && index <= 305);
+    }
+
+    @Test
+    void testAddingBetweenGroupsWithNextChars() {
+        // groups for 'B' and 'D', then cards for 'A', 'C' and 'E' must go before, between and after them,
+        // and cards for 'B' and 'D' with new suits must go in their own group
+        Vector<Card> cards = new Vector<Card>();
+        Rank b = new TestRank("B", 'B');
+        Rank d = new TestRank("D", 'D');
+        List<Card> bGroup = sameCharsGroup(b, 4);
+        List<Card> dGroup = sameCharsGroup(d, 4);
+        cards.addAll(bGroup);
+        cards.addAll(dGroup);
+        assertSorted(cards);
+        Suit suit = new TestSuit("Suit", 1, 'm');
+        Card a = Card.getCard(cards, new TestRank("A", 'A'), suit);
+        Card c = Card.getCard(cards, new TestRank("C", 'C'), suit);
+        Card e = Card.getCard(cards, new TestRank("E", 'E'), suit);
+        Card newB = Card.getCard(cards, b, new TestSuit("New B", 50, 'm'));
+        Card newD = Card.getCard(cards, d, new TestSuit("New D", 51, 'm'));
+        assertSorted(cards);
+        assertEquals(13, cards.size());
+        assertSame(a, cards.firstElement());
+        assertSame(e, cards.lastElement());
+        assertEquals(6, cards.indexOf(c), "C goes between the 5 B cards and the 5 D cards");
+        assertTrue(cards.indexOf(newB) >= 1 && cards.indexOf(newB) <= 5);
+        assertTrue(cards.indexOf(newD) >= 7 && cards.indexOf(newD) <= 11);
+        for (Card card : bGroup) {
+            assertSame(card, Card.getCard(cards, b, card.getSuit()));
+        }
+        for (Card card : dGroup) {
+            assertSame(card, Card.getCard(cards, d, card.getSuit()));
+        }
+        assertEquals(13, cards.size());
+    }
 }
