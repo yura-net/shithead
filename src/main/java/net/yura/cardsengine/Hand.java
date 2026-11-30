@@ -39,12 +39,24 @@ public class Hand {
         return addVisibleCard(deck.dealCard());
     }
 
+    /**
+     * @throws IllegalArgumentException if the card is null
+     */
     public Card addHiddenCard(Card card) {
+        if (card == null) {
+            throw new IllegalArgumentException("a hand can not hold an unknown (null) card");
+        }
         hiddenCards.addElement(card);
         return card;
     }
 
+    /**
+     * @throws IllegalArgumentException if the card is null
+     */
     public Card addVisibleCard(Card card) {
+        if (card == null) {
+            throw new IllegalArgumentException("a hand can not hold an unknown (null) card");
+        }
         visibleCards.addElement(card);
         return card;
     }

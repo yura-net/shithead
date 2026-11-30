@@ -88,6 +88,17 @@ class HandTest {
     }
 
     @Test
+    void testUnknownCardsAreNotAllowed() {
+        Hand hand = new Hand(new Deck(Arrays.asList((Card) null)));
+        // the mistake is found when the unknown card is added, not later
+        assertThrows(IllegalArgumentException.class, hand::dealHiddenCard);
+        assertThrows(IllegalArgumentException.class, () -> hand.addVisibleCard(null));
+        assertThrows(IllegalArgumentException.class, () -> hand.addHiddenCard(null));
+        assertEquals(0, hand.getVisibleCards().length);
+        assertEquals(0, hand.getHiddenCards().length);
+    }
+
+    @Test
     void testRemoveFromEmptyHand() {
         Hand hand = new Hand(new Deck(new ArrayList<Card>()));
         assertThrows(IndexOutOfBoundsException.class, hand::removeTopVisibleCard);

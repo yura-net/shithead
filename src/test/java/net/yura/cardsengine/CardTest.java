@@ -376,6 +376,20 @@ class CardTest {
     }
 
     @Test
+    void testStandardValueOfRoundTripForAllStandardCards() {
+        // this is the one most games use, e.g. to save and load games
+        for (Suit suit : Suit.FOUR_SUITS) {
+            for (Rank rank : Rank.THIRTEEN_RANKS) {
+                Card card = Card.getCardByRankSuit(rank, suit);
+                assertSame(card, Card.valueOf(card.toString()));
+            }
+        }
+        for (Card joker : Card.JOKERS) {
+            assertSame(joker, Card.valueOf(joker.toString()));
+        }
+    }
+
+    @Test
     void testStandardValueOfOnlyKnowsStandardCards() {
         for (String standard : Arrays.asList("AS", "XH", "KD", "2C", "RJ", "BJ")) {
             assertSame(parse(standard), Card.valueOf(standard));
@@ -425,6 +439,22 @@ class CardTest {
         Suit[] jesters = {new OtherGameSuit("Jesters", 7, 'J', Suit.BLACK)};
         assertThrows(IllegalArgumentException.class, () -> Card.valueOf("AJ", jesters, Rank.THIRTEEN_RANKS));
         assertThrows(IllegalArgumentException.class, () -> Card.valueOf("RJ", jesters, Rank.THIRTEEN_RANKS));
+        // suits are sorted by their number, so in one game every suit needs a different number
+        assertEquals(WAVES.toInt(), ExtraSuit.STARS.toInt());
+        assertThrows(IllegalArgumentException.class, () -> Card.valueOf("AT", new Suit[] {WAVES, ExtraSuit.STARS}, Rank.THIRTEEN_RANKS));
+        // ranks can have the same number, it is their face value
+        assertSame(Card.getCardByRankSuit(EMPEROR, WAVES), Card.valueOf("EW", new Suit[] {WAVES}, new Rank[] {EMPEROR, new OtherGameRank("Another 14", 14, 'F')}));
+        // null arrays are a programming mistake, like most java methods this throws a NullPointerException
+        assertThrows(NullPointerException.class, () -> Card.valueOf("AS", null, Rank.THIRTEEN_RANKS));
+        assertThrows(NullPointerException.class, () -> Card.valueOf("AS", Suit.FOUR_SUITS, null));
+    }
+
+    @Test
+    void testRankAndSuitMustHaveANameAndChar() {
+        assertThrows(IllegalArgumentException.class, () -> new OtherGameSuit(null, 7, 'Y', Suit.BLACK));
+        assertThrows(IllegalArgumentException.class, () -> new OtherGameSuit("Blank", 7, ' ', Suit.BLACK));
+        assertThrows(IllegalArgumentException.class, () -> new OtherGameRank(null, 20, 'Y'));
+        assertThrows(IllegalArgumentException.class, () -> new OtherGameRank("Blank", 20, '\t'));
     }
 
     @Test
@@ -434,6 +464,8 @@ class CardTest {
         assertThrows(IllegalArgumentException.class, () -> new Deck(1, jesters, Rank.THIRTEEN_RANKS));
         assertThrows(IllegalArgumentException.class, () -> new Deck(1, new Suit[] {Suit.SPADES, SPIRALS}, Rank.THIRTEEN_RANKS));
         assertThrows(IllegalArgumentException.class, () -> new Deck(1, Suit.FOUR_SUITS, new Rank[] {ExtraRank.ELEVEN, EMPEROR}));
+        assertThrows(IllegalArgumentException.class, () -> new Deck(1, new Suit[] {WAVES, ExtraSuit.STARS}, Rank.THIRTEEN_RANKS));
+        assertThrows(NullPointerException.class, () -> new Deck(1, null, Rank.THIRTEEN_RANKS));
         assertThrows(IllegalArgumentException.class, () -> new Deck(1, new Suit[] {Suit.SPADES, null}, Rank.THIRTEEN_RANKS));
         assertThrows(IllegalArgumentException.class, () -> Card.valueOf("AS", new Suit[] {Suit.SPADES, null}, Rank.THIRTEEN_RANKS));
         assertThrows(IllegalArgumentException.class, () -> Card.valueOf("AS", Suit.FOUR_SUITS, new Rank[] {null}));

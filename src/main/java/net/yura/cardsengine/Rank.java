@@ -46,8 +46,12 @@ public class Rank {
      * only create ranks as constants
      * @param number the face value of the rank, e.g. 11 for an eleven, see {@link #toInt()}
      * @param charv the char used for this rank in card strings, e.g. 'E' then "ES" is this rank of spades
+     * @throws IllegalArgumentException if the name is null or the char is whitespace
      */
     protected Rank(String name, int number, char charv) {
+        if (name == null || Character.isWhitespace(charv)) {
+            throw new IllegalArgumentException("can not create rank " + name + " with char '" + charv + "'");
+        }
         this.name = name;
         this.number = number;
         this.charv = charv;

@@ -8,13 +8,16 @@ import java.util.Random;
 import java.util.Stack;
 import java.util.Vector;
 
+/**
+ * A new deck is in order, so like a real deck, call {@link #shuffle()} before dealing.
+ */
 public class Deck {
 
     private final Stack<Card> cards = new Stack<Card>();
     private Random random;
 
     /**
-     * one standard deck of 52 cards, with no jokers
+     * one standard deck of 52 cards, with no jokers, in order, so call {@link #shuffle()} before dealing
      */
     public Deck() {
         this(1, 0);
@@ -40,17 +43,27 @@ public class Deck {
         this(numberOfDecks, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS, jokersPerDeck);
     }
 
+    /**
+     * Decks with these suits and ranks, e.g. a stripped deck like euchre, or a deck with extra suits or ranks
+     * @param numberOfDecks how many decks to put together, this is not the number of cards
+     * @param suits all the suits used by the game, no 2 can have the same char or number, and none can use 'J'
+     * @param ranks all the ranks used by the game, no 2 can have the same char
+     * @throws IllegalArgumentException if the suits or ranks are not valid, or numberOfDecks is less than 1
+     * @throws NullPointerException if suits or ranks is null
+     * @see #Deck(int, Suit[], Rank[], int)
+     */
     public Deck(int numberOfDecks, Suit[] suits, Rank[] ranks) {
         this(numberOfDecks, suits, ranks, 0);
     }
 
     /**
-     * @param suits all the suits used by the game, no 2 can have the same char, and none can use 'J'
+     * @param suits all the suits used by the game, no 2 can have the same char or number, and none can use 'J'
      * @param ranks all the ranks used by the game, no 2 can have the same char
      * @param jokersPerDeck how many jokers to add for each deck, alternating black and red jokers,
      * e.g. 2 gives a black and a red joker in each deck, and 4 gives 2 black and 2 red jokers in each deck
-     * @throws IllegalArgumentException if 2 suits or 2 ranks use the same char, or a suit uses 'J',
+     * @throws IllegalArgumentException if the suits or ranks are not valid,
      * or numberOfDecks is less than 1 or jokersPerDeck is less than 0
+     * @throws NullPointerException if suits or ranks is null
      */
     public Deck(int numberOfDecks, Suit[] suits, Rank[] ranks, int jokersPerDeck) {
         if (numberOfDecks < 1 || jokersPerDeck < 0) {
@@ -109,6 +122,10 @@ public class Deck {
         cards.setElementAt(tmp, i);
     }
 
+    /**
+     * @return the top card, this can be null if the deck was made with unknown (null) cards
+     * @throws CardDeckEmptyException if there are no cards left
+     */
     public Card dealCard() throws CardDeckEmptyException {
         if (cards.empty()) {
             throw new CardDeckEmptyException();

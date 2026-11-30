@@ -44,18 +44,24 @@ public final class Card {
      * @throws IllegalArgumentException if the string is not a valid card
      */
     public static Card valueOf(String value) {
-        return valueOf(value, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS);
+        // the standard suits and ranks do not need checking
+        return find(value, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS);
     }
 
     /**
      * For games with extra suits or ranks, e.g. {@code Card.valueOf("AW", SextetSuit.SIX_SUITS, Rank.THIRTEEN_RANKS)}
      * @param value a card string as returned by {@link #toString()}, or "RJ"/"BJ" for the red/black joker
-     * @param suits all the suits used by the game, no 2 can have the same char, and none can use 'J'
+     * @param suits all the suits used by the game, no 2 can have the same char or number, and none can use 'J'
      * @param ranks all the ranks used by the game, no 2 can have the same char
      * @throws IllegalArgumentException if the string is not a valid card, or the suits or ranks are not valid
+     * @throws NullPointerException if suits or ranks is null
      */
     public static Card valueOf(String value, Suit[] suits, Rank[] ranks) {
         checkSuitsAndRanks(suits, ranks);
+        return find(value, suits, ranks);
+    }
+
+    private static Card find(String value, Suit[] suits, Rank[] ranks) {
         if (value == null || value.length() != 2) {
             throw new IllegalArgumentException("card string must be 2 characters long: " + value);
         }
@@ -77,8 +83,10 @@ public final class Card {
     }
 
     /**
-     * checks the suits and ranks of a game can be used to write and read cards as strings
-     * @throws IllegalArgumentException if 2 suits or 2 ranks use the same char, or a suit uses 'J', or there is a null
+     * checks the suits and ranks of a game can be used to write and read cards as strings, and sorted
+     * @throws IllegalArgumentException if 2 suits use the same char or number, 2 ranks use the same char,
+     * a suit uses 'J', or one of the suits or ranks in the arrays is null
+     * @throws NullPointerException if suits or ranks is null
      */
     static void checkSuitsAndRanks(Suit[] suits, Rank[] ranks) {
         for (int i = 0; i < suits.length; i++) {
@@ -91,6 +99,9 @@ public final class Card {
             for (int j = 0; j < i; j++) {
                 if (suits[i].toChar() == suits[j].toChar()) {
                     throw new IllegalArgumentException("suits " + suits[i] + " and " + suits[j] + " use the same char");
+                }
+                if (suits[i].toInt() == suits[j].toInt()) {
+                    throw new IllegalArgumentException("suits " + suits[i] + " and " + suits[j] + " use the same number");
                 }
             }
         }

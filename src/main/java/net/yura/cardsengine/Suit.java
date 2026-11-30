@@ -43,8 +43,12 @@ public class Suit {
      * @param charv the char used for this suit in card strings, e.g. 'W' then "AW" is the ace of this suit,
      * this can not be 'J' as jokers are written as "RJ" and "BJ"
      * @param color the colour as 0xFFRRGGBB, e.g. {@link #RED}, {@link #BLACK} or 0xFF0000FF for blue
+     * @throws IllegalArgumentException if the name is null or the char is whitespace
      */
     protected Suit(String name, int number, char charv, int color) {
+        if (name == null || Character.isWhitespace(charv)) {
+            throw new IllegalArgumentException("can not create suit " + name + " with char '" + charv + "'");
+        }
         this.name = name;
         this.number = number;
         this.charv = charv;
@@ -72,7 +76,7 @@ public class Suit {
 
     /**
      * @return a number for sorting the suits of a game, 1 to 4 for the standard suits,
-     * custom suits should use a number that is different from the other suits used by the same game
+     * custom suits must use a number that is different from the other suits used by the same game
      */
     public final int toInt() {
         return number;
