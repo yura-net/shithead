@@ -1,7 +1,7 @@
 // Copied from the net.yura:playing-cards 1.0.0 library (LGPL 3.0)
 // https://sourceforge.net/p/lobby/code/HEAD/tree/trunk/src_blackjack/net/yura/cardsengine/
 // Updated so it can be extended to add extra ranks, e.g. 11 and 12 for 6 player 500
-package net.yura.shithead.cardsengine;
+package net.yura.cardsengine;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -74,11 +74,11 @@ public class Rank {
         }
     }
 
-    public char toChar() {
+    public final char toChar() {
         return charv;
     }
 
-    public int toInt() {
+    public final int toInt() {
         return number;
     }
 
@@ -88,12 +88,12 @@ public class Rank {
     }
 
     @Override
-    public int hashCode() {
+    public final int hashCode() {
         return charv;
     }
 
     @Override
-    public boolean equals(Object obj) {
+    public final boolean equals(Object obj) {
         return obj instanceof Rank && ((Rank) obj).charv == charv;
     }
 }

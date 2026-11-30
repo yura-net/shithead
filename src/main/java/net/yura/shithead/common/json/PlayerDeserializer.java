@@ -4,7 +4,7 @@ import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer;
-import net.yura.shithead.cardsengine.Card;
+import net.yura.cardsengine.Card;
 import net.yura.shithead.common.Player;
 import java.io.IOException;
 import java.util.List;

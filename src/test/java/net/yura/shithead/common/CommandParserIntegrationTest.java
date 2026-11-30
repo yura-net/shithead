@@ -1,6 +1,6 @@
 package net.yura.shithead.common;
 
-import net.yura.shithead.cardsengine.Deck;
+import net.yura.cardsengine.Deck;
 import net.yura.shithead.common.json.SerializerUtil;
 import org.junit.jupiter.api.Test;
 import java.nio.file.Files;

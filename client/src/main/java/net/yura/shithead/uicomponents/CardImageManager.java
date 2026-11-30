@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.Map;
 import net.yura.lobby.mini.GameRenderer;
 import net.yura.mobile.gui.Icon;
-import net.yura.shithead.cardsengine.Card;
+import net.yura.cardsengine.Card;
 import net.yura.mobile.gui.layout.XULLoader;
 import javax.microedition.lcdui.Image;
 import net.yura.mobile.gui.Application;

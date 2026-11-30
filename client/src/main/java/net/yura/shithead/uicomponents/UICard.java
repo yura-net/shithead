@@ -1,7 +1,7 @@
 package net.yura.shithead.uicomponents;
 
-import net.yura.shithead.cardsengine.Card;
-import net.yura.shithead.cardsengine.Rank;
+import net.yura.cardsengine.Card;
+import net.yura.cardsengine.Rank;
 import net.yura.shithead.common.ShitheadGame;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Font;

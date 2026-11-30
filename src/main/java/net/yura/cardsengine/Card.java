@@ -1,7 +1,7 @@
 // Copied from the net.yura:playing-cards 1.0.0 library (LGPL 3.0)
 // https://sourceforge.net/p/lobby/code/HEAD/tree/trunk/src_blackjack/net/yura/cardsengine/
 // Updated to support jokers (a card with no rank and no suit) and any extra suits or ranks
-package net.yura.shithead.cardsengine;
+package net.yura.cardsengine;
 
 import java.util.HashMap;
 import java.util.Map;

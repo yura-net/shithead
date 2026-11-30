@@ -1,4 +1,4 @@
-package net.yura.shithead.cardsengine;
+package net.yura.cardsengine;
 
 import org.junit.jupiter.api.Test;
 import java.io.Serializable;
@@ -212,8 +212,6 @@ class CardTest {
             assertFalse(card.equals(card.toString()));
             assertFalse(card.equals(new Object()));
         }
-        // the card from the lib is a different class, even if it has the same rank and suit
-        assertFalse(ACE_OF_SPADES.equals(net.yura.cardsengine.Card.getCardByRankSuit(net.yura.cardsengine.Rank.ACE, net.yura.cardsengine.Suit.SPADES)));
     }
 
     @Test

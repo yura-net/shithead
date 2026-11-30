@@ -1,6 +1,5 @@
-package net.yura.shithead.cardsengine;
+package net.yura.cardsengine;
 
-import net.yura.cardsengine.CardDeckEmptyException;
 import org.junit.jupiter.api.Test;
 import java.util.Arrays;
 import java.util.HashSet;

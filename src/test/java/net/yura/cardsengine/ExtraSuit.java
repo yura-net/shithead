@@ -1,4 +1,4 @@
-package net.yura.shithead.cardsengine;
+package net.yura.cardsengine;
 
 /**
  * example of extending {@link Suit} to add the extra suits used by 5 and 6 suit decks

@@ -1,8 +1,8 @@
 package net.yura.shithead.client;
 
-import net.yura.shithead.cardsengine.Card;
-import net.yura.shithead.cardsengine.Rank;
-import net.yura.shithead.cardsengine.Suit;
+import net.yura.cardsengine.Card;
+import net.yura.cardsengine.Rank;
+import net.yura.cardsengine.Suit;
 import net.yura.lobby.mini.MiniLobbyClient;
 import net.yura.lobby.mini.MiniLobbyGame;
 import net.yura.lobby.model.Game;

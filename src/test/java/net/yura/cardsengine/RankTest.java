@@ -1,4 +1,4 @@
-package net.yura.shithead.cardsengine;
+package net.yura.cardsengine;
 
 import org.junit.jupiter.api.Test;
 import java.lang.reflect.Constructor;
@@ -66,16 +66,26 @@ class RankTest {
             assertEquals(a.toChar(), a.hashCode());
             assertFalse(a.equals(null));
         }
-        assertFalse(Rank.ACE.equals(net.yura.cardsengine.Rank.ACE));
     }
 
     @Test
-    void testSameAsLibForStandardRanks() {
-        // so game files written with the lib Rank still read the same
+    void testStandardRankValues() {
+        // these must not change, as saved games use these chars
+        String chars = "A23456789XJQK";
+        String[] names = {"Ace", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Jack", "Queen", "King"};
         for (int i = 0; i < 13; i++) {
-            assertEquals(net.yura.cardsengine.Rank.THIRTEEN_RANKS[i].toChar(), Rank.THIRTEEN_RANKS[i].toChar());
-            assertEquals(net.yura.cardsengine.Rank.THIRTEEN_RANKS[i].toInt(), Rank.THIRTEEN_RANKS[i].toInt());
-            assertEquals(net.yura.cardsengine.Rank.THIRTEEN_RANKS[i].toString(), Rank.THIRTEEN_RANKS[i].toString());
+            assertEquals(chars.charAt(i), Rank.THIRTEEN_RANKS[i].toChar());
+            assertEquals(i + 1, Rank.THIRTEEN_RANKS[i].toInt());
+            assertEquals(names[i], Rank.THIRTEEN_RANKS[i].toString());
         }
+    }
+
+    @Test
+    void testMethodsUsedByCardAreFinal() throws NoSuchMethodException {
+        // so a subclass can not change the char or equality, which would break the one instance of each card rule
+        for (String method : new String[] {"toChar", "toInt", "hashCode"}) {
+            assertTrue(Modifier.isFinal(Rank.class.getMethod(method).getModifiers()), method + " should be final");
+        }
+        assertTrue(Modifier.isFinal(Rank.class.getMethod("equals", Object.class).getModifiers()), "equals should be final");
     }
 }

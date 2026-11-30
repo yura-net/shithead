@@ -1,7 +1,7 @@
 // Copied from the net.yura:playing-cards 1.0.0 library (LGPL 3.0)
 // https://sourceforge.net/p/lobby/code/HEAD/tree/trunk/src_blackjack/net/yura/cardsengine/
 // Updated so it can be extended to add extra suits, e.g. for 5 or 6 suit decks
-package net.yura.shithead.cardsengine;
+package net.yura.cardsengine;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -78,22 +78,22 @@ public class Suit {
     /**
      * @return the colour of this suit as 0xFFRRGGBB
      */
-    public int getColor() {
+    public final int getColor() {
         return color;
     }
 
-    public boolean isRed() {
+    public final boolean isRed() {
         return color == RED;
     }
 
-    public char toChar() {
+    public final char toChar() {
         return charv;
     }
 
     /**
      * @return 1 to 4 for the standard suits
      */
-    public int toInt() {
+    public final int toInt() {
         return number;
     }
 
@@ -103,12 +103,12 @@ public class Suit {
     }
 
     @Override
-    public int hashCode() {
+    public final int hashCode() {
         return charv;
     }
 
     @Override
-    public boolean equals(Object obj) {
+    public final boolean equals(Object obj) {
         return obj instanceof Suit && ((Suit) obj).charv == charv;
     }
 }

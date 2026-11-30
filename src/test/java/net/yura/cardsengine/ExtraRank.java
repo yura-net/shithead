@@ -1,4 +1,4 @@
-package net.yura.shithead.cardsengine;
+package net.yura.cardsengine;
 
 /**
  * example of extending {@link Rank} to add the 11 and 12 used in 6 player 500 decks

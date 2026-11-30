@@ -1,4 +1,4 @@
-package net.yura.shithead.cardsengine;
+package net.yura.cardsengine;
 
 import org.junit.jupiter.api.Test;
 import java.lang.reflect.Constructor;
@@ -59,8 +59,6 @@ class SuitTest {
             assertFalse(a.equals(null));
             assertFalse(a.equals(a.toString()));
         }
-        // the suit from the lib is a different class
-        assertFalse(Suit.SPADES.equals(net.yura.cardsengine.Suit.SPADES));
     }
 
     @Test
@@ -91,13 +89,25 @@ class SuitTest {
     }
 
     @Test
-    void testSameAsLibForStandardSuits() {
-        // so game files written with the lib Suit still read the same
+    void testStandardSuitValues() {
+        // these must not change, as saved games use these chars
+        String chars = "SHDC";
+        String[] names = {"Spades", "Hearts", "Diamonds", "Clubs"};
+        boolean[] red = {false, true, true, false};
         for (int i = 0; i < 4; i++) {
-            assertEquals(net.yura.cardsengine.Suit.FOUR_SUITS[i].toChar(), Suit.FOUR_SUITS[i].toChar());
-            assertEquals(net.yura.cardsengine.Suit.FOUR_SUITS[i].toInt(), Suit.FOUR_SUITS[i].toInt());
-            assertEquals(net.yura.cardsengine.Suit.FOUR_SUITS[i].toString(), Suit.FOUR_SUITS[i].toString());
-            assertEquals(net.yura.cardsengine.Suit.FOUR_SUITS[i].isRed(), Suit.FOUR_SUITS[i].isRed());
+            assertEquals(chars.charAt(i), Suit.FOUR_SUITS[i].toChar());
+            assertEquals(i + 1, Suit.FOUR_SUITS[i].toInt());
+            assertEquals(names[i], Suit.FOUR_SUITS[i].toString());
+            assertEquals(red[i], Suit.FOUR_SUITS[i].isRed());
         }
+    }
+
+    @Test
+    void testMethodsUsedByCardAreFinal() throws NoSuchMethodException {
+        // so a subclass can not change the char, colour or equality, which would break the one instance of each card rule
+        for (String method : new String[] {"toChar", "toInt", "getColor", "isRed", "hashCode"}) {
+            assertTrue(Modifier.isFinal(Suit.class.getMethod(method).getModifiers()), method + " should be final");
+        }
+        assertTrue(Modifier.isFinal(Suit.class.getMethod("equals", Object.class).getModifiers()), "equals should be final");
     }
 }
