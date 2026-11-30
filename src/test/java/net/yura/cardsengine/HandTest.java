@@ -1,6 +1,7 @@
 package net.yura.cardsengine;
 
 import org.junit.jupiter.api.Test;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Random;
@@ -44,7 +45,7 @@ class HandTest {
 
     @Test
     void testAddCards() {
-        Hand hand = new Hand(new Deck(0));
+        Hand hand = new Hand(new Deck(new ArrayList<Card>()));
         assertSame(ACE_OF_SPADES, hand.addVisibleCard(ACE_OF_SPADES));
         assertSame(Card.RED_JOKER, hand.addVisibleCard(Card.RED_JOKER));
         assertSame(KING_OF_HEARTS, hand.addHiddenCard(KING_OF_HEARTS));
@@ -58,7 +59,7 @@ class HandTest {
 
     @Test
     void testGetCardsReturnsCopy() {
-        Hand hand = new Hand(new Deck(0));
+        Hand hand = new Hand(new Deck(new ArrayList<Card>()));
         hand.addVisibleCard(ACE_OF_SPADES);
         hand.addHiddenCard(KING_OF_HEARTS);
 
@@ -71,7 +72,7 @@ class HandTest {
 
     @Test
     void testRemoveTopCards() {
-        Hand hand = new Hand(new Deck(0));
+        Hand hand = new Hand(new Deck(new ArrayList<Card>()));
         hand.addVisibleCard(ACE_OF_SPADES);
         hand.addVisibleCard(Card.BLACK_JOKER);
         hand.addHiddenCard(KING_OF_HEARTS);
@@ -88,14 +89,14 @@ class HandTest {
 
     @Test
     void testRemoveFromEmptyHand() {
-        Hand hand = new Hand(new Deck(0));
+        Hand hand = new Hand(new Deck(new ArrayList<Card>()));
         assertThrows(IndexOutOfBoundsException.class, hand::removeTopVisibleCard);
         assertThrows(IndexOutOfBoundsException.class, hand::removeTopHiddenCard);
     }
 
     @Test
     void testContainsRank() {
-        Hand hand = new Hand(new Deck(0));
+        Hand hand = new Hand(new Deck(new ArrayList<Card>()));
         for (Rank rank : Rank.THIRTEEN_RANKS) {
             assertFalse(hand.visibleContains(rank));
             assertFalse(hand.hiddenContains(rank));
@@ -117,7 +118,7 @@ class HandTest {
 
     @Test
     void testContainsJoker() {
-        Hand hand = new Hand(new Deck(0));
+        Hand hand = new Hand(new Deck(new ArrayList<Card>()));
         hand.addVisibleCard(ACE_OF_SPADES);
         hand.addVisibleCard(Card.RED_JOKER);
         hand.addHiddenCard(Card.BLACK_JOKER);
@@ -135,7 +136,7 @@ class HandTest {
         assertFalse(hand.visibleContains(null));
 
         // a hand with only jokers does not contain any rank
-        Hand jokers = new Hand(new Deck(0));
+        Hand jokers = new Hand(new Deck(new ArrayList<Card>()));
         jokers.addVisibleCard(Card.RED_JOKER);
         jokers.addVisibleCard(Card.BLACK_JOKER);
         for (Rank rank : ExtraRank.ALL) {

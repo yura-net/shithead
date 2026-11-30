@@ -71,10 +71,18 @@ class DeckTest {
     }
 
     @Test
-    void testZeroDecksIsEmpty() {
-        assertTrue(new Deck(0).getCards().isEmpty());
-        assertTrue(new Deck(0, 2).getCards().isEmpty());
-        assertThrows(CardDeckEmptyException.class, () -> new Deck(0).dealCard());
+    void testDefaultDeck() {
+        // one standard deck with no jokers
+        assertEquals(new Deck(1).getCards(), new Deck().getCards());
+        assertEquals(52, new Deck().getCards().size());
+        assertTrue(new Deck().getCards().stream().noneMatch(Card::isJoker));
+    }
+
+    @Test
+    void testEmptyDeck() {
+        Deck empty = new Deck(new ArrayList<Card>());
+        assertTrue(empty.getCards().isEmpty());
+        assertThrows(CardDeckEmptyException.class, empty::dealCard);
     }
 
     @Test
@@ -116,9 +124,16 @@ class DeckTest {
     }
 
     @Test
-    void testNegativeCountsAreEmpty() {
-        assertTrue(new Deck(-1).getCards().isEmpty());
-        assertEquals(52, new Deck(1, -2).getCards().size());
+    void testInvalidCounts() {
+        // a mistake in the game, e.g. a wrong option, is found when the deck is made
+        assertThrows(IllegalArgumentException.class, () -> new Deck(0));
+        assertThrows(IllegalArgumentException.class, () -> new Deck(-1));
+        assertThrows(IllegalArgumentException.class, () -> new Deck(0, 2));
+        assertThrows(IllegalArgumentException.class, () -> new Deck(1, -2));
+        assertThrows(IllegalArgumentException.class, () -> new Deck(0, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS));
+        assertThrows(IllegalArgumentException.class, () -> new Deck(1, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS, -1));
+        // no jokers is fine
+        assertEquals(52, new Deck(1, 0).getCards().size());
     }
 
     @Test
@@ -203,7 +218,7 @@ class DeckTest {
 
     @Test
     void testGetCardsIsLive() throws CardDeckEmptyException {
-        Deck deck = new Deck(0);
+        Deck deck = new Deck(new ArrayList<Card>());
         deck.getCards().add(Card.RED_JOKER);
         deck.getCards().add(Card.getCardByRankSuit(Rank.ACE, Suit.SPADES));
         assertSame(Card.getCardByRankSuit(Rank.ACE, Suit.SPADES), deck.dealCard());
@@ -254,7 +269,7 @@ class DeckTest {
 
     @Test
     void testShuffleEmptyAndSingleCardDecks() {
-        Deck empty = new Deck(0);
+        Deck empty = new Deck(new ArrayList<Card>());
         empty.shuffle();
         assertTrue(empty.getCards().isEmpty());
 

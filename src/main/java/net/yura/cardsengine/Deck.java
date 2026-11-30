@@ -13,12 +13,27 @@ public class Deck {
     private final Stack<Card> cards = new Stack<Card>();
     private Random random;
 
+    /**
+     * one standard deck of 52 cards, with no jokers
+     */
+    public Deck() {
+        this(1, 0);
+    }
+
+    /**
+     * @param numberOfDecks how many standard 52 card decks to put together, this is not the number of cards,
+     * e.g. 2 gives 104 cards
+     * @throws IllegalArgumentException if numberOfDecks is less than 1, use {@link #Deck(List)} for an empty deck
+     */
     public Deck(int numberOfDecks) {
         this(numberOfDecks, 0);
     }
 
     /**
+     * Standard decks with jokers, e.g. {@code new Deck(2, 2)} is 2 decks with 2 jokers each, 108 cards, as used in canasta
+     * @param numberOfDecks how many standard 52 card decks to put together, this is not the number of cards
      * @param jokersPerDeck how many jokers to add for each deck, normally 0 or 2, alternating black and red jokers
+     * @throws IllegalArgumentException if numberOfDecks is less than 1 or jokersPerDeck is less than 0
      * @see #Deck(int, Suit[], Rank[], int)
      */
     public Deck(int numberOfDecks, int jokersPerDeck) {
@@ -34,9 +49,13 @@ public class Deck {
      * @param ranks all the ranks used by the game, no 2 can have the same char
      * @param jokersPerDeck how many jokers to add for each deck, alternating black and red jokers,
      * e.g. 2 gives a black and a red joker in each deck, and 4 gives 2 black and 2 red jokers in each deck
-     * @throws IllegalArgumentException if 2 suits or 2 ranks use the same char, or a suit uses 'J'
+     * @throws IllegalArgumentException if 2 suits or 2 ranks use the same char, or a suit uses 'J',
+     * or numberOfDecks is less than 1 or jokersPerDeck is less than 0
      */
     public Deck(int numberOfDecks, Suit[] suits, Rank[] ranks, int jokersPerDeck) {
+        if (numberOfDecks < 1 || jokersPerDeck < 0) {
+            throw new IllegalArgumentException("can not make " + numberOfDecks + " decks with " + jokersPerDeck + " jokers each");
+        }
         Card.checkSuitsAndRanks(suits, ranks);
         Vector<Card> oneDeck = new Vector<Card>();
         for (Suit suit : suits) {
@@ -53,7 +72,7 @@ public class Deck {
     }
 
     /**
-     * Makes a deck with these cards, e.g. to load a saved game or for a deck that is not every suit of every rank.
+     * Makes a deck with these cards, e.g. to load a saved game, for a deck that is not every suit of every rank, or an empty deck.
      * @param cards in the same order as {@link #getCards()}, the first card is the bottom of the deck and the last card is the top,
      * null can be used for a card that is not known, e.g. when a player can not see the cards in the deck
      */
