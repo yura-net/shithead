@@ -42,7 +42,14 @@ public class SerializerUtil {
      * @return the rank or null if the string is null or not a rank (e.g. "none" or "joker")
      */
     public static Rank rankFromString(String s) {
-        return s == null || s.length() != 1 ? null : Rank.forChar(s.charAt(0));
+        if (s != null && s.length() == 1) {
+            for (Rank rank : Rank.THIRTEEN_RANKS) {
+                if (rank.toChar() == s.charAt(0)) {
+                    return rank;
+                }
+            }
+        }
+        return null;
     }
 
     /**

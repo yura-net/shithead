@@ -26,15 +26,6 @@ class SuitTest {
     }
 
     @Test
-    void testForChar() {
-        for (Suit suit : ExtraSuit.ALL) {
-            assertSame(suit, Suit.forChar(suit.toChar()));
-        }
-        assertNull(Suit.forChar('Z'));
-        assertNull(Suit.forChar('J'));
-    }
-
-    @Test
     void testSuitsAreUnique() {
         Set<Character> chars = new HashSet<>();
         Set<Integer> numbers = new HashSet<>();
@@ -55,7 +46,6 @@ class SuitTest {
             for (Suit b : ExtraSuit.ALL) {
                 assertEquals(a == b, a.equals(b));
             }
-            assertEquals(a.toChar(), a.hashCode());
             assertFalse(a.equals(null));
             assertFalse(a.equals(a.toString()));
         }
@@ -104,10 +94,12 @@ class SuitTest {
 
     @Test
     void testMethodsUsedByCardAreFinal() throws NoSuchMethodException {
-        // so a subclass can not change the char, colour or equality, which would break the one instance of each card rule
-        for (String method : new String[] {"toChar", "toInt", "getColor", "isRed", "hashCode"}) {
+        // so a subclass can not change the char used in card strings or the colour
+        for (String method : new String[] {"toChar", "toInt", "getColor", "isRed"}) {
             assertTrue(Modifier.isFinal(Suit.class.getMethod(method).getModifiers()), method + " should be final");
         }
-        assertTrue(Modifier.isFinal(Suit.class.getMethod("equals", Object.class).getModifiers()), "equals should be final");
+        // each suit is a constant, so it is only equal to itself
+        assertEquals(Object.class, Suit.class.getMethod("equals", Object.class).getDeclaringClass());
+        assertEquals(Object.class, Suit.class.getMethod("hashCode").getDeclaringClass());
     }
 }

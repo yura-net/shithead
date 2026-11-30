@@ -1,9 +1,12 @@
 // Copied from the net.yura:playing-cards 1.0.0 library (LGPL 3.0)
 // https://sourceforge.net/p/lobby/code/HEAD/tree/trunk/src_blackjack/net/yura/cardsengine/
 // Updated to support jokers (a card with no rank and no suit) and any extra suits or ranks
+// This library must only use Java 1.5 language features and APIs
 package net.yura.cardsengine;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -14,7 +17,7 @@ import java.util.Map;
  */
 public final class Card {
 
-    private static final Map<String, Card> cards = new HashMap<>();
+    private static final Map<List<Object>, Card> cards = new HashMap<List<Object>, Card>();
 
     /**
      * Jokers have no rank and no suit, there is a black and a red joker.
@@ -33,10 +36,39 @@ public final class Card {
     }
 
     /**
+     * Only for the standard 52 cards and the 2 jokers, for games with extra suits or ranks use {@link #valueOf(String, Suit[], Rank[])}
      * @param value a card string as returned by {@link #toString()}, e.g. "AS", "XH" or "RJ"/"BJ" for the red/black joker
      * @throws IllegalArgumentException if the string is not a valid card
      */
     public static Card valueOf(String value) {
+        return valueOf(value, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS);
+    }
+
+    /**
+     * For games with extra suits or ranks, e.g. {@code Card.valueOf("AW", SextetSuit.SIX_SUITS, Rank.THIRTEEN_RANKS)}
+     * @param value a card string as returned by {@link #toString()}, or "RJ"/"BJ" for the red/black joker
+     * @param suits all the suits used by the game, no 2 can have the same char, and none can use 'J'
+     * @param ranks all the ranks used by the game, no 2 can have the same char
+     * @throws IllegalArgumentException if the string is not a valid card, or the suits or ranks are not valid
+     */
+    public static Card valueOf(String value, Suit[] suits, Rank[] ranks) {
+        for (int i = 0; i < suits.length; i++) {
+            if (suits[i].toChar() == 'J') {
+                throw new IllegalArgumentException("suit " + suits[i] + " can not use 'J' as jokers are written as \"RJ\" and \"BJ\"");
+            }
+            for (int j = 0; j < i; j++) {
+                if (suits[i].toChar() == suits[j].toChar()) {
+                    throw new IllegalArgumentException("suits " + suits[i] + " and " + suits[j] + " use the same char");
+                }
+            }
+        }
+        for (int i = 0; i < ranks.length; i++) {
+            for (int j = 0; j < i; j++) {
+                if (ranks[i].toChar() == ranks[j].toChar()) {
+                    throw new IllegalArgumentException("ranks " + ranks[i] + " and " + ranks[j] + " use the same char");
+                }
+            }
+        }
         if (value == null || value.length() != 2) {
             throw new IllegalArgumentException("card string must be 2 characters long: " + value);
         }
@@ -45,12 +77,16 @@ public final class Card {
                 return joker;
             }
         }
-        Rank rank = Rank.forChar(value.charAt(0));
-        Suit suit = Suit.forChar(value.charAt(1));
-        if (rank == null || suit == null) {
-            throw new IllegalArgumentException("unknown card: " + value);
+        for (Rank rank : ranks) {
+            if (rank.toChar() == value.charAt(0)) {
+                for (Suit suit : suits) {
+                    if (suit.toChar() == value.charAt(1)) {
+                        return getCardByRankSuit(rank, suit);
+                    }
+                }
+            }
         }
-        return getCardByRankSuit(rank, suit);
+        throw new IllegalArgumentException("unknown card: " + value);
     }
 
     /**
@@ -60,7 +96,7 @@ public final class Card {
         if (r == null || s == null) {
             throw new IllegalArgumentException("unknown card with " + r + " and " + s);
         }
-        String key = "" + r.toChar() + s.toChar();
+        List<Object> key = Arrays.<Object>asList(r, s);
         Card card = cards.get(key);
         if (card == null) {
             card = new Card(r, s);

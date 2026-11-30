@@ -8,8 +8,8 @@ import java.util.Vector;
 public class Hand {
 
     private final Deck deck;
-    private final Vector<Card> visibleCards = new Vector<>();
-    private final Vector<Card> hiddenCards = new Vector<>();
+    private final Vector<Card> visibleCards = new Vector<Card>();
+    private final Vector<Card> hiddenCards = new Vector<Card>();
 
     public Hand(Deck deck) {
         this.deck = deck;

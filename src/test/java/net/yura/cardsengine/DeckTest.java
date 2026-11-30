@@ -331,7 +331,7 @@ class DeckTest {
             for (Card card : deck.getCards()) {
                 if (!card.isJoker()) {
                     assertSame(Card.getCardByRankSuit(card.getRank(), card.getSuit()), card);
-                    assertSame(card, Card.valueOf(card.toString()));
+                    assertSame(card, Card.valueOf(card.toString(), ExtraSuit.ALL, Rank.THIRTEEN_RANKS));
                 }
             }
             deck.setRandom(new Random(5));
@@ -421,7 +421,7 @@ class DeckTest {
         assertEquals(26, deck.getCards().stream().filter(c -> deck.getColor(c) == ExtraSuit.BLUE).count());
 
         // the colour is the same from the card, so no deck is needed to know it
-        assertEquals(ExtraSuit.BLUE, Card.valueOf("QW").getColor());
+        assertEquals(ExtraSuit.BLUE, Card.valueOf("QW", ExtraSuit.ALL, Rank.THIRTEEN_RANKS).getColor());
         assertEquals(Suit.RED, Card.valueOf("QH").getColor());
         assertEquals(Suit.BLACK, Card.valueOf("QS").getColor());
     }
@@ -445,10 +445,10 @@ class DeckTest {
 
         for (Card card : deck.getCards()) {
             assertEquals(card.getColor(), deck.getColor(card));
-            assertSame(card, Card.valueOf(card.toString()));
+            assertSame(card, Card.valueOf(card.toString(), ExtraSuit.ALL, Rank.THIRTEEN_RANKS));
         }
-        assertEquals("Ace of Gems", Card.valueOf("AG").toDisplayString());
-        assertEquals(ExtraSuit.MAGENTA, Card.valueOf("AG").getColor());
+        assertEquals("Ace of Gems", Card.valueOf("AG", ExtraSuit.ALL, Rank.THIRTEEN_RANKS).toDisplayString());
+        assertEquals(ExtraSuit.MAGENTA, Card.valueOf("AG", ExtraSuit.ALL, Rank.THIRTEEN_RANKS).getColor());
         // only flames are red
         assertEquals(13, deck.getCards().stream().filter(Card::isRed).count());
     }
@@ -481,7 +481,7 @@ class DeckTest {
         assertEquals(Suit.BLACK, Suit.CLUBS.getColor());
         assertEquals(Suit.BLACK, Card.getCardByRankSuit(Rank.KING, Suit.CLUBS).getColor());
         assertEquals(Suit.BLACK, new Deck(1).getColor(Card.getCardByRankSuit(Rank.KING, Suit.CLUBS)));
-        assertEquals(ExtraSuit.BLUE, new Deck(1, ExtraSuit.SEXTET_SUITS, Rank.THIRTEEN_RANKS).getColor(Card.valueOf("KR")));
+        assertEquals(ExtraSuit.BLUE, new Deck(1, ExtraSuit.SEXTET_SUITS, Rank.THIRTEEN_RANKS).getColor(Card.valueOf("KR", ExtraSuit.ALL, Rank.THIRTEEN_RANKS)));
     }
 
     @Test

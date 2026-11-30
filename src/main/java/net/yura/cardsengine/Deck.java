@@ -13,7 +13,7 @@ public class Deck {
 
     private Stack<Card> cards;
     private Random random;
-    private final Map<Suit, Integer> suitColors = new HashMap<>();
+    private final Map<Suit, Integer> suitColors = new HashMap<Suit, Integer>();
 
     public Deck(int numberOfDecks) {
         this(numberOfDecks, 0);
@@ -36,7 +36,7 @@ public class Deck {
      * e.g. 2 gives a black and a red joker in each deck, and 4 gives 2 black and 2 red jokers in each deck
      */
     public Deck(int numberOfDecks, Suit[] suits, Rank[] ranks, int jokersPerDeck) {
-        Vector<Card> oneDeck = new Vector<>();
+        Vector<Card> oneDeck = new Vector<Card>();
         for (Suit suit : suits) {
             for (Rank rank : ranks) {
                 oneDeck.addElement(Card.getCardByRankSuit(rank, suit));
@@ -45,7 +45,7 @@ public class Deck {
         for (int i = 0; i < jokersPerDeck; i++) {
             oneDeck.addElement(Card.JOKERS[i % Card.JOKERS.length]);
         }
-        cards = new Stack<>();
+        cards = new Stack<Card>();
         for (int i = 0; i < numberOfDecks; i++) {
             cards.addAll(oneDeck);
         }

@@ -37,15 +37,6 @@ class RankTest {
     }
 
     @Test
-    void testForChar() {
-        for (Rank rank : ExtraRank.ALL) {
-            assertSame(rank, Rank.forChar(rank.toChar()));
-        }
-        assertNull(Rank.forChar('Z'));
-        assertNull(Rank.forChar('R'));
-    }
-
-    @Test
     void testRanksAreUnique() {
         Set<Character> chars = new HashSet<>();
         Set<String> names = new HashSet<>();
@@ -63,7 +54,6 @@ class RankTest {
             for (Rank b : ExtraRank.ALL) {
                 assertEquals(a == b, a.equals(b));
             }
-            assertEquals(a.toChar(), a.hashCode());
             assertFalse(a.equals(null));
         }
     }
@@ -82,10 +72,12 @@ class RankTest {
 
     @Test
     void testMethodsUsedByCardAreFinal() throws NoSuchMethodException {
-        // so a subclass can not change the char or equality, which would break the one instance of each card rule
-        for (String method : new String[] {"toChar", "toInt", "hashCode"}) {
+        // so a subclass can not change the char used in card strings
+        for (String method : new String[] {"toChar", "toInt"}) {
             assertTrue(Modifier.isFinal(Rank.class.getMethod(method).getModifiers()), method + " should be final");
         }
-        assertTrue(Modifier.isFinal(Rank.class.getMethod("equals", Object.class).getModifiers()), "equals should be final");
+        // each rank is a constant, so it is only equal to itself
+        assertEquals(Object.class, Rank.class.getMethod("equals", Object.class).getDeclaringClass());
+        assertEquals(Object.class, Rank.class.getMethod("hashCode").getDeclaringClass());
     }
 }

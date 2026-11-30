@@ -3,11 +3,7 @@
 // Updated so it can be extended to add extra ranks, e.g. 11 and 12 for 6 player 500
 package net.yura.cardsengine;
 
-import java.util.HashMap;
-import java.util.Map;
-
 /**
- * There is only ever one instance of each rank.
  * The 13 standard ranks are constants here, extra ranks can be added by extending this class, e.g.
  * <pre>
  * public class FiveHundredRank extends Rank {
@@ -18,10 +14,11 @@ import java.util.Map;
  *     }
  * }
  * </pre>
+ * Each rank is a constant, so ranks are only equal to themselves.
+ * Chars only need to be different from the other ranks used by the same game,
+ * see {@link Card#valueOf(String, Suit[], Rank[])}.
  */
 public class Rank {
-
-    private static final Map<Character, Rank> ranks = new HashMap<>();
 
     public static final Rank ACE = new Rank("Ace", 1, 'A');
     public static final Rank TWO = new Rank("Two", 2, '2');
@@ -44,34 +41,14 @@ public class Rank {
     private final char charv;
 
     /**
-     * only one rank can use each char, so only create ranks as constants
+     * only create ranks as constants
      * @param number the value of the rank, e.g. 11 for an eleven
      * @param charv the char used for this rank in card strings, e.g. 'E' then "ES" is this rank of spades
-     * @throws IllegalArgumentException if a rank already uses this char, or the char can not be used
      */
     protected Rank(String name, int number, char charv) {
-        if (name == null || Character.isWhitespace(charv)) {
-            throw new IllegalArgumentException("can not create rank " + name + " with char '" + charv + "'");
-        }
         this.name = name;
         this.number = number;
         this.charv = charv;
-        synchronized (ranks) {
-            if (ranks.containsKey(charv)) {
-                throw new IllegalArgumentException("char '" + charv + "' is already used by rank " + ranks.get(charv));
-            }
-            ranks.put(charv, this);
-        }
-    }
-
-    /**
-     * ranks made by a subclass are only found after that class has been loaded
-     * @return the rank for this char, or null if there is no rank with this char
-     */
-    public static Rank forChar(char charv) {
-        synchronized (ranks) {
-            return ranks.get(charv);
-        }
     }
 
     public final char toChar() {
@@ -85,15 +62,5 @@ public class Rank {
     @Override
     public String toString() {
         return name;
-    }
-
-    @Override
-    public final int hashCode() {
-        return charv;
-    }
-
-    @Override
-    public final boolean equals(Object obj) {
-        return obj instanceof Rank && ((Rank) obj).charv == charv;
     }
 }
