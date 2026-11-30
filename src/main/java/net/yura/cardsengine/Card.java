@@ -5,7 +5,7 @@
 package net.yura.cardsengine;
 
 import java.util.Arrays;
-import java.util.HashMap;
+import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
 
@@ -19,7 +19,8 @@ import java.util.Map;
  */
 public final class Card {
 
-    private static final Map<List<Object>, Card> cards = new HashMap<List<Object>, Card>();
+    // a Hashtable is thread safe, so it can be read without our lock, only making a new card needs our lock
+    private static final Map<List<Object>, Card> cards = new Hashtable<List<Object>, Card>();
 
     /**
      * Jokers have no rank and no suit, there is a black and a red joker.
@@ -108,15 +109,21 @@ public final class Card {
     /**
      * jokers can not be got with this method as they have no rank or suit, use {@link #RED_JOKER} or {@link #BLACK_JOKER}
      */
-    public static synchronized Card getCardByRankSuit(Rank r, Suit s) {
+    public static Card getCardByRankSuit(Rank r, Suit s) {
         if (r == null || s == null) {
             throw new IllegalArgumentException("unknown card with " + r + " and " + s);
         }
         List<Object> key = Arrays.<Object>asList(r, s);
         Card card = cards.get(key);
         if (card == null) {
-            card = new Card(r, s);
-            cards.put(key, card);
+            synchronized (cards) {
+                // check again, another thread may have made this card while we were waiting
+                card = cards.get(key);
+                if (card == null) {
+                    card = new Card(r, s);
+                    cards.put(key, card);
+                }
+            }
         }
         return card;
     }
