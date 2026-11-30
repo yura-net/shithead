@@ -61,10 +61,10 @@ public class DeckTest {
 
     @Test
     public void testStandardDecks() throws CardDeckEmptyException {
-        // e.g. canasta uses 2 decks with 2 jokers each, and sheng ji / tractor with 6 players uses 3 decks with 2 jokers each,
-        // so 3 big (red) and 3 small (black) jokers
         // one standard deck of 52 cards, with no jokers
         assertDeck(new Deck(), 1, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS, 0);
+        // e.g. canasta uses 2 decks with 2 jokers each, and sheng ji / tractor with 6 players uses 3 decks with 2 jokers each,
+        // so 3 big (red) and 3 small (black) jokers
         for (int decks = 1; decks <= 8; decks++) {
             assertDeck(new Deck(decks), decks, Suit.FOUR_SUITS, Rank.THIRTEEN_RANKS, 0);
             for (int jokers = 0; jokers <= 4; jokers++) {
