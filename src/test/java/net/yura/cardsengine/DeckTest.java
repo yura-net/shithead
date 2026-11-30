@@ -361,7 +361,7 @@ class DeckTest {
     private static Set<Integer> colors(Deck deck) {
         Set<Integer> colors = new HashSet<>();
         for (Card card : deck.getCards()) {
-            colors.add(deck.getColor(card));
+            colors.add(card.getColor());
         }
         return colors;
     }
@@ -370,9 +370,6 @@ class DeckTest {
     void testStandardDeckColors() {
         Deck deck = new Deck(1, 2);
         assertEquals(new HashSet<>(Arrays.asList(Suit.RED, Suit.BLACK)), colors(deck));
-        for (Card card : deck.getCards()) {
-            assertEquals(card.getColor(), deck.getColor(card));
-        }
     }
 
     @Test
@@ -389,8 +386,8 @@ class DeckTest {
         Map<Integer, Integer> cardsPerColor = new HashMap<>();
         for (Card card : deck.getCards()) {
             if (!card.isJoker()) {
-                assertEquals(expected.get(card.getSuit()).intValue(), deck.getColor(card), card.toDisplayString());
-                cardsPerColor.merge(deck.getColor(card), 1, Integer::sum);
+                assertEquals(expected.get(card.getSuit()).intValue(), card.getColor(), card.toDisplayString());
+                cardsPerColor.merge(card.getColor(), 1, Integer::sum);
             }
         }
         Map<Integer, Integer> expectedPerColor = new HashMap<>();
@@ -416,9 +413,9 @@ class DeckTest {
         expected.put(ExtraSuit.RACKETS, ExtraSuit.BLUE);
         assertSuitColors(deck, expected);
         // 26 cards of each colour
-        assertEquals(26, deck.getCards().stream().filter(c -> deck.getColor(c) == Suit.BLACK).count());
-        assertEquals(26, deck.getCards().stream().filter(c -> deck.getColor(c) == Suit.RED).count());
-        assertEquals(26, deck.getCards().stream().filter(c -> deck.getColor(c) == ExtraSuit.BLUE).count());
+        assertEquals(26, deck.getCards().stream().filter(c -> c.getColor() == Suit.BLACK).count());
+        assertEquals(26, deck.getCards().stream().filter(c -> c.getColor() == Suit.RED).count());
+        assertEquals(26, deck.getCards().stream().filter(c -> c.getColor() == ExtraSuit.BLUE).count());
 
         // the colour is the same from the card, so no deck is needed to know it
         assertEquals(ExtraSuit.BLUE, Card.valueOf("QW", ExtraSuit.ALL, Rank.THIRTEEN_RANKS).getColor());
@@ -444,53 +441,12 @@ class DeckTest {
         assertSuitColors(deck, expected);
 
         for (Card card : deck.getCards()) {
-            assertEquals(card.getColor(), deck.getColor(card));
             assertSame(card, Card.valueOf(card.toString(), ExtraSuit.ALL, Rank.THIRTEEN_RANKS));
         }
         assertEquals("Ace of Gems", Card.valueOf("AG", ExtraSuit.ALL, Rank.THIRTEEN_RANKS).toDisplayString());
         assertEquals(ExtraSuit.MAGENTA, Card.valueOf("AG", ExtraSuit.ALL, Rank.THIRTEEN_RANKS).getColor());
         // only flames are red
         assertEquals(13, deck.getCards().stream().filter(Card::isRed).count());
-    }
-
-    @Test
-    void testSixSuitDeckWithSixColorsSetOnTheDeck() {
-        // the same 6 colours, but using the Sextet suits and changing their colours for this deck only
-        Deck deck = new Deck(1, ExtraSuit.SEXTET_SUITS, Rank.THIRTEEN_RANKS, 2);
-        deck.setSuitColor(Suit.SPADES, ExtraSuit.BLUE);
-        deck.setSuitColor(ExtraSuit.RACKETS, ExtraSuit.PURPLE);
-        deck.setSuitColor(Suit.CLUBS, ExtraSuit.GREEN);
-        deck.setSuitColor(ExtraSuit.WHEELS, ExtraSuit.MAGENTA);
-        deck.setSuitColor(Suit.DIAMONDS, ExtraSuit.YELLOW);
-        // hearts are already red
-
-        Map<Suit, Integer> expected = new HashMap<>();
-        expected.put(Suit.SPADES, ExtraSuit.BLUE);
-        expected.put(ExtraSuit.RACKETS, ExtraSuit.PURPLE);
-        expected.put(Suit.CLUBS, ExtraSuit.GREEN);
-        expected.put(Suit.HEARTS, Suit.RED);
-        expected.put(ExtraSuit.WHEELS, ExtraSuit.MAGENTA);
-        expected.put(Suit.DIAMONDS, ExtraSuit.YELLOW);
-        assertSuitColors(deck, expected);
-
-        // jokers keep their colours
-        assertEquals(Suit.RED, deck.getColor(Card.RED_JOKER));
-        assertEquals(Suit.BLACK, deck.getColor(Card.BLACK_JOKER));
-
-        // only this deck is changed, not the suit, the card or other decks
-        assertEquals(Suit.BLACK, Suit.CLUBS.getColor());
-        assertEquals(Suit.BLACK, Card.getCardByRankSuit(Rank.KING, Suit.CLUBS).getColor());
-        assertEquals(Suit.BLACK, new Deck(1).getColor(Card.getCardByRankSuit(Rank.KING, Suit.CLUBS)));
-        assertEquals(ExtraSuit.BLUE, new Deck(1, ExtraSuit.SEXTET_SUITS, Rank.THIRTEEN_RANKS).getColor(Card.valueOf("KR", ExtraSuit.ALL, Rank.THIRTEEN_RANKS)));
-    }
-
-    @Test
-    void testFourColorDeck() {
-        // standard 52 cards, but diamonds are blue and clubs are green
-        Deck deck = new Deck(1);
-        deck.setSuitColor(Suit.DIAMONDS, ExtraSuit.BLUE);
-        deck.setSuitColor(Suit.CLUBS, ExtraSuit.GREEN);
-        assertEquals(new HashSet<>(Arrays.asList(Suit.RED, Suit.BLACK, ExtraSuit.BLUE, ExtraSuit.GREEN)), colors(deck));
     }
 
     @Test

@@ -3,9 +3,7 @@
 // Updated to support jokers
 package net.yura.cardsengine;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Random;
 import java.util.Stack;
 import java.util.Vector;
@@ -14,7 +12,6 @@ public class Deck {
 
     private final Stack<Card> cards = new Stack<Card>();
     private Random random;
-    private final Map<Suit, Integer> suitColors = new HashMap<Suit, Integer>();
 
     public Deck(int numberOfDecks) {
         this(numberOfDecks, 0);
@@ -33,10 +30,14 @@ public class Deck {
     }
 
     /**
+     * @param suits all the suits used by the game, no 2 can have the same char, and none can use 'J'
+     * @param ranks all the ranks used by the game, no 2 can have the same char
      * @param jokersPerDeck how many jokers to add for each deck, alternating black and red jokers,
      * e.g. 2 gives a black and a red joker in each deck, and 4 gives 2 black and 2 red jokers in each deck
+     * @throws IllegalArgumentException if 2 suits or 2 ranks use the same char, or a suit uses 'J'
      */
     public Deck(int numberOfDecks, Suit[] suits, Rank[] ranks, int jokersPerDeck) {
+        Card.checkSuitsAndRanks(suits, ranks);
         Vector<Card> oneDeck = new Vector<Card>();
         for (Suit suit : suits) {
             for (Rank rank : ranks) {
@@ -66,23 +67,6 @@ public class Deck {
 
     public void setRandom(Random random) {
         this.random = random;
-    }
-
-    /**
-     * Change the colour of a suit in this deck only, e.g. a 4 colour deck with blue diamonds and green clubs.
-     * This does not change the suit or the cards, as they are shared by all decks.
-     * @param color the colour as 0xFFRRGGBB
-     */
-    public void setSuitColor(Suit suit, int color) {
-        suitColors.put(suit, color);
-    }
-
-    /**
-     * @return the colour of the card in this deck, this is the suit colour unless it was changed for this deck
-     */
-    public int getColor(Card card) {
-        Integer color = card.isJoker() ? null : suitColors.get(card.getSuit());
-        return color == null ? card.getColor() : color;
     }
 
     /**

@@ -427,6 +427,29 @@ class CardTest {
     }
 
     @Test
+    void testDeckChecksTheSuitsAndRanks() {
+        // mistakes are found when the deck is made, not later when a saved game is loaded
+        Suit[] jesters = {new OtherGameSuit("Jesters", 7, 'J', Suit.BLACK)};
+        assertThrows(IllegalArgumentException.class, () -> new Deck(1, jesters, Rank.THIRTEEN_RANKS));
+        assertThrows(IllegalArgumentException.class, () -> new Deck(1, new Suit[] {Suit.SPADES, SPIRALS}, Rank.THIRTEEN_RANKS));
+        assertThrows(IllegalArgumentException.class, () -> new Deck(1, Suit.FOUR_SUITS, new Rank[] {ExtraRank.ELEVEN, EMPEROR}));
+        assertThrows(IllegalArgumentException.class, () -> new Deck(1, new Suit[] {Suit.SPADES, null}, Rank.THIRTEEN_RANKS));
+        assertThrows(IllegalArgumentException.class, () -> Card.valueOf("AS", new Suit[] {Suit.SPADES, null}, Rank.THIRTEEN_RANKS));
+        assertThrows(IllegalArgumentException.class, () -> Card.valueOf("AS", Suit.FOUR_SUITS, new Rank[] {null}));
+        // each game is fine on its own
+        assertEquals(26, new Deck(1, new Suit[] {WAVES, SPIRALS}, Rank.THIRTEEN_RANKS).getCards().size());
+        assertEquals(15 * 15, new Deck(1, ExtraSuit.ALL, ExtraRank.ALL).getCards().size());
+    }
+
+    @Test
+    void testSubclassCanNotMakeTwoSuitsShareCards() {
+        // even if a subclass wanted suits with the same char to be equal, it can not override equals or hashCode
+        assertNotEquals(ExtraSuit.WHEELS, WAVES);
+        assertNotEquals(ExtraSuit.WHEELS.hashCode(), WAVES.hashCode(), "different suits should normally have different hash codes");
+        assertNotSame(Card.getCardByRankSuit(Rank.ACE, ExtraSuit.WHEELS), Card.getCardByRankSuit(Rank.ACE, WAVES));
+    }
+
+    @Test
     void testCardIsFinal() {
         assertTrue(Modifier.isFinal(Card.class.getModifiers()), "Card must be final so no subclass can make more instances");
     }

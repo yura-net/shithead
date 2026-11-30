@@ -52,23 +52,7 @@ public final class Card {
      * @throws IllegalArgumentException if the string is not a valid card, or the suits or ranks are not valid
      */
     public static Card valueOf(String value, Suit[] suits, Rank[] ranks) {
-        for (int i = 0; i < suits.length; i++) {
-            if (suits[i].toChar() == 'J') {
-                throw new IllegalArgumentException("suit " + suits[i] + " can not use 'J' as jokers are written as \"RJ\" and \"BJ\"");
-            }
-            for (int j = 0; j < i; j++) {
-                if (suits[i].toChar() == suits[j].toChar()) {
-                    throw new IllegalArgumentException("suits " + suits[i] + " and " + suits[j] + " use the same char");
-                }
-            }
-        }
-        for (int i = 0; i < ranks.length; i++) {
-            for (int j = 0; j < i; j++) {
-                if (ranks[i].toChar() == ranks[j].toChar()) {
-                    throw new IllegalArgumentException("ranks " + ranks[i] + " and " + ranks[j] + " use the same char");
-                }
-            }
-        }
+        checkSuitsAndRanks(suits, ranks);
         if (value == null || value.length() != 2) {
             throw new IllegalArgumentException("card string must be 2 characters long: " + value);
         }
@@ -87,6 +71,36 @@ public final class Card {
             }
         }
         throw new IllegalArgumentException("unknown card: " + value);
+    }
+
+    /**
+     * checks the suits and ranks of a game can be used to write and read cards as strings
+     * @throws IllegalArgumentException if 2 suits or 2 ranks use the same char, or a suit uses 'J', or there is a null
+     */
+    static void checkSuitsAndRanks(Suit[] suits, Rank[] ranks) {
+        for (int i = 0; i < suits.length; i++) {
+            if (suits[i] == null) {
+                throw new IllegalArgumentException("suit " + i + " is null");
+            }
+            if (suits[i].toChar() == 'J') {
+                throw new IllegalArgumentException("suit " + suits[i] + " can not use 'J' as jokers are written as \"RJ\" and \"BJ\"");
+            }
+            for (int j = 0; j < i; j++) {
+                if (suits[i].toChar() == suits[j].toChar()) {
+                    throw new IllegalArgumentException("suits " + suits[i] + " and " + suits[j] + " use the same char");
+                }
+            }
+        }
+        for (int i = 0; i < ranks.length; i++) {
+            if (ranks[i] == null) {
+                throw new IllegalArgumentException("rank " + i + " is null");
+            }
+            for (int j = 0; j < i; j++) {
+                if (ranks[i].toChar() == ranks[j].toChar()) {
+                    throw new IllegalArgumentException("ranks " + ranks[i] + " and " + ranks[j] + " use the same char");
+                }
+            }
+        }
     }
 
     /**
@@ -125,7 +139,6 @@ public final class Card {
 
     /**
      * @return the colour of the suit, or {@link Suit#RED} or {@link Suit#BLACK} for the jokers
-     * @see Deck#getColor(Card) for the colour of the card in a deck that changed the suit colours
      */
     public int getColor() {
         return isJoker() ? (this == RED_JOKER ? Suit.RED : Suit.BLACK) : suit.getColor();

@@ -15,8 +15,7 @@ package net.yura.cardsengine;
  *     }
  * }
  * </pre>
- * Each suit has its own colour, so decks can have any number of colours,
- * a deck can also change the colour of any suit with {@link Deck#setSuitColor(Suit, int)}.
+ * Each suit has its own colour, so decks can have any number of colours.
  * Each suit is a constant, so suits are only equal to themselves.
  * Chars only need to be different from the other suits used by the same game,
  * see {@link Card#valueOf(String, Suit[], Rank[])}.
@@ -77,5 +76,19 @@ public class Suit {
     @Override
     public String toString() {
         return name;
+    }
+
+    /**
+     * each one is a constant, so it is only equal to itself, this is final so a subclass
+     * can not make 2 different ones equal, which would make them share the same cards
+     */
+    @Override
+    public final boolean equals(Object obj) {
+        return this == obj;
+    }
+
+    @Override
+    public final int hashCode() {
+        return super.hashCode();
     }
 }

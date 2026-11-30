@@ -63,4 +63,18 @@ public class Rank {
     public String toString() {
         return name;
     }
+
+    /**
+     * each one is a constant, so it is only equal to itself, this is final so a subclass
+     * can not make 2 different ones equal, which would make them share the same cards
+     */
+    @Override
+    public final boolean equals(Object obj) {
+        return this == obj;
+    }
+
+    @Override
+    public final int hashCode() {
+        return super.hashCode();
+    }
 }

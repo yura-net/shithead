@@ -76,8 +76,9 @@ class RankTest {
         for (String method : new String[] {"toChar", "toInt"}) {
             assertTrue(Modifier.isFinal(Rank.class.getMethod(method).getModifiers()), method + " should be final");
         }
-        // each rank is a constant, so it is only equal to itself
-        assertEquals(Object.class, Rank.class.getMethod("equals", Object.class).getDeclaringClass());
-        assertEquals(Object.class, Rank.class.getMethod("hashCode").getDeclaringClass());
+        // each rank is a constant, so it is only equal to itself, and a subclass can not change that
+        assertTrue(Modifier.isFinal(Rank.class.getMethod("equals", Object.class).getModifiers()), "equals should be final");
+        assertTrue(Modifier.isFinal(Rank.class.getMethod("hashCode").getModifiers()), "hashCode should be final");
+        assertFalse(Rank.class.getMethod("equals", Object.class).getDeclaringClass() == Object.class);
     }
 }

@@ -98,8 +98,9 @@ class SuitTest {
         for (String method : new String[] {"toChar", "toInt", "getColor", "isRed"}) {
             assertTrue(Modifier.isFinal(Suit.class.getMethod(method).getModifiers()), method + " should be final");
         }
-        // each suit is a constant, so it is only equal to itself
-        assertEquals(Object.class, Suit.class.getMethod("equals", Object.class).getDeclaringClass());
-        assertEquals(Object.class, Suit.class.getMethod("hashCode").getDeclaringClass());
+        // each suit is a constant, so it is only equal to itself, and a subclass can not change that
+        assertTrue(Modifier.isFinal(Suit.class.getMethod("equals", Object.class).getModifiers()), "equals should be final");
+        assertTrue(Modifier.isFinal(Suit.class.getMethod("hashCode").getModifiers()), "hashCode should be final");
+        assertFalse(Suit.class.getMethod("equals", Object.class).getDeclaringClass() == Object.class);
     }
 }
