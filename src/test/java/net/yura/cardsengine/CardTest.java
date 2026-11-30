@@ -430,6 +430,31 @@ class CardTest {
     }
 
     @Test
+    void testManySuitsWithTheSameChar() {
+        // cards are found with a binary search on their chars, so many suits with the same char must still each get their own cards
+        List<Suit> suits = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            suits.add(new OtherGameSuit("Same Char " + i, 200 + i, 'Q', Suit.BLACK));
+        }
+        List<Card> cards = new ArrayList<>();
+        for (Suit suit : suits) {
+            for (Rank rank : ExtraRank.ALL) {
+                cards.add(Card.getCardByRankSuit(rank, suit));
+            }
+        }
+        assertEquals(cards.size(), new HashSet<>(cards).size(), "every card is a different instance");
+        int i = 0;
+        for (Suit suit : suits) {
+            for (Rank rank : ExtraRank.ALL) {
+                Card card = Card.getCardByRankSuit(rank, suit);
+                assertSame(cards.get(i++), card);
+                assertSame(rank, card.getRank());
+                assertSame(suit, card.getSuit());
+            }
+        }
+    }
+
+    @Test
     void testValueOfChecksTheSuitsAndRanks() {
         // in one game every suit and every rank needs a different char
         assertThrows(IllegalArgumentException.class, () -> Card.valueOf("AS", new Suit[] {Suit.SPADES, SPIRALS}, Rank.THIRTEEN_RANKS));

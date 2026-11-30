@@ -4,10 +4,7 @@
 // This library must only use Java 1.5 language features and APIs
 package net.yura.cardsengine;
 
-import java.util.Arrays;
-import java.util.Hashtable;
-import java.util.List;
-import java.util.Map;
+import java.util.Vector;
 
 /**
  * There is only ever one instance of each card, e.g. only one Ace of Clubs and only one Black Joker,
@@ -19,8 +16,8 @@ import java.util.Map;
  */
 public final class Card {
 
-    // a Hashtable is thread safe, so it can be read without our lock, only making a new card needs our lock
-    private static final Map<List<Object>, Card> cards = new Hashtable<List<Object>, Card>();
+    // sorted by rank char then suit char, so a card can be found with a binary search without creating any objects
+    private static final Vector<Card> cards = new Vector<Card>();
 
     /**
      * Jokers have no rank and no suit, there is a black and a red joker.
@@ -124,19 +121,46 @@ public final class Card {
         if (r == null || s == null) {
             throw new IllegalArgumentException("unknown card with " + r + " and " + s);
         }
-        List<Object> key = Arrays.<Object>asList(r, s);
-        Card card = cards.get(key);
-        if (card == null) {
-            synchronized (cards) {
-                // check again, another thread may have made this card while we were waiting
-                card = cards.get(key);
-                if (card == null) {
-                    card = new Card(r, s);
-                    cards.put(key, card);
+        synchronized (cards) {
+            int low = 0;
+            int high = cards.size() - 1;
+            while (low <= high) {
+                int mid = (low + high) >>> 1;
+                int diff = compare(cards.elementAt(mid), r, s);
+                if (diff < 0) {
+                    low = mid + 1;
+                }
+                else if (diff > 0) {
+                    high = mid - 1;
+                }
+                else {
+                    // same chars, 2 games can use the same chars, so look for this rank and suit next to it
+                    for (int i = mid; i >= 0 && compare(cards.elementAt(i), r, s) == 0; i--) {
+                        Card card = cards.elementAt(i);
+                        if (card.rank == r && card.suit == s) {
+                            return card;
+                        }
+                    }
+                    for (int i = mid + 1; i < cards.size() && compare(cards.elementAt(i), r, s) == 0; i++) {
+                        Card card = cards.elementAt(i);
+                        if (card.rank == r && card.suit == s) {
+                            return card;
+                        }
+                    }
+                    low = mid;
+                    break;
                 }
             }
+            // not made yet, add it where it keeps the cards sorted
+            Card card = new Card(r, s);
+            cards.insertElementAt(card, low);
+            return card;
         }
-        return card;
+    }
+
+    private static int compare(Card card, Rank r, Suit s) {
+        int diff = card.rank.toChar() - r.toChar();
+        return diff != 0 ? diff : card.suit.toChar() - s.toChar();
     }
 
     /**
