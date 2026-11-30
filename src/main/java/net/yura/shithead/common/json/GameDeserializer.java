@@ -11,13 +11,11 @@ import net.yura.cardsengine.Rank;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.Stack;
 
 public class GameDeserializer extends StdDeserializer<ShitheadGame> {
 
@@ -77,21 +75,7 @@ public class GameDeserializer extends StdDeserializer<ShitheadGame> {
             }
         }
 
-        // The Deck class from the external cardsengine.jar library does not provide a
-        // public method to set its internal card collection. Reflection is used here
-        // as a workaround to inject the deserialized list of cards into the Deck.
-        Stack<Card> deckStack = new Stack<>();
-        if (deckCards != null) {
-            deckStack.addAll(deckCards);
-        }
-        Deck deck = new Deck(0); // Create an empty deck
-        try {
-            Field cardsField = Deck.class.getDeclaredField("cards");
-            cardsField.setAccessible(true);
-            cardsField.set(deck, deckStack);
-        } catch (Exception e) {
-            throw new RuntimeException("Could not set deck cards via reflection", e);
-        }
+        Deck deck = new Deck(deckCards == null ? Collections.<Card>emptyList() : deckCards);
 
         // Create the game object and populate it using the setters
         ShitheadGame game = new ShitheadGame(players.size(), deck);

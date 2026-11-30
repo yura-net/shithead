@@ -1,7 +1,6 @@
 package net.yura.shithead.common;
 
 import net.yura.cardsengine.Card;
-import net.yura.cardsengine.Deck;
 import net.yura.cardsengine.Rank;
 import net.yura.cardsengine.Suit;
 import org.junit.jupiter.api.BeforeEach;
@@ -10,7 +9,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.Stack;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -36,11 +34,8 @@ public class CommandParserTest {
         game.playerReady(player1);
         game.playerReady(player2);
 
-        // Use reflection to set a predictable deck for testing
-        Deck deck = game.getDeck();
-        java.lang.reflect.Field field = Deck.class.getDeclaredField("cards");
-        field.setAccessible(true);
-        field.set(deck, new Stack<Card>());
+        // Empty the deck for testing
+        game.getDeck().getCards().clear();
     }
 
     @Test

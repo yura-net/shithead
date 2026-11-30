@@ -4,6 +4,7 @@
 package net.yura.cardsengine;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Stack;
@@ -11,7 +12,7 @@ import java.util.Vector;
 
 public class Deck {
 
-    private Stack<Card> cards;
+    private final Stack<Card> cards = new Stack<Card>();
     private Random random;
     private final Map<Suit, Integer> suitColors = new HashMap<Suit, Integer>();
 
@@ -45,10 +46,18 @@ public class Deck {
         for (int i = 0; i < jokersPerDeck; i++) {
             oneDeck.addElement(Card.JOKERS[i % Card.JOKERS.length]);
         }
-        cards = new Stack<Card>();
         for (int i = 0; i < numberOfDecks; i++) {
             cards.addAll(oneDeck);
         }
+    }
+
+    /**
+     * Makes a deck with these cards, e.g. to load a saved game or for a deck that is not every suit of every rank.
+     * @param cards in the same order as {@link #getCards()}, the first card is the bottom of the deck and the last card is the top,
+     * null can be used for a card that is not known, e.g. when a player can not see the cards in the deck
+     */
+    public Deck(List<Card> cards) {
+        this.cards.addAll(cards);
     }
 
     public Random getRandom() {
@@ -76,6 +85,9 @@ public class Deck {
         return color == null ? card.getColor() : color;
     }
 
+    /**
+     * @return the cards in this deck, the first card is the bottom of the deck and the last card is the top
+     */
     public Vector<Card> getCards() {
         return cards;
     }

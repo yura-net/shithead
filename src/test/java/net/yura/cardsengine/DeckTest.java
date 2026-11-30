@@ -513,4 +513,60 @@ class DeckTest {
         assertEquals(4, deck.getCards().stream().filter(Card::isJoker).count());
     }
 
+
+    @Test
+    void testDeckFromList() throws CardDeckEmptyException {
+        Card ace = Card.getCardByRankSuit(Rank.ACE, Suit.SPADES);
+        Card king = Card.getCardByRankSuit(Rank.KING, Suit.HEARTS);
+        List<Card> list = new ArrayList<>(Arrays.asList(ace, king, Card.RED_JOKER));
+        Deck deck = new Deck(list);
+        assertEquals(list, deck.getCards());
+
+        // the deck has its own copy of the list
+        list.clear();
+        assertEquals(3, deck.getCards().size());
+
+        // the last card is the top of the deck
+        assertSame(Card.RED_JOKER, deck.dealCard());
+        assertSame(king, deck.dealCard());
+        assertSame(ace, deck.dealCard());
+        assertThrows(CardDeckEmptyException.class, deck::dealCard);
+        assertTrue(new Deck(new ArrayList<Card>()).getCards().isEmpty());
+    }
+
+    @Test
+    void testDeckFromListIsTheSameAsGetCards() {
+        // a saved deck can be loaded again from its cards
+        Deck deck = new Deck(2, 2);
+        deck.setRandom(new Random(3));
+        deck.shuffle();
+        assertEquals(deck.getCards(), new Deck(deck.getCards()).getCards());
+    }
+
+    @Test
+    void testDeckFromListWithUnknownCards() throws CardDeckEmptyException {
+        // a player who can not see the cards in the deck only knows how many there are
+        Deck deck = new Deck(Arrays.asList((Card) null, null, null));
+        assertEquals(3, deck.getCards().size());
+        assertNull(deck.dealCard());
+    }
+
+    @Test
+    void testDeckThatIsNotEverySuitOfEveryRank() {
+        // 500 for 4 players: 4 to ace in red suits, 5 to ace in black suits, and 1 joker, 43 cards
+        List<Card> cards = new ArrayList<>();
+        for (Suit suit : Suit.FOUR_SUITS) {
+            for (Rank rank : Rank.THIRTEEN_RANKS) {
+                int lowest = suit.isRed() ? 4 : 5;
+                if (rank == Rank.ACE || rank.toInt() >= lowest) {
+                    cards.add(Card.getCardByRankSuit(rank, suit));
+                }
+            }
+        }
+        cards.add(Card.BLACK_JOKER);
+        Deck deck = new Deck(cards);
+        assertEquals(43, deck.getCards().size());
+        assertTrue(deck.getCards().contains(Card.getCardByRankSuit(Rank.FOUR, Suit.HEARTS)));
+        assertFalse(deck.getCards().contains(Card.getCardByRankSuit(Rank.FOUR, Suit.SPADES)));
+    }
 }

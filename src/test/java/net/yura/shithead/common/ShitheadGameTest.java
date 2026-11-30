@@ -1,7 +1,6 @@
 package net.yura.shithead.common;
 
 import net.yura.cardsengine.Card;
-import net.yura.cardsengine.CardDeckEmptyException;
 import net.yura.cardsengine.Deck;
 import net.yura.cardsengine.Rank;
 import net.yura.cardsengine.Suit;
@@ -23,30 +22,13 @@ class ShitheadGameTest {
 
     @BeforeEach
     void setUp() {
-        game = new ShitheadGame(2);
+        // an empty deck to prevent hand refilling, which would break the tests
+        game = new ShitheadGame(2, new Deck(0));
         assertNull(game.getCurrentPlayer());
-        try {
-            // Get players for easier testing
-            List<Player> players = game.getPlayers();
-            p1 = players.get(0);
-            p2 = players.get(1);
-
-            // Inject an empty deck to prevent hand refilling, which would break the tests
-            java.lang.reflect.Field deckField = ShitheadGame.class.getDeclaredField("deck");
-            deckField.setAccessible(true);
-            Deck emptyDeck = new Deck(1);
-            try {
-                while (true) {
-                    emptyDeck.dealCard();
-                }
-            } catch (CardDeckEmptyException e) {
-                // Deck is now empty, which is what we want.
-            }
-            deckField.set(game, emptyDeck);
-
-        } catch (Exception e) {
-            fail("Failed to set up test with reflection: " + e.getMessage());
-        }
+        // Get players for easier testing
+        List<Player> players = game.getPlayers();
+        p1 = players.get(0);
+        p2 = players.get(1);
     }
 
     @Test

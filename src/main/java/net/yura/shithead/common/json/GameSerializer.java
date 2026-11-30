@@ -3,15 +3,10 @@ package net.yura.shithead.common.json;
 import com.fasterxml.jackson.core.JsonGenerator;
 import com.fasterxml.jackson.databind.JsonSerializer;
 import com.fasterxml.jackson.databind.SerializerProvider;
-import net.yura.cardsengine.Card;
-import net.yura.cardsengine.Deck;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import java.io.IOException;
-import java.lang.reflect.Field;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Stack;
 import java.util.stream.Collectors;
 
 public class GameSerializer extends JsonSerializer<ShitheadGame> {
@@ -24,10 +19,10 @@ public class GameSerializer extends JsonSerializer<ShitheadGame> {
 
         if (contextPlayerName == null) {
             // Full serialization for persistence
-            gen.writeObjectField("deck", getDeckCards(game));
+            gen.writeObjectField("deck", game.getDeck().getCards());
         } else {
             // Player-specific view
-            gen.writeNumberField("cardsInDeck", getDeckCards(game).size());
+            gen.writeNumberField("cardsInDeck", game.getDeck().getCards().size());
         }
 
         gen.writeObjectField("wastePile", game.getWastePile());
@@ -51,17 +46,5 @@ public class GameSerializer extends JsonSerializer<ShitheadGame> {
             gen.writeBooleanField("reversed", true);
         }
         gen.writeEndObject();
-    }
-
-    private static List<Card> getDeckCards(ShitheadGame game) {
-        try {
-            Field cardsField = Deck.class.getDeclaredField("cards");
-            cardsField.setAccessible(true);
-            @SuppressWarnings("unchecked")
-            Stack<Card> cards = (Stack<Card>) cardsField.get(game.getDeck());
-            return new ArrayList<>(cards);
-        } catch (Exception e) {
-            throw new RuntimeException("Could not get deck cards via reflection", e);
-        }
     }
 }
