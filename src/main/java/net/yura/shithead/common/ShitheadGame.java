@@ -439,13 +439,17 @@ public class ShitheadGame {
         }
 
         if (index != -1) {
-            players.remove(index);
+            boolean wasRearranging = isRearranging();
+            playersReady.remove(players.remove(index));
             if (index < currentPlayer) {
                 currentPlayer--;
             } else if (index == currentPlayer) {
                 if (currentPlayer >= players.size()) {
                     currentPlayer = 0;
                 }
+            }
+            if (wasRearranging && isPlaying()) {
+                chooseFirstPlayer();
             }
         }
     }
