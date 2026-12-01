@@ -11,9 +11,7 @@ import net.yura.shithead.common.AutoPlay;
 import net.yura.shithead.common.CommandParser;
 import net.yura.shithead.common.ShitheadGame;
 import net.yura.shithead.common.json.SerializerUtil;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -41,9 +39,9 @@ public class ServerTest {
 
     private static final VerificationWithTimeout TIMEOUT = timeout(1000);
 
-    private static Server server;
+    private Server server;
 
-    static class MockClient implements AutoCloseable {
+    class MockClient implements AutoCloseable {
         private String username;
         final Connection connection;
         final LobbyClient clientMock;
@@ -78,12 +76,12 @@ public class ServerTest {
         }
     }
 
-    private static MockClient mockClient1;
-    private static MockClient mockClient2;
-    private static MockClient moderator;
+    private MockClient mockClient1;
+    private MockClient mockClient2;
+    private MockClient moderator;
 
-    @BeforeAll
-    public static void setupServer() throws Exception {
+    @BeforeEach
+    public void setupServer() {
 
         server = TestServer.startTestServer(0);
 
@@ -92,8 +90,16 @@ public class ServerTest {
         moderator = new MockClient("test-mod", Player.PLAYER_MODERATOR);
     }
 
-    @AfterAll
-    public static void stopServer() {
+    private int gameId;
+
+    @AfterEach
+    public void stopServer() {
+        // delete the game so games do not pile up between tests and hit the lobby max games per player limit
+        // a moderator deletes it as players leaving at the same time can corrupt messages, as MemoryDatabase shares one Game object between threads
+        moderator.connection.delGame(gameId);
+        verify(mockClient1.clientMock, TIMEOUT).removeGame(gameId);
+        verify(mockClient2.clientMock, TIMEOUT).removeGame(gameId);
+
         mockClient1.close();
         mockClient1 = null;
         mockClient2.close();
@@ -103,18 +109,6 @@ public class ServerTest {
 
         server.shutdown();
         server = null;
-    }
-
-    private int gameId;
-
-    @AfterEach
-    public void deleteGame() {
-        // delete the game so games do not pile up between tests and hit the lobby max games per player limit
-        // a moderator deletes it as players leaving at the same time can corrupt messages, as MemoryDatabase shares one Game object between threads
-        moderator.connection.delGame(gameId);
-        verify(mockClient1.clientMock, TIMEOUT).removeGame(gameId);
-        verify(mockClient2.clientMock, TIMEOUT).removeGame(gameId);
-        clearInvocations(mockClient1.clientMock, mockClient2.clientMock);
     }
 
     public int bothPlayersJoinGame() {
