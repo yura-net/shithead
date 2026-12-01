@@ -182,7 +182,7 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
                 String command = AutoPlay.getValidGameCommand(game);
                 String mutation = CommandParser.getMutationCommand(game, command);
                 commandParser.execute(game, mutation);
-                listoner.messageFromGame(mutation, getAllClients());
+                listoner.messageFromGame(mutation.startsWith("play hand ") ? command : mutation, getAllClients());
 
                 if (game.isFinished()) {
                     gameFinished((String)null);
