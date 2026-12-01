@@ -150,7 +150,7 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
             getNextTurn();
         }
         // TODO if we have only 1 player left to be marked as ready, we can already set them as current player
-        // TODO BUT maybe its good that we dont kick off any timers before everyone is ready,
+        // TODO BUT maybe it's good that we don't kick off any timers before everyone is ready,
         // gives everyone a chance to join the game even if the timeout for turns is small
         else if (game.isFinished()) {
             gameFinished((String)null);
@@ -185,9 +185,9 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
      * get next command from AI or client app
      */
     private void getNextTurn() {
-        Player whosTurn = game.getCurrentPlayer();
-        boolean doAITurn = whosTurn.getName().endsWith("Resigned");
-        getInputFromClient(doAITurn ? null : whosTurn.getName());
+        Player whoseTurn = game.getCurrentPlayer();
+        boolean doAITurn = whoseTurn.getName().endsWith("Resigned");
+        getInputFromClient(doAITurn ? null : whoseTurn.getName());
 
         if (doAITurn) {
             scheduler.schedule(() -> {

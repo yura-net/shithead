@@ -44,7 +44,7 @@ public class HeadlessRunner {
                                     @Override
                                     public void run() {
                                         if (getComponentCount() > 0) {
-                                            // we specifically call update, as thats the method thats called if repaint was requested in an awt component
+                                            // we specifically call update, as that's the method that's called if repaint was requested in an awt component
                                             getComponent(0).update(mockGraphics);
                                         }
                                     }
