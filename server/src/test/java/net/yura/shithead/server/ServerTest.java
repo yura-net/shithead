@@ -24,9 +24,13 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 
@@ -135,6 +139,30 @@ public class ServerTest {
         mockClient2.setGame(gameObj2);
 
         return game.getId();
+    }
+
+    @Test
+    public void testPlayerRenameIsRejectedOverLobbyConnection() {
+        int id = bothPlayersJoinGame();
+        readyPlayersForGame(id);
+        MockClient sender = PLAYER_1_NAME.equals(mockClient1.game.getCurrentPlayer().getName()) ? mockClient1 : mockClient2;
+        MockClient opponent = sender == mockClient1 ? mockClient2 : mockClient1;
+        String renamed = opponent.username + "-Resigned";
+        String command = "rename " + CommandParser.encodePlayerName(opponent.username) + " " + CommandParser.encodePlayerName(renamed);
+        String before = SerializerUtil.toJSON(sender.game, "spectator");
+
+        sender.connection.sendGameMessage(id, command);
+        verify(sender.clientMock, TIMEOUT).error(contains("unsupported player command: rename"));
+        verify(mockClient1.clientMock, never()).messageForGame(eq(id), any());
+        verify(mockClient2.clientMock, never()).messageForGame(eq(id), any());
+        clearInvocations(sender.clientMock);
+
+        sender.connection.closeGame(id);
+        sender.connection.openGame(id);
+        ShitheadGame snapshot = SerializerUtil.fromJSON((String) messageForGame(sender.clientMock, id));
+        assertEquals(before, SerializerUtil.toJSON(snapshot, "spectator"));
+        assertNotNull(snapshot.getPlayer(opponent.username));
+        assertNull(snapshot.getPlayer(renamed));
     }
 
     @Test
