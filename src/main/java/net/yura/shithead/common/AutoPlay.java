@@ -45,7 +45,7 @@ public class AutoPlay {
             return Collections.emptyList();
         }
 
-        // two/ten/ace (and invisible card) are the best cards that go on all cards, we wont want to give them away if we have 2
+        // two/ten/ace (and invisible card) are the best cards that go on all cards, we won't want to give them away if we have 2
         if (bestCard.getRank() != Rank.TWO && bestCard.getRank() != Rank.TEN && bestCard.getRank() != Rank.ACE &&
                 !bestCard.getRank().equals(game.getInvisibleRank())) {
             List<Card> cardsToPlay = new ArrayList<>();

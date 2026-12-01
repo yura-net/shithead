@@ -6,7 +6,7 @@
 - when a hidden card is played and is not valid, the other players should find out what that card is
 - maybe do length along curve instead of angle to get other player position
 - some animations take card from deck when they should take it from the player
-- add cards being burned animation so they dont just vanish
+- add cards being burned animation so they don't just vanish
 
 nice to have/maybe:
 
@@ -24,7 +24,7 @@ nice to have/maybe:
 rule variations:
 
 - select number of hidden cards (maybe select number of visible cards)
-- use more then 1 deck of cards
+- use more than 1 deck of cards
 - each rule being togglable
 - allow clicking wrong card, to trigger a pickup
 - transparent 8

@@ -246,7 +246,7 @@ public class PlayerHand {
                             gameCommandListener.playDowncard();
                         }
                         else if (uiCard.isPlayable()) {
-                            // TODO if we have 2 of the same rank, we want to ONLY select it, so we can then play more then 1 at a time
+                            // TODO if we have 2 of the same rank, we want to ONLY select it, so we can then play more than 1 at a time
                             CardLocation location = uiCard.getLocation();
                             long sameRank = uiCards.stream().filter(c -> c.getLocation() == location).filter(c -> c.getCard().getRank() == uiCard.getCard().getRank()).count();
                             if (sameRank == 1) {
@@ -256,7 +256,7 @@ public class PlayerHand {
                             else {
                                 // deselect all cards that are NOT this rank, when we have multiple of multiple ranks
                                 uiCards.stream().filter(c -> c.isPlayable() && c.getCard().getRank() != uiCard.getCard().getRank()).forEach(c -> c.setSelected(false));
-                                // if there is more then 1 then we just toggle the selection
+                                // if there is more than 1 then we just toggle the selection
                                 uiCard.toggleSelection();
                                 gameCommandListener.updateButton();
                             }

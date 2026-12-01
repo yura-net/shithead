@@ -224,7 +224,7 @@ class GameViewTest {
         Animation.FPS = 1000; // speed up animation thread
 
         assertLayout(game, view);
-        // we want to make sure its still correct after doing another layout
+        // we want to make sure it's still correct after doing another layout
         assertLayout(game, view);
     }
 
