@@ -63,7 +63,7 @@ class ShitheadGameTest {
     @BeforeEach
     void setUp() {
         // an empty deck to prevent hand refilling, which would break the tests
-        game = new ShitheadGame(2, new Deck(new Vector<Card>()));
+        game = new ShitheadGame(2, new Deck(0));
         assertNull(game.getCurrentPlayer());
         // Get players for easier testing
         List<Player> players = game.getPlayers();
@@ -603,7 +603,7 @@ class ShitheadGameTest {
             names.add("Player " + (i + 1));
         }
         // empty deck so hands are not refilled
-        ShitheadGame game = new ShitheadGame(names, new Deck(new Vector<Card>()));
+        ShitheadGame game = new ShitheadGame(names, new Deck(0));
         for (Player player : game.getPlayers()) {
             game.playerReady(player);
         }

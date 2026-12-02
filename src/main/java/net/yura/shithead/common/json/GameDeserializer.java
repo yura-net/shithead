@@ -16,7 +16,6 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.Vector;
 
 public class GameDeserializer extends StdDeserializer<ShitheadGame> {
 
@@ -76,7 +75,10 @@ public class GameDeserializer extends StdDeserializer<ShitheadGame> {
             }
         }
 
-        Deck deck = new Deck(new Vector<Card>(deckCards == null ? Collections.<Card>emptyList() : deckCards));
+        Deck deck = new Deck(0);
+        if (deckCards != null) {
+            deck.getCards().addAll(deckCards);
+        }
 
         // Create the game object and populate it using the setters
         ShitheadGame game = new ShitheadGame(players.size(), deck);
