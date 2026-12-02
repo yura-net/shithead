@@ -750,18 +750,33 @@ class ShitheadGameTest {
     }
 
     @Test
-    void testJoker_fourJokersDoNotBurn() {
+    void testJoker_fourJokersBurnThePile() {
         ShitheadGame game = createStartedGame(3);
         Card king = Card.getCardByRankSuit(Rank.KING, Suit.SPADES);
         game.setWastePile(new ArrayList<>(Arrays.asList(king, Card.BLACK_JOKER, Card.RED_JOKER)));
         List<Card> jokers = Arrays.asList(Card.BLACK_JOKER, Card.RED_JOKER);
-        game.getPlayers().get(0).getHand().addAll(jokers);
-        game.getPlayers().get(0).getHand().add(Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS));
+        Player player = game.getCurrentPlayer();
+        player.getHand().addAll(jokers);
+        player.getHand().add(Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS));
 
         assertTrue(game.playCards(jokers));
-        assertEquals(5, game.getWastePile().size(), "jokers should not burn the pile");
-        assertEquals(king, game.getTopCard());
+        assertEquals(0, game.getWastePile().size(), "four jokers should burn the pile like any four of a kind");
+        assertEquals(player, game.getCurrentPlayer(), "the player who burns the pile plays again");
         assertTrue(game.isReversed());
+    }
+
+    @Test
+    void testJoker_threeJokersOnTopOfARankDoNotBurn() {
+        ShitheadGame game = createStartedGame(3);
+        Card king = Card.getCardByRankSuit(Rank.KING, Suit.SPADES);
+        game.setWastePile(new ArrayList<>(Arrays.asList(king, Card.BLACK_JOKER)));
+        List<Card> jokers = Arrays.asList(Card.BLACK_JOKER, Card.RED_JOKER);
+        game.getCurrentPlayer().getHand().addAll(jokers);
+        game.getCurrentPlayer().getHand().add(Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS));
+
+        assertTrue(game.playCards(jokers));
+        assertEquals(4, game.getWastePile().size(), "a king and three jokers are not four of a kind");
+        assertEquals(king, game.getTopCard());
     }
 
     @Test

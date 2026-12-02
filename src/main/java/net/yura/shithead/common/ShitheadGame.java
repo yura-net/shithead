@@ -373,7 +373,7 @@ public class ShitheadGame {
             Rank r2 = wastePile.get(size - 2).getRank();
             Rank r3 = wastePile.get(size - 3).getRank();
             Rank r4 = wastePile.get(size - 4).getRank();
-            if (r1 != null && r1 == r2 && r2 == r3 && r3 == r4) {
+            if (r1 == r2 && r2 == r3 && r3 == r4) {
                 wastePile.clear();
                 burned = true;
             }
