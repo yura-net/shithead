@@ -86,12 +86,12 @@ public class MiniLobbyShithead implements MiniLobbyGame {
         }
         Rank invisibleRank = SerializerUtil.rankFromString(options.get("invisibleRank"));
         if (invisibleRank != null) {
-            rules.add(invisibleRank.toInt() + " " + strings.getProperty("game.invisible"));
+            rules.add(invisibleRank.toChar() + " " + strings.getProperty("game.invisible"));
         }
         String reverse = options.get("reverse");
         Rank reverseRank = SerializerUtil.rankFromString(reverse);
         if (reverseRank != null) {
-            rules.add(reverseRank.toInt() + " " + strings.getProperty("game.reverse"));
+            rules.add(reverseRank.toChar() + " " + strings.getProperty("game.reverse"));
         }
         else if (ShitheadGame.REVERSE_JOKER.equals(reverse)) {
             rules.add(strings.getProperty("game.joker") + " " + strings.getProperty("game.reverse"));
