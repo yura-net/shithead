@@ -18,15 +18,24 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
+import org.mockito.invocation.Invocation;
 import org.mockito.verification.VerificationWithTimeout;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.mockingDetails;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 
@@ -74,6 +83,7 @@ public class ServerTest {
         }
     }
 
+    private static int lastGameId;
     private static MockClient mockClient1;
     private static MockClient mockClient2;
 
@@ -109,7 +119,9 @@ public class ServerTest {
         newGame.setType(shithead);
         mockClient1.connection.createNewGame(newGame);
 
-        Game game = getGameFromServer(mockClient1.clientMock);
+        // previous tests may still be sending updates for their games, so make sure we get the game we just created
+        Game game = getGameFromServer(mockClient1.clientMock, g -> g.getId() > lastGameId);
+        lastGameId = game.getId();
         System.out.println("Game: " + game);
         assertEquals(1, game.getNumOfPlayers());
         assertEquals(2, game.getMaxPlayers());
@@ -121,7 +133,8 @@ public class ServerTest {
 
         // player 2 joins the game
         mockClient2.connection.joinGame(game.getId(), null);
-        game = getGameFromServer(mockClient2.clientMock); // this will actually get called twice, once for joining, once for game asking for input
+        int gameId = game.getId();
+        game = getGameFromServer(mockClient2.clientMock, g -> g.getId() == gameId); // this will actually get called twice, once for joining, once for game asking for input
         System.out.println("Game started: " + game +" " + game.getNumOfPlayers() + "/" + game.getMaxPlayers());
         assertEquals(2, game.getNumOfPlayers());
         assertEquals(2, game.getMaxPlayers());
@@ -142,10 +155,13 @@ public class ServerTest {
         int id = bothPlayersJoinGame();
 
         readyPlayersForGame(id);
+        playGame(id, 300);
+        assertTrue(mockClient1.game.isFinished());
+    }
 
-        int maxTurns = 300;
+    private void playGame(int id, int maxTurns) {
         int turns = 0;
-        while (!mockClient1.game.isFinished() || !mockClient2.game.isFinished()) {
+        while ((!mockClient1.game.isFinished() || !mockClient2.game.isFinished()) && turns++ < maxTurns) {
             assertEquals(mockClient1.game.isFinished(), mockClient2.game.isFinished());
 
             String whosTurn = mockClient1.game.getCurrentPlayer().getName();
@@ -158,7 +174,6 @@ public class ServerTest {
             else {
                 throw new IllegalStateException("whos turn??? " + whosTurn);
             }
-            assertTrue(turns++ < maxTurns);
         }
     }
 
@@ -172,11 +187,11 @@ public class ServerTest {
             notReadyPlayers.removeAll(mockClient1.game.getPlayersReady());
             net.yura.shithead.common.Player notReadyPlayer = notReadyPlayers.get(0);
 
-            if (PLAYER_1_NAME.equals(notReadyPlayer.getName())) {
-                sendGameMessage(mockClient1, id, AutoPlay.getValidGameCommand(mockClient1.game, PLAYER_1_NAME));
+            if (mockClient1.username.equals(notReadyPlayer.getName())) {
+                sendGameMessage(mockClient1, id, AutoPlay.getValidGameCommand(mockClient1.game, mockClient1.username));
             }
-            else if (PLAYER_2_NAME.equals(notReadyPlayer.getName())) {
-                sendGameMessage(mockClient2, id, AutoPlay.getValidGameCommand(mockClient2.game, PLAYER_2_NAME));
+            else if (mockClient2.username.equals(notReadyPlayer.getName())) {
+                sendGameMessage(mockClient2, id, AutoPlay.getValidGameCommand(mockClient2.game, mockClient2.username));
             }
             else {
                 throw new IllegalStateException();
@@ -194,16 +209,25 @@ public class ServerTest {
         mockClient1.connection.setNick(newName);
 
         try {
-            // get the rename command from both players
-            Object rename1 = messageForGame(mockClient1.clientMock, gameId);
-            Object rename2 = messageForGame(mockClient2.clientMock, gameId);
+            // no rename command is sent by the game, lobby sends a game update with the renamed player instead
+            for (MockClient mockClient : Arrays.asList(mockClient1, mockClient2)) {
+                verify(mockClient.clientMock, TIMEOUT.atLeastOnce()).addOrUpdateGame(argThat(game -> game.getId() == gameId && game.hasPlayer(newName) && !game.hasPlayer(PLAYER_1_NAME)));
+                verify(mockClient.clientMock, never()).messageForGame(eq(gameId), any());
+                clearInvocations(mockClient.clientMock);
+                // same as what MiniLobbyShithead.playerRenamed -> GameUI.renamePlayer does
+                mockClient.game.renamePlayer(PLAYER_1_NAME, newName);
+            }
+            mockClient1.username = newName;
 
-            assertEquals("rename " + PLAYER_1_NAME + " new+name", rename1);
-            assertEquals("rename " + PLAYER_1_NAME + " new+name", rename2);
+            // the game on the server has also renamed the player, so the game can be played with the new name
+            readyPlayersForGame(gameId);
+            assertNotNull(mockClient1.game.getPlayer(newName));
+            playGame(gameId, 20);
         }
         finally {
             // now reset it
-            server.getLobbyController().lobby.setNick(newName, "test-normal");
+            server.getLobbyController().lobby.setNick(newName, PLAYER_1_NAME);
+            mockClient1.username = PLAYER_1_NAME;
         }
     }
 
@@ -216,9 +240,10 @@ public class ServerTest {
 
         mockClient1.resignGame(id);
 
-        applyGameMessages(id, 2);
+        // the server marks the resigned player as ready
+        playerRemovedFromGame(id, PLAYER_1_NAME, 1);
 
-        String resignedName = PLAYER_1_NAME + "-Resigned";
+        String resignedName = PLAYER_1_NAME + ShitheadGame.RESIGNED_SUFFIX;
         assertNotNull(mockClient1.game.getPlayer(resignedName));
         assertTrue(mockClient1.game.isRearranging());
         boolean resignedPlayerReady = mockClient1.game.getPlayersReady().stream()
@@ -235,12 +260,18 @@ public class ServerTest {
         MockClient resigningClient = PLAYER_1_NAME.equals(currentPlayer) ? mockClient1 : mockClient2;
 
         resigningClient.resignGame(id);
-        applyNextGameMessage(id);
+        playerRemovedFromGame(id, currentPlayer, 0);
 
-        String resignedName = currentPlayer + "-Resigned";
+        String resignedName = currentPlayer + ShitheadGame.RESIGNED_SUFFIX;
         assertNotNull(mockClient1.game.getPlayer(resignedName));
         assertEquals(resignedName, mockClient1.game.getCurrentPlayer().getName());
         assertTrue(mockClient1.game.isPlaying());
+
+        // the AI now takes the turn for the resigned player, and both clients can apply it to their game
+        verify(mockClient1.clientMock, timeout(5000)).messageForGame(eq(id), any());
+        applyNextGameMessage(id);
+        assertEquals(mockClient1.game.getCurrentPlayer().getName(), mockClient2.game.getCurrentPlayer().getName());
+        assertEquals(mockClient1.game.getWastePile(), mockClient2.game.getWastePile());
     }
 
     @Test
@@ -252,14 +283,51 @@ public class ServerTest {
         MockClient resigningClient = PLAYER_1_NAME.equals(currentPlayer) ? mockClient2 : mockClient1;
 
         resigningClient.resignGame(id);
-        applyNextGameMessage(id);
+        playerRemovedFromGame(id, resigningClient.username, 0);
 
-        String resignedName = resigningClient.username + "-Resigned";
+        String resignedName = resigningClient.username + ShitheadGame.RESIGNED_SUFFIX;
         assertNotNull(mockClient1.game.getPlayer(resignedName));
         assertEquals(currentPlayer, mockClient1.game.getCurrentPlayer().getName());
         assertTrue(mockClient1.game.isPlaying());
     }
 
+
+    /**
+     * the server does not send any game message when a player resigns, but lobby sends a game update with the player removed,
+     * and this MUST arrive before any game messages that follow the resign, as those may already use the new resigned name
+     */
+    private void playerRemovedFromGame(int id, String name, int expectedGameMessages) {
+        for (MockClient mockClient : Arrays.asList(mockClient1, mockClient2)) {
+            verify(mockClient.clientMock, TIMEOUT.atLeastOnce()).addOrUpdateGame(argThat(game -> game.getId() == id && !game.hasPlayer(name)));
+            if (expectedGameMessages > 0) {
+                verify(mockClient.clientMock, TIMEOUT.times(expectedGameMessages)).messageForGame(eq(id), any());
+            }
+
+            List<Invocation> invocations = new ArrayList<>(mockingDetails(mockClient.clientMock).getInvocations());
+            int playerRemovedIndex = -1;
+            int firstGameMessageIndex = Integer.MAX_VALUE;
+            for (int i = invocations.size() - 1; i >= 0; i--) {
+                Invocation invocation = invocations.get(i);
+                String method = invocation.getMethod().getName();
+                if ("addOrUpdateGame".equals(method)) {
+                    Game game = invocation.getArgument(0);
+                    if (game.getId() == id && !game.hasPlayer(name)) {
+                        playerRemovedIndex = i;
+                    }
+                }
+                else if ("messageForGame".equals(method) && Integer.valueOf(id).equals(invocation.getArgument(0))) {
+                    firstGameMessageIndex = i;
+                }
+            }
+            assertTrue(playerRemovedIndex >= 0 && playerRemovedIndex < firstGameMessageIndex, "player removed game update must come before game messages " + invocations);
+
+            // same as what MiniLobbyShithead.playerRemoved -> GameUI.renamePlayer does
+            mockClient.game.renamePlayer(name, name + ShitheadGame.RESIGNED_SUFFIX);
+        }
+        if (expectedGameMessages > 0) {
+            applyGameMessages(id, expectedGameMessages);
+        }
+    }
 
     private static GameType getGameTypeFromServer(LobbyClient mockClient, String name) {
         ArgumentCaptor<List<GameType>> gameTypeCaptor = ArgumentCaptor.forClass(List.class);
@@ -271,10 +339,16 @@ public class ServerTest {
     }
 
     private static Game getGameFromServer(LobbyClient mockClient) {
+        return getGameFromServer(mockClient, game -> true);
+    }
+
+    private static Game getGameFromServer(LobbyClient mockClient, Predicate<Game> filter) {
+        verify(mockClient, TIMEOUT.atLeastOnce()).addOrUpdateGame(argThat(filter::test));
         ArgumentCaptor<Game> gameCaptor = ArgumentCaptor.forClass(Game.class);
-        verify(mockClient, TIMEOUT.atLeastOnce()).addOrUpdateGame(gameCaptor.capture());
+        verify(mockClient, atLeastOnce()).addOrUpdateGame(gameCaptor.capture());
         clearInvocations(mockClient);
-        return gameCaptor.getValue();
+        List<Game> games = gameCaptor.getAllValues().stream().filter(filter).collect(Collectors.toList());
+        return games.get(games.size() - 1);
     }
 
     private void sendGameMessage(MockClient mockClient, int id, String command) {

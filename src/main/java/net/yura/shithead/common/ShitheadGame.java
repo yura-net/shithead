@@ -24,6 +24,8 @@ public class ShitheadGame {
      * game option value for the reverse rule when the jokers reverse the direction of play
      */
     public static final String REVERSE_JOKER = "joker";
+    /** appended to the name of a player that has left the game, this player will then be played by the AI */
+    public static final String RESIGNED_SUFFIX = "-Resigned";
     /**
      * the number of jokers added to each deck when using the joker reverse rule
      */

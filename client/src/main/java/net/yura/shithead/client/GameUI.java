@@ -173,6 +173,15 @@ public class GameUI implements ActionListener, GameViewListener {
 
     public void newCommand(String message) {
         new CommandParser().execute(game, message);
+        gameChanged();
+    }
+
+    public void renamePlayer(String oldName, String newName) {
+        game.renamePlayer(oldName, newName);
+        gameChanged();
+    }
+
+    private void gameChanged() {
         updateButton();
         gameView.revalidate();
         gameView.repaint();
