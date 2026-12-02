@@ -2,6 +2,8 @@ package net.yura.shithead.server;
 
 import net.yura.lobby.server.ServerGameListener;
 import net.yura.cardsengine.Card;
+import net.yura.cardsengine.Rank;
+import net.yura.cardsengine.Suit;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import org.junit.jupiter.api.Test;
@@ -76,18 +78,18 @@ public class ShitHeadServerTest {
 
     @Test
     public void testStartGameUsesTheDeckFromTheOptions() {
-        assertStartGameDeck("{}", 1, null);
-        assertStartGameDeck("{\"numDecks\":\"2\"}", 2, null);
-        assertStartGameDeck("{\"numDecks\":\"2\",\"reverse\":\"8\"}", 2, "8");
-        assertStartGameDeck("{\"reverse\":\"joker\"}", 1, "joker");
-        assertStartGameDeck("{\"numDecks\":\"3\",\"reverse\":\"joker\"}", 3, "joker");
+        assertStartGameDeck("{}", 52, 0);
+        assertStartGameDeck("{\"numDecks\":\"2\"}", 104, 0);
+        assertStartGameDeck("{\"numDecks\":\"2\",\"reverse\":\"8\"}", 104, 0);
+        assertStartGameDeck("{\"reverse\":\"joker\"}", 54, 2);
+        assertStartGameDeck("{\"numDecks\":\"3\",\"reverse\":\"joker\"}", 162, 6);
     }
 
     /**
-     * starts a game with these options, and checks every card is either still in the deck or with a player after dealing,
-     * and that all together they are the deck for this number of decks and reverse option
+     * starts a game with these options, and checks that after dealing, the cards still in the deck and with the players
+     * are this many cards, with this many jokers (half red, half black) and every normal card once for each deck
      */
-    private static void assertStartGameDeck(String options, int numDecks, String reverse) {
+    private static void assertStartGameDeck(String options, int totalCards, int jokers) {
         ShitHeadServer server = new ShitHeadServer();
         server.addServerGameListener(mock(ServerGameListener.class));
         server.setOptions(options);
@@ -100,6 +102,16 @@ public class ShitHeadServerTest {
             cards.addAll(player.getUpcards());
             cards.addAll(player.getDowncards());
         }
-        assertEquals(countCards(ShitheadGame.newDeck(numDecks, reverse).getCards()), countCards(cards), options);
+        assertEquals(totalCards, cards.size(), options);
+
+        Map<Card, Integer> counts = countCards(cards);
+        assertEquals(jokers / 2, counts.getOrDefault(Card.RED_JOKER, 0).intValue(), options);
+        assertEquals(jokers / 2, counts.getOrDefault(Card.BLACK_JOKER, 0).intValue(), options);
+        int decks = (totalCards - jokers) / 52;
+        for (Suit suit : Suit.FOUR_SUITS) {
+            for (Rank rank : Rank.THIRTEEN_RANKS) {
+                assertEquals(decks, counts.getOrDefault(Card.getCardByRankSuit(rank, suit), 0).intValue(), options + " " + rank + " " + suit);
+            }
+        }
     }
 }
