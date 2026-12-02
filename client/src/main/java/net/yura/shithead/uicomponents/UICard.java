@@ -11,9 +11,6 @@ import net.yura.mobile.gui.border.Border;
 import net.yura.mobile.gui.border.LineBorder;
 import net.yura.mobile.gui.components.Component;
 import net.yura.mobile.gui.layout.XULLoader;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 public class UICard {
 
@@ -59,39 +56,38 @@ public class UICard {
     }
 
     /**
-     * @return the text to draw on this card for the special rules of the game, top to bottom,
-     * a card can have more than one, e.g. an 8 when 8 is both the invisible and the reverse card
+     * @return the text to draw on this card for the special rules of the game, or null for none,
+     * if a card is both the reverse and the invisible card then reverse is shown
      */
-    static List<String> getLabels(Card card, ShitheadGame game) {
+    static String getLabel(Card card, ShitheadGame game) {
         Rank rank = card.getRank();
-        List<String> labels = new ArrayList<>();
         if (Rank.TEN.equals(rank)) {
-            labels.add("Burn");
+            return "Burn";
         }
         if (Rank.TWO.equals(rank)) {
-            labels.add("Reset");
+            return "Reset";
         }
         if (game != null) {
             if (game.isSevenGoLow() && Rank.SEVEN.equals(rank)) {
-                labels.add("Go Low");
-            }
-            if (rank != null && rank.equals(game.getInvisibleRank())) {
-                labels.add("Invisible");
+                return "Go Low";
             }
             // jokers have no rank and always reverse
             if (game.isReverse(rank)) {
-                labels.add("Reverse");
+                return "Reverse";
+            }
+            if (rank.equals(game.getInvisibleRank())) {
+                return "Invisible";
             }
         }
-        return labels;
+        return null;
     }
 
     public void paint(Graphics2D g, Component c, ShitheadGame game) {
         Icon icon;
-        List<String> labels = Collections.emptyList();
+        String text = null;
         if (faceUp && card != null) {
             icon = CardImageManager.getCardImage(card);
-            labels = getLabels(card, game);
+            text = getLabel(card, game);
         }
         else {
             icon = CardImageManager.getCardBackImage();
@@ -99,13 +95,10 @@ public class UICard {
 
         icon.paintIcon(c, g, x, y);
 
-        if (!labels.isEmpty()) {
+        if (text != null) {
             g.setColor(0xFF000000);
             g.setFont(font);
-            for (int i = 0; i < labels.size(); i++) {
-                String text = labels.get(i);
-                g.drawString(text, x + (icon.getIconWidth() - font.getWidth(text)) / 2, y + icon.getIconHeight() - font.getHeight() * (labels.size() - i));
-            }
+            g.drawString(text, x + (icon.getIconWidth() - font.getWidth(text)) / 2, y + icon.getIconHeight() - font.getHeight());
         }
 
         if (!selected && playable) {
