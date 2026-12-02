@@ -206,7 +206,7 @@ public class ServerTest {
                 verify(mockClient.clientMock, TIMEOUT.atLeastOnce()).addOrUpdateGame(argThat(game -> game.getId() == gameId && game.hasPlayer(newName) && !game.hasPlayer(PLAYER_1_NAME)));
                 verify(mockClient.clientMock, never()).messageForGame(eq(gameId), any());
                 clearInvocations(mockClient.clientMock);
-                // same as what MiniLobbyShithead.playerRenamed does
+                // same as what MiniLobbyShithead.playerRenamed -> GameUI.renamePlayer does
                 mockClient.game.renamePlayer(PLAYER_1_NAME, newName);
             }
             mockClient1.username = newName;
