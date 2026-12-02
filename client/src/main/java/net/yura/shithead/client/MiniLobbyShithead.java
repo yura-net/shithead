@@ -202,12 +202,6 @@ public class MiniLobbyShithead implements MiniLobbyGame {
         }
         else {
             openGameUI.newCommand(message);
-
-            // check we are still in the game
-            if (resignButton != null && openGameUI.game.getPlayers().stream().noneMatch(p -> p.getName().equals(lobby.whoAmI()))) {
-                openGameUI.getMenu().remove(resignButton);
-                resignButton = null;
-            }
         }
     }
 
@@ -293,7 +287,17 @@ public class MiniLobbyShithead implements MiniLobbyGame {
 
     @Override
     public void playerRemoved(String name) {
+        GameUI openGameUI = this.openGameUI;
+        if (openGameUI != null) {
+            // same as ShitHeadServer.playerResigns, lobby removes the player, but in the game the AI takes over that player
+            openGameUI.renamePlayer(name, name + ShitheadGame.RESIGNED_SUFFIX);
 
+            // check we are still in the game
+            if (resignButton != null && name.equals(lobby.whoAmI())) {
+                openGameUI.getMenu().remove(resignButton);
+                resignButton = null;
+            }
+        }
     }
 
     @Override

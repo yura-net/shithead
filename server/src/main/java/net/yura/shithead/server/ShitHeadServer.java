@@ -64,22 +64,17 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
     @Override
     public void playerJoins(String s) { }
 
-    // old method
-    public boolean playerResigns(String username) { return playerResigns(username, false); }
-
-    // new method
+    @Override
     public boolean playerResigns(String username, boolean gameTriggered) {
         Player resignedPlayer = game.getPlayer(username);
         if (resignedPlayer == null) {
             throw new IllegalArgumentException("player not in the game " + username +" (gameTriggered=" + gameTriggered + ")");
         }
 
-        // rename the player to a new resigned name both here and on clients
-        String newResignedName = username + (gameTriggered ? "-AutoResigned" : "-Resigned");
-        String renameCommand = "rename " + CommandParser.encodePlayerName(username) + " " + CommandParser.encodePlayerName(newResignedName);
-        commandParser.execute(game, renameCommand);
-        // TODO do we need to actually send this out? as clients are already notified when a player resigns from a game
-        listoner.messageFromGame(renameCommand, getAllClients());
+        // rename the player to a resigned name, no need to tell the clients, as lobby sends them a game update
+        // with the player removed BEFORE we get here, and the client renames the player on MiniLobbyGame.playerRemoved
+        String newResignedName = username + ShitheadGame.RESIGNED_SUFFIX;
+        game.renamePlayer(username, newResignedName);
 
 
         // in the case this player is not ready yet, mark them as ready
@@ -98,7 +93,7 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
             getNextTurn();
         }
 
-        List<Player> notResignedPlayers = game.getPlayers().stream().filter(p -> !p.getName().endsWith("Resigned")).collect(Collectors.toList());
+        List<Player> notResignedPlayers = game.getPlayers().stream().filter(p -> !p.getName().endsWith(ShitheadGame.RESIGNED_SUFFIX)).collect(Collectors.toList());
         // only schedule game for deletion if game is over or there are no more humans left
         if (game.isFinished() || notResignedPlayers.isEmpty()) {
             // TODO there is a new gameFinished that takes a Map of username -> score
@@ -165,7 +160,7 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
      */
     private void getNextTurn() {
         Player whosTurn = game.getCurrentPlayer();
-        boolean doAITurn = whosTurn.getName().endsWith("Resigned");
+        boolean doAITurn = whosTurn.getName().endsWith(ShitheadGame.RESIGNED_SUFFIX);
         getInputFromClient(doAITurn ? null : whosTurn.getName());
 
         if (doAITurn) {
@@ -190,10 +185,7 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
         return true;
     }
 
-    // old method
-    public void loadGame(byte[] bytes) { loadGame(null, bytes); }
-
-    // new method
+    @Override
     public void loadGame(String[] lobbyPlayer, byte[] bytes) {
         game = SerializerUtil.fromJSON(new String(bytes, StandardCharsets.UTF_8));
     }

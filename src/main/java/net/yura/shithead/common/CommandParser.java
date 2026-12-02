@@ -165,16 +165,6 @@ public class CommandParser {
                 game.pickUpWastePile();
                 return;
 
-            // TODO this may not be needed as a game command as server and client can handle themselves
-            case "rename":
-                if (tokens.length != 3) {
-                    throw new IllegalArgumentException("incomplete rename command");
-                }
-                String oldName = decodePlayerName(tokens[1]);
-                String newName = decodePlayerName(tokens[2]);
-                game.renamePlayer(oldName, newName);
-                return;
-
             default:
                 throw new IllegalArgumentException("unknown command: " + tokens[0]);
         }
