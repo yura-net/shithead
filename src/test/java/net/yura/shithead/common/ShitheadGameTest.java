@@ -62,9 +62,10 @@ class ShitheadGameTest {
 
     @BeforeEach
     void setUp() {
-        // An empty deck prevents hand refilling during these tests.
+        // an empty deck to prevent hand refilling, which would break the tests
         game = new ShitheadGame(2, new Deck(0));
         assertNull(game.getCurrentPlayer());
+        // Get players for easier testing
         List<Player> players = game.getPlayers();
         p1 = players.get(0);
         p2 = players.get(1);

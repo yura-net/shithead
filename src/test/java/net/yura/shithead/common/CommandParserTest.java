@@ -19,7 +19,7 @@ public class CommandParserTest {
     private Player player1;
 
     @BeforeEach
-    public void setUp() {
+    public void setUp() throws Exception {
         // need minimum 2 players otherwise the game is over
         game = new ShitheadGame(2);
         parser = new CommandParser();
@@ -34,6 +34,7 @@ public class CommandParserTest {
         game.playerReady(player1);
         game.playerReady(player2);
 
+        // Empty the deck for testing
         game.getDeck().getCards().clear();
     }
 
