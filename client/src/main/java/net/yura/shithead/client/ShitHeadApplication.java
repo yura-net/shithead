@@ -311,6 +311,15 @@ public class ShitHeadApplication extends Application implements ActionListener {
                         gameSetupLoader.find("password").requestFocusInWindow();
                     }
                 }
+                else if ("reverse".equals(actionCommand)) {
+                    String reverse = ((Option)((ComboBox)gameSetupLoader.find("reverse")).getSelectedItem()).getKey();
+                    int maxPlayers = ShitheadGame.REVERSE_JOKER.equals(reverse) ? ShitheadGame.MAX_PLAYERS_WITH_JOKERS : ShitheadGame.MAX_PLAYERS;
+                    Spinner players = (Spinner)gameSetupLoader.find("players");
+                    players.setMaximum(maxPlayers);
+                    if ((Integer)players.getValue() > maxPlayers) {
+                        players.setValue(maxPlayers);
+                    }
+                }
 
                 if ("create".equals(actionCommand) || "back".equals(actionCommand)) {
                     ((Frame) gameSetupLoader.getRoot()).setVisible(false);

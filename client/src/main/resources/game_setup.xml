@@ -38,7 +38,7 @@
     </combobox>
 
     <label i18n="true" text="newgame.reverse"/>
-    <combobox editable="false" name="reverse" selected="0" text="newgame.reverse.none">
+    <combobox action="reverse" editable="false" name="reverse" selected="0" text="newgame.reverse.none">
         <choice i18n="true" name="none" text="newgame.reverse.none"/>
         <choice i18n="true" name="joker" text="newgame.reverse.joker"/>
         <choice name="8" text="8"/>

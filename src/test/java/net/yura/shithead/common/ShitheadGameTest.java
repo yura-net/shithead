@@ -60,6 +60,25 @@ class ShitheadGameTest {
         }
     }
 
+    @Test
+    void testMaxPlayersCanBeDealtWithOneDeck() {
+        ShitheadGame game = new ShitheadGame(ShitheadGame.MAX_PLAYERS, ShitheadGame.newDeck(1, "none"));
+        game.deal();
+
+        ShitheadGame tooManyPlayers = new ShitheadGame(ShitheadGame.MAX_PLAYERS + 1, ShitheadGame.newDeck(1, "none"));
+        assertThrows(IllegalStateException.class, tooManyPlayers::deal);
+
+        ShitheadGame jokersGame = new ShitheadGame(ShitheadGame.MAX_PLAYERS_WITH_JOKERS, ShitheadGame.newDeck(1, ShitheadGame.REVERSE_JOKER));
+        jokersGame.deal();
+        assertTrue(jokersGame.getDeck().getCards().isEmpty());
+        for (Player player : jokersGame.getPlayers()) {
+            assertEquals(9, player.getNoCards());
+        }
+
+        ShitheadGame tooManyJokerPlayers = new ShitheadGame(ShitheadGame.MAX_PLAYERS_WITH_JOKERS + 1, ShitheadGame.newDeck(1, ShitheadGame.REVERSE_JOKER));
+        assertThrows(IllegalStateException.class, tooManyJokerPlayers::deal);
+    }
+
     @BeforeEach
     void setUp() {
         // an empty deck to prevent hand refilling, which would break the tests

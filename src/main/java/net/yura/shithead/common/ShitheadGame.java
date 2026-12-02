@@ -28,6 +28,14 @@ public class ShitheadGame {
      * the number of jokers added to each deck when using the joker reverse rule
      */
     public static final int JOKERS_PER_DECK = 2;
+    /**
+     * the max number of players in a 1 deck game, each player gets 9 cards, so 5 players use 45 of the 52 cards
+     */
+    public static final int MAX_PLAYERS = 5;
+    /**
+     * the max number of players when jokers are included, 6 players use all 54 cards of a 1 deck game
+     */
+    public static final int MAX_PLAYERS_WITH_JOKERS = 6;
 
     /**
      * @param numDecks how many standard 52 card decks to use
