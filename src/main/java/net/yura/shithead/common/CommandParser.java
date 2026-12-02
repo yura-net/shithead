@@ -33,8 +33,10 @@ public class CommandParser {
             return "play down " + card;
         }
         if (command.startsWith("play hand ")) {
-            int numCards = command.split(" ").length - 2;
-            List<Card> cards = game.getDeck().getCards().subList(Math.max(0, game.getDeck().getCards().size() - numCards), game.getDeck().getCards().size());
+            int playedCount = command.split(" ").length - 2;
+            int refillCount = Math.max(0, 3 - (game.getCurrentPlayer().getHand().size() - playedCount));
+            List<Card> deck = game.getDeck().getCards();
+            List<Card> cards = deck.subList(Math.max(0, deck.size() - refillCount), deck.size());
             if (!cards.isEmpty()) {
                 return command + " pickup " + cards.stream().map(Object::toString).collect(Collectors.joining(" "));
             }
