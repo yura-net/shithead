@@ -37,6 +37,14 @@
         <choice name="8" text="8"/>
     </combobox>
 
+    <label i18n="true" text="newgame.reverse"/>
+    <combobox editable="false" name="reverse" selected="0" text="newgame.reverse.none">
+        <choice i18n="true" name="none" text="newgame.reverse.none"/>
+        <choice i18n="true" name="joker" text="newgame.reverse.joker"/>
+        <choice name="8" text="8"/>
+        <choice name="3" text="3"/>
+    </combobox>
+
     <checkbox action="private" i18n="true" name="private" text="newgame.private"/>
     <textfield name="password" enabled="false" property="hint=newgame.password"/>
 

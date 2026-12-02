@@ -148,7 +148,8 @@ public class ShitHeadApplication extends Application implements ActionListener {
                 int numDecks = (Integer)((Spinner)loader.find("numDecks")).getValue();
                 boolean sevenGoLow = ((Button)loader.find("sevenGoLow")).isSelected();
                 Rank invisibleRank = SerializerUtil.rankFromString(((Option)((ComboBox)loader.find("invisibleRank")).getSelectedItem()).getKey());
-                createNewSinglePlayerGame(numPlayers, numDecks, sevenGoLow, invisibleRank);
+                String reverse = ((Option)((ComboBox)loader.find("reverse")).getSelectedItem()).getKey();
+                createNewSinglePlayerGame(numPlayers, numDecks, sevenGoLow, invisibleRank, reverse);
             });
 
             gameSetupLoader.find("gamenameLabel").setVisible(false);
@@ -227,11 +228,15 @@ public class ShitHeadApplication extends Application implements ActionListener {
         frame.repaint();
     }
 
-    private void createNewSinglePlayerGame(int numPlayers, int numDecks, boolean sevenGoLow, Rank invisibleRank) {
+    /**
+     * @param reverse the reverse card option, "joker", a rank e.g. "8", or "none"
+     */
+    private void createNewSinglePlayerGame(int numPlayers, int numDecks, boolean sevenGoLow, Rank invisibleRank, String reverse) {
 
-        ShitheadGame singlePlayerGame = new ShitheadGame(numPlayers, numDecks);
+        ShitheadGame singlePlayerGame = new ShitheadGame(numPlayers, ShitheadGame.newDeck(numDecks, reverse));
         singlePlayerGame.setSevenGoLow(sevenGoLow);
         singlePlayerGame.setInvisibleRank(invisibleRank);
+        singlePlayerGame.setReverseRank(SerializerUtil.rankFromString(reverse));
         singlePlayerGame.deal();
 
         // TODO maybe we want to use AutoPlay for this also?

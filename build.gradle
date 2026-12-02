@@ -30,7 +30,7 @@ compileJava {
 dependencies {
     // source code to cardsengine can be found here:
     // https://sourceforge.net/p/lobby/code/HEAD/tree/trunk/src_blackjack/net/yura/cardsengine/
-    api 'net.yura:playing-cards:1.0.0'
+    api 'net.yura:playing-cards:1.0.1'
     // jackson needs to use same version as Lobby Server or version clashes happen
     // TODO  both need to be upgraded at the same time (see https://sourceforge.net/p/lobby/code/HEAD/tree/trunk/lib/jackson-core-2.10.0.jar)
     implementation 'com.fasterxml.jackson.core:jackson-databind:2.10.0'

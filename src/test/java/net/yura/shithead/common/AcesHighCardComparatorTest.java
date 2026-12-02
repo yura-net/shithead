@@ -50,4 +50,15 @@ class AcesHighCardComparatorTest {
         assertEquals(12, AcesHighCardComparator.getRankValue(Rank.QUEEN));
         assertEquals(13, AcesHighCardComparator.getRankValue(Rank.KING));
     }
+
+    @Test
+    void testJokerIsHighest() {
+        Card aceOfSpades = Card.getCardByRankSuit(Rank.ACE, Suit.SPADES);
+        assertEquals(15, AcesHighCardComparator.getRankValue(null));
+        assertTrue(comparator.compare(Card.RED_JOKER, aceOfSpades) > 0);
+        assertTrue(comparator.compare(aceOfSpades, Card.BLACK_JOKER) < 0);
+        assertTrue(comparator.compare(Card.BLACK_JOKER, Card.RED_JOKER) < 0);
+        assertTrue(comparator.compare(Card.RED_JOKER, Card.BLACK_JOKER) > 0);
+        assertEquals(0, comparator.compare(Card.RED_JOKER, Card.RED_JOKER));
+    }
 }
