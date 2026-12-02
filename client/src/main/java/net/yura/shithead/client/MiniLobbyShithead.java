@@ -20,6 +20,7 @@ import net.yura.mobile.gui.components.Frame;
 import net.yura.mobile.gui.components.Spinner;
 import net.yura.mobile.gui.components.TextField;
 import net.yura.mobile.gui.layout.XULLoader;
+import net.yura.shithead.common.CommandParser;
 import net.yura.shithead.common.ShitheadGame;
 import net.yura.shithead.common.json.SerializerUtil;
 import net.yura.shithead.uicomponents.CardImageManager;
@@ -280,7 +281,10 @@ public class MiniLobbyShithead implements MiniLobbyGame {
 
     @Override
     public void playerRenamed(String oldName, String newName) {
-
+        GameUI openGameUI = this.openGameUI;
+        if (openGameUI != null) {
+            openGameUI.newCommand("rename " + CommandParser.encodePlayerName(oldName) + " " + CommandParser.encodePlayerName(newName));
+        }
     }
 
     @Override

@@ -111,14 +111,9 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
 
     @Override
     public void midgamePlayerLogin(String oldName, String newName) {
-
-        // TODO is this really needed, can we just use player events in new lobby version
-        //game.renamePlayer(oldName, newName);
-
-        String renameCommand = "rename " + CommandParser.encodePlayerName(oldName) + " " + CommandParser.encodePlayerName(newName);
-
-        commandParser.execute(game, renameCommand);
-        listoner.messageFromGame(renameCommand, getAllClients());
+        // no need to send a rename command to the clients, lobby sends them a game update
+        // with the renamed player, and the client gets a MiniLobbyGame.playerRenamed event
+        game.renamePlayer(oldName, newName);
     }
 
     @Override

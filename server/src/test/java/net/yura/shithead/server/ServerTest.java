@@ -20,13 +20,17 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.mockito.verification.VerificationWithTimeout;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.verify;
 
@@ -142,7 +146,10 @@ public class ServerTest {
         int id = bothPlayersJoinGame();
 
         readyPlayersForGame(id);
+        playGameToEnd(id);
+    }
 
+    private void playGameToEnd(int id) {
         int maxTurns = 300;
         int turns = 0;
         while (!mockClient1.game.isFinished() || !mockClient2.game.isFinished()) {
@@ -172,11 +179,11 @@ public class ServerTest {
             notReadyPlayers.removeAll(mockClient1.game.getPlayersReady());
             net.yura.shithead.common.Player notReadyPlayer = notReadyPlayers.get(0);
 
-            if (PLAYER_1_NAME.equals(notReadyPlayer.getName())) {
-                sendGameMessage(mockClient1, id, AutoPlay.getValidGameCommand(mockClient1.game, PLAYER_1_NAME));
+            if (mockClient1.username.equals(notReadyPlayer.getName())) {
+                sendGameMessage(mockClient1, id, AutoPlay.getValidGameCommand(mockClient1.game, mockClient1.username));
             }
-            else if (PLAYER_2_NAME.equals(notReadyPlayer.getName())) {
-                sendGameMessage(mockClient2, id, AutoPlay.getValidGameCommand(mockClient2.game, PLAYER_2_NAME));
+            else if (mockClient2.username.equals(notReadyPlayer.getName())) {
+                sendGameMessage(mockClient2, id, AutoPlay.getValidGameCommand(mockClient2.game, mockClient2.username));
             }
             else {
                 throw new IllegalStateException();
@@ -194,16 +201,25 @@ public class ServerTest {
         mockClient1.connection.setNick(newName);
 
         try {
-            // get the rename command from both players
-            Object rename1 = messageForGame(mockClient1.clientMock, gameId);
-            Object rename2 = messageForGame(mockClient2.clientMock, gameId);
+            // no rename command is sent by the game, lobby sends a game update with the renamed player instead
+            for (MockClient mockClient : Arrays.asList(mockClient1, mockClient2)) {
+                verify(mockClient.clientMock, TIMEOUT.atLeastOnce()).addOrUpdateGame(argThat(game -> game.getId() == gameId && game.hasPlayer(newName) && !game.hasPlayer(PLAYER_1_NAME)));
+                verify(mockClient.clientMock, never()).messageForGame(eq(gameId), any());
+                clearInvocations(mockClient.clientMock);
+                // same as what MiniLobbyShithead.playerRenamed does
+                mockClient.game.renamePlayer(PLAYER_1_NAME, newName);
+            }
+            mockClient1.username = newName;
 
-            assertEquals("rename " + PLAYER_1_NAME + " new+name", rename1);
-            assertEquals("rename " + PLAYER_1_NAME + " new+name", rename2);
+            // the game on the server has also renamed the player, so the game can be played to the end with the new name
+            readyPlayersForGame(gameId);
+            assertNotNull(mockClient1.game.getPlayer(newName));
+            playGameToEnd(gameId);
         }
         finally {
             // now reset it
-            server.getLobbyController().lobby.setNick(newName, "test-normal");
+            server.getLobbyController().lobby.setNick(newName, PLAYER_1_NAME);
+            mockClient1.username = PLAYER_1_NAME;
         }
     }
 
