@@ -67,17 +67,15 @@ public class UICard {
         if (Rank.TWO.equals(rank)) {
             return "Reset";
         }
-        if (game != null) {
-            if (game.isSevenGoLow() && Rank.SEVEN.equals(rank)) {
-                return "Go Low";
-            }
-            // jokers have no rank and always reverse
-            if (game.isReverse(rank)) {
-                return "Reverse";
-            }
-            if (rank.equals(game.getInvisibleRank())) {
-                return "Invisible";
-            }
+        if (game.isSevenGoLow() && Rank.SEVEN.equals(rank)) {
+            return "Go Low";
+        }
+        // jokers have no rank and always reverse
+        if (game.isReverse(rank)) {
+            return "Reverse";
+        }
+        if (rank.equals(game.getInvisibleRank())) {
+            return "Invisible";
         }
         return null;
     }

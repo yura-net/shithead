@@ -63,11 +63,4 @@ class UICardTest {
         assertEquals("Reverse", label(Rank.EIGHT, game));
         assertNull(label(Rank.SEVEN, newGame(false, null, null)));
     }
-
-    @Test
-    void testNoGameOnlyShowsTheAlwaysOnRules() {
-        assertEquals("Burn", label(Rank.TEN, null));
-        assertNull(label(Rank.EIGHT, null));
-        assertNull(UICard.getLabel(Card.RED_JOKER, null));
-    }
 }
