@@ -76,25 +76,30 @@ public class ShitHeadServerTest {
 
     @Test
     public void testStartGameUsesTheDeckFromTheOptions() {
-        // the options a game was made with, and the number of decks and reverse option they should give
-        String[][] games = {{"{}", "1", null}, {"{\"numDecks\":\"2\"}", "2", null}, {"{\"numDecks\":\"2\",\"reverse\":\"8\"}", "2", "8"},
-                {"{\"reverse\":\"joker\"}", "1", "joker"}, {"{\"numDecks\":\"3\",\"reverse\":\"joker\"}", "3", "joker"}};
-        for (String[] game : games) {
-            ShitHeadServer server = new ShitHeadServer();
-            server.addServerGameListener(mock(ServerGameListener.class));
-            server.setOptions(game[0]);
-            server.startGame(new String[] {"player1", "player2", "player3"});
+        assertStartGameDeck("{}", 1, null);
+        assertStartGameDeck("{\"numDecks\":\"2\"}", 2, null);
+        assertStartGameDeck("{\"numDecks\":\"2\",\"reverse\":\"8\"}", 2, "8");
+        assertStartGameDeck("{\"reverse\":\"joker\"}", 1, "joker");
+        assertStartGameDeck("{\"numDecks\":\"3\",\"reverse\":\"joker\"}", 3, "joker");
+    }
 
-            // after dealing every card is either still in the deck or with a player
-            List<Card> cards = new ArrayList<>(server.game.getDeck().getCards());
-            for (Player player : server.game.getPlayers()) {
-                assertEquals(9, player.getNoCards(), game[0]);
-                cards.addAll(player.getHand());
-                cards.addAll(player.getUpcards());
-                cards.addAll(player.getDowncards());
-            }
-            Map<Card, Integer> expected = countCards(ShitheadGame.newDeck(Integer.parseInt(game[1]), game[2]).getCards());
-            assertEquals(expected, countCards(cards), game[0]);
+    /**
+     * starts a game with these options, and checks every card is either still in the deck or with a player after dealing,
+     * and that all together they are the deck for this number of decks and reverse option
+     */
+    private static void assertStartGameDeck(String options, int numDecks, String reverse) {
+        ShitHeadServer server = new ShitHeadServer();
+        server.addServerGameListener(mock(ServerGameListener.class));
+        server.setOptions(options);
+        server.startGame(new String[] {"player1", "player2", "player3"});
+
+        List<Card> cards = new ArrayList<>(server.game.getDeck().getCards());
+        for (Player player : server.game.getPlayers()) {
+            assertEquals(9, player.getNoCards(), options);
+            cards.addAll(player.getHand());
+            cards.addAll(player.getUpcards());
+            cards.addAll(player.getDowncards());
         }
+        assertEquals(countCards(ShitheadGame.newDeck(numDecks, reverse).getCards()), countCards(cards), options);
     }
 }
