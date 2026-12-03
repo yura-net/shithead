@@ -28,6 +28,10 @@
 	<true/>
 	<key>MOE.Main.Class</key>
 	<string>net.yura.ios.SwingMEiOSApplication</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Bluetooth is used to play with nearby players.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>Bluetooth is used to play with nearby players.</string>
 	<key>SwingME.Main.Class</key>
 	<string>net.yura.shithead.ios.ShitheadiOSApp</string>
 	<key>UIApplicationExitsOnSuspend</key>
