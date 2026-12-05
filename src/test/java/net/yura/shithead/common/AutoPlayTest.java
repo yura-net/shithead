@@ -132,6 +132,23 @@ public class AutoPlayTest {
     }
 
     @Test
+    void testRearrangingDuplicateCardsDoesNotLoseMissingCopies() {
+        assertEquals("swap player1 4C AS", getRearrangingCommand(Arrays.asList("AS", "AS", "3C"), Arrays.asList("AS", "4C", "5C")));
+    }
+
+    @Test
+    void testRearrangingDuplicateCardsDoesNotBecomeReadyPrematurely() {
+        assertEquals("swap player1 3C AS", getRearrangingCommand(Arrays.asList("AS", "3C", "3C"), Arrays.asList("AS", "AS", "3C")));
+    }
+
+    private static String getRearrangingCommand(List<String> hand, List<String> upcards) {
+        Player player = new Player("player1");
+        hand.stream().map(Card::valueOf).forEach(player.getHand()::add);
+        upcards.stream().map(Card::valueOf).forEach(player.getUpcards()::add);
+        return AutoPlay.getRearrangingCommand(player);
+    }
+
+    @Test
     public void testFindBestVisibleCardsSavesInvisibleThree() {
         ShitheadGame game = new ShitheadGame(Arrays.asList("player1", "player2"));
         game.setInvisibleRank(Rank.THREE);
