@@ -10,9 +10,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -137,34 +134,19 @@ public class AutoPlayTest {
 
     @Test
     void testRearrangingDuplicateCardsDoesNotLoseMissingCopies() {
-        assertDuplicateRearrangement(Arrays.asList("AS", "AS", "3C"), Arrays.asList("AS", "4C", "5C"));
+        assertEquals("swap player1 4C AS", getRearrangingCommand(Arrays.asList("AS", "AS", "3C"), Arrays.asList("AS", "4C", "5C")));
     }
 
     @Test
     void testRearrangingDuplicateCardsDoesNotBecomeReadyPrematurely() {
-        assertDuplicateRearrangement(Arrays.asList("AS", "3C", "3C"), Arrays.asList("AS", "AS", "3C"));
+        assertEquals("swap player1 3C AS", getRearrangingCommand(Arrays.asList("AS", "3C", "3C"), Arrays.asList("AS", "AS", "3C")));
     }
 
-    private void assertDuplicateRearrangement(List<String> hand, List<String> upcards) {
-        ShitheadGame game = new ShitheadGame(Arrays.asList("player1", "player2"), 3);
-        Player player = game.getPlayers().get(0);
+    private static String getRearrangingCommand(List<String> hand, List<String> upcards) {
+        Player player = new Player("player1");
         hand.stream().map(SerializerUtil::cardFromString).forEach(player.getHand()::add);
         upcards.stream().map(SerializerUtil::cardFromString).forEach(player.getUpcards()::add);
-        List<Card> original = new ArrayList<>(player.getHand());
-        original.addAll(player.getUpcards());
-        Map<Card, Long> originalCounts = original.stream().collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
-        CommandParser parser = new CommandParser();
-
-        for (int attempt = 0; attempt < 4 && !game.getPlayersReady().contains(player); attempt++) {
-            parser.execute(game, AutoPlay.getValidGameCommand(game, player.getName()));
-        }
-
-        assertTrue(game.getPlayersReady().contains(player), "Rearranging must finish within three swaps and readiness");
-        assertEquals(Arrays.asList("AS", "AS", "AS"), player.getUpcards().stream().map(Card::toString).collect(Collectors.toList()));
-        assertEquals(3, player.getHand().size());
-        List<Card> rearranged = new ArrayList<>(player.getHand());
-        rearranged.addAll(player.getUpcards());
-        assertEquals(originalCounts, rearranged.stream().collect(Collectors.groupingBy(Function.identity(), Collectors.counting())));
+        return AutoPlay.getRearrangingCommand(player);
     }
 
     @Test

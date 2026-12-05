@@ -69,25 +69,29 @@ public class AutoPlay {
             if (player == null) {
                 throw new IllegalArgumentException("Name not found: " + playerName);
             }
-
-            List<Card> allCards = new ArrayList<>();
-            allCards.addAll(player.getHand());
-            allCards.addAll(player.getUpcards());
-            allCards.sort(new AcesHighCardComparator());
-            List<Card> newHand = new ArrayList<>(allCards.subList(0, 3));
-            List<Card> newUpcards = new ArrayList<>(allCards.subList(3, 6));
-            for (Card card : player.getHand()) {
-                newHand.remove(card);
-            }
-            for (Card card : player.getUpcards()) {
-                newUpcards.remove(card);
-            }
-            if (newHand.isEmpty() && newUpcards.isEmpty()) {
-                return "ready " + CommandParser.encodePlayerName(playerName);
-            }
-            return "swap " + CommandParser.encodePlayerName(playerName) + " " + newHand.get(0) + " " + newUpcards.get(0);
+            return getRearrangingCommand(player);
         }
         return getValidGameCommand(game);
+    }
+
+    static String getRearrangingCommand(Player player) {
+        List<Card> allCards = new ArrayList<>();
+        allCards.addAll(player.getHand());
+        allCards.addAll(player.getUpcards());
+        allCards.sort(new AcesHighCardComparator());
+        List<Card> newHand = new ArrayList<>(allCards.subList(0, 3));
+        List<Card> newUpcards = new ArrayList<>(allCards.subList(3, 6));
+        for (Card card : player.getHand()) {
+            newHand.remove(card);
+        }
+        for (Card card : player.getUpcards()) {
+            newUpcards.remove(card);
+        }
+        String playerName = CommandParser.encodePlayerName(player.getName());
+        if (newHand.isEmpty() && newUpcards.isEmpty()) {
+            return "ready " + playerName;
+        }
+        return "swap " + playerName + " " + newHand.get(0) + " " + newUpcards.get(0);
     }
 
     public static String getValidGameCommand(ShitheadGame game) {
