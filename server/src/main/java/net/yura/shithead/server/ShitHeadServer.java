@@ -131,6 +131,10 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
     @Override
     public void objectFromPlayer(String username, Object o) {
         String command = (String) o;
+        String action = command.split(" ")[0];
+        if ("rename".equals(action)) {
+            throw new SecurityException("illegal command from player " + username + ": clients are not allowed to send '" + action + "' commands");
+        }
 
         if (game.isRearranging() && !username.equals(CommandParser.decodePlayerName(command.split(" ")[1]))) {
             throw new RuntimeException("not your player");

@@ -6,6 +6,8 @@ import net.yura.cardsengine.Rank;
 import net.yura.cardsengine.Suit;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
+import net.yura.shithead.common.Player;
+import net.yura.shithead.common.json.SerializerUtil;
 import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -17,11 +19,52 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 public class ShitHeadServerTest {
+
+    @Test
+    public void testActivePlayerCannotRenameAnyPlayer() {
+        assertPlayerCommandRejected("rename player2 victim-Resigned", true, SecurityException.class);
+        assertPlayerCommandRejected("rename player1 player1-Resigned", true, SecurityException.class);
+    }
+
+    @Test
+    public void testRearrangingPlayerCannotRenameThemself() {
+        assertPlayerCommandRejected("rename player1 player1-Resigned", false, SecurityException.class);
+    }
+
+    @Test
+    public void testUnknownPlayerCommandIsRejectedWithoutMutation() {
+        assertPlayerCommandRejected("unknown", true, IllegalArgumentException.class);
+    }
+
+    private void assertPlayerCommandRejected(String command, boolean playing, Class<? extends RuntimeException> expected) {
+        ShitHeadServer server = new ShitHeadServer();
+        ServerGameListener listener = mock(ServerGameListener.class);
+        server.addServerGameListener(listener);
+        server.game = new ShitheadGame(Arrays.asList("player1", "player2"));
+        server.game.deal();
+        if (playing) {
+            for (Player player : server.game.getPlayers()) {
+                server.game.playerReady(player);
+            }
+            server.game.setCurrentPlayer(0);
+        }
+        String before = SerializerUtil.toJSON(server.game, null);
+        clearInvocations(listener);
+
+        assertThrows(expected, () -> server.objectFromPlayer("player1", command));
+
+        assertEquals(before, SerializerUtil.toJSON(server.game, null));
+        verifyNoInteractions(listener);
+    }
 
     @Test
     public void testPlayerResignsWithThreePlayers() {
