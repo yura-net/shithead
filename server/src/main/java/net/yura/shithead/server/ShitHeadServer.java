@@ -132,7 +132,7 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
     public void objectFromPlayer(String username, Object o) {
         String command = (String) o;
         String action = command.split(" ")[0];
-        if (!"swap".equals(action) && !"ready".equals(action) && !"play".equals(action) && !"pickup".equals(action)) {
+        if ("rename".equals(action)) {
             throw new IllegalArgumentException("unsupported player command: " + action);
         }
 
