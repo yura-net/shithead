@@ -3,7 +3,6 @@ package net.yura.shithead.common;
 import net.yura.cardsengine.Card;
 import net.yura.cardsengine.Rank;
 import net.yura.cardsengine.Suit;
-import net.yura.shithead.common.json.SerializerUtil;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -144,8 +143,8 @@ public class AutoPlayTest {
 
     private static String getRearrangingCommand(List<String> hand, List<String> upcards) {
         Player player = new Player("player1");
-        hand.stream().map(SerializerUtil::cardFromString).forEach(player.getHand()::add);
-        upcards.stream().map(SerializerUtil::cardFromString).forEach(player.getUpcards()::add);
+        hand.stream().map(Card::valueOf).forEach(player.getHand()::add);
+        upcards.stream().map(Card::valueOf).forEach(player.getUpcards()::add);
         return AutoPlay.getRearrangingCommand(player);
     }
 
