@@ -152,7 +152,7 @@ public class ServerTest {
         String before = SerializerUtil.toJSON(sender.game, "spectator");
 
         sender.connection.sendGameMessage(id, command);
-        verify(sender.clientMock, TIMEOUT).error(contains("unsupported player command: rename"));
+        verify(sender.clientMock, TIMEOUT).error(contains("illegal command from player " + sender.username + ": clients are not allowed to send 'rename' commands"));
         verify(mockClient1.clientMock, never()).messageForGame(eq(id), any());
         verify(mockClient2.clientMock, never()).messageForGame(eq(id), any());
         clearInvocations(sender.clientMock);
@@ -163,6 +163,9 @@ public class ServerTest {
         assertEquals(before, SerializerUtil.toJSON(snapshot, "spectator"));
         assertNotNull(snapshot.getPlayer(opponent.username));
         assertNull(snapshot.getPlayer(renamed));
+
+        // finish the game so it does not count towards the players game limit in other tests
+        sender.resignGame(id);
     }
 
     @Test

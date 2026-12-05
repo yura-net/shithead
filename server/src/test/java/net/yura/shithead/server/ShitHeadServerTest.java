@@ -31,21 +31,21 @@ public class ShitHeadServerTest {
 
     @Test
     public void testActivePlayerCannotRenameAnyPlayer() {
-        assertPlayerCommandRejected("rename player2 victim-Resigned", true);
-        assertPlayerCommandRejected("rename player1 player1-Resigned", true);
+        assertPlayerCommandRejected("rename player2 victim-Resigned", true, SecurityException.class);
+        assertPlayerCommandRejected("rename player1 player1-Resigned", true, SecurityException.class);
     }
 
     @Test
     public void testRearrangingPlayerCannotRenameThemself() {
-        assertPlayerCommandRejected("rename player1 player1-Resigned", false);
+        assertPlayerCommandRejected("rename player1 player1-Resigned", false, SecurityException.class);
     }
 
     @Test
     public void testUnknownPlayerCommandIsRejectedWithoutMutation() {
-        assertPlayerCommandRejected("unknown", true);
+        assertPlayerCommandRejected("unknown", true, IllegalArgumentException.class);
     }
 
-    private void assertPlayerCommandRejected(String command, boolean playing) {
+    private void assertPlayerCommandRejected(String command, boolean playing, Class<? extends RuntimeException> expected) {
         ShitHeadServer server = new ShitHeadServer();
         ServerGameListener listener = mock(ServerGameListener.class);
         server.addServerGameListener(listener);
@@ -60,7 +60,7 @@ public class ShitHeadServerTest {
         String before = SerializerUtil.toJSON(server.game, null);
         clearInvocations(listener);
 
-        assertThrows(IllegalArgumentException.class, () -> server.objectFromPlayer("player1", command));
+        assertThrows(expected, () -> server.objectFromPlayer("player1", command));
 
         assertEquals(before, SerializerUtil.toJSON(server.game, null));
         verifyNoInteractions(listener);
