@@ -75,11 +75,15 @@ public class AutoPlay {
             allCards.sort(new AcesHighCardComparator());
             List<Card> newHand = new ArrayList<>(allCards.subList(0, 3));
             List<Card> newUpcards = new ArrayList<>(allCards.subList(3, 6));
-            if (player.getHand().containsAll(newHand) && player.getUpcards().containsAll(newUpcards)) {
+            for (Card card : player.getHand()) {
+                newHand.remove(card);
+            }
+            for (Card card : player.getUpcards()) {
+                newUpcards.remove(card);
+            }
+            if (newHand.isEmpty() && newUpcards.isEmpty()) {
                 return "ready " + CommandParser.encodePlayerName(playerName);
             }
-            newHand.removeAll(player.getHand());
-            newUpcards.removeAll(player.getUpcards());
             return "swap " + CommandParser.encodePlayerName(playerName) + " " + newHand.get(0) + " " + newUpcards.get(0);
         }
         return getValidGameCommand(game);
