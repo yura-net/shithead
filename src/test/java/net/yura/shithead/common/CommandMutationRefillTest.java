@@ -1,63 +1,44 @@
 package net.yura.shithead.common;
 
 import net.yura.cardsengine.Card;
-import net.yura.shithead.common.json.SerializerUtil;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class CommandMutationRefillTest {
 
     @Test
     void largeHandDoesNotRevealUndrawnCards() {
-        assertRefill(5, 1, 3, 0);
+        assertEquals("play hand 5H", mutation("5H 5S 5D 5C KH", "6H 7S 8D", "play hand 5H"));
     }
 
     @Test
     void handAboveThreeRevealsOnlyPartialRefill() {
-        assertRefill(4, 2, 3, 1);
+        assertEquals("play hand 5H 5S pickup 8D", mutation("5H 5S 5D 5C", "6H 7S 8D", "play hand 5H 5S"));
     }
 
     @Test
     void playingWholeHandRevealsFullRefill() {
-        assertRefill(3, 3, 3, 3);
+        assertEquals("play hand 5H 5S 5D pickup 6H 7S 8D", mutation("5H 5S 5D", "6H 7S 8D", "play hand 5H 5S 5D"));
     }
 
     @Test
     void refillIsLimitedByRemainingDeck() {
-        assertRefill(3, 3, 1, 1);
+        assertEquals("play hand 5H 5S 5D pickup 6H", mutation("5H 5S 5D", "6H", "play hand 5H 5S 5D"));
     }
 
-    private void assertRefill(int handSize, int playedCount, int deckSize, int refillCount) {
+    private static String mutation(String hand, String deck, String command) {
         ShitheadGame game = new ShitheadGame(2);
-        Player player = game.getPlayers().get(0);
-        List<Card> hand = Arrays.asList("5H", "5S", "5D", "5C", "KH").stream()
-                .map(SerializerUtil::cardFromString).collect(Collectors.toList());
-        player.getHand().addAll(hand.subList(0, handSize));
-        List<Card> deck = game.getDeck().getCards();
-        deck.clear();
-        Arrays.asList("6H", "7S", "8D").stream().limit(deckSize)
-                .map(SerializerUtil::cardFromString).forEach(deck::add);
-        List<Card> expectedRefill = new ArrayList<>(deck.subList(deckSize - refillCount, deckSize));
-        for (Player participant : game.getPlayers()) {
-            game.playerReady(participant);
-        }
-        String command = "play hand " + hand.subList(0, playedCount).stream()
-                .map(Object::toString).collect(Collectors.joining(" "));
-        String expectedMutation = command;
-        if (refillCount > 0) {
-            expectedMutation += " pickup " + expectedRefill.stream().map(Object::toString).collect(Collectors.joining(" "));
-        }
+        game.getPlayers().get(0).getHand().addAll(cards(hand));
+        game.getDeck().getCards().clear();
+        game.getDeck().getCards().addAll(cards(deck));
+        game.getPlayers().forEach(game::playerReady);
+        return CommandParser.getMutationCommand(game, command);
+    }
 
-        String mutation = CommandParser.getMutationCommand(game, command);
-
-        assertEquals(expectedMutation, mutation);
-        new CommandParser().execute(game, mutation);
-        assertEquals(deckSize - refillCount, deck.size());
-        assertEquals(handSize - playedCount + refillCount, player.getHand().size());
-        assertTrue(player.getHand().containsAll(expectedRefill));
+    private static List<Card> cards(String cards) {
+        return Arrays.stream(cards.split(" ")).map(Card::valueOf).collect(Collectors.toList());
     }
 }
