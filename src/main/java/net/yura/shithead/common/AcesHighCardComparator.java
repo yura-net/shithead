@@ -6,7 +6,14 @@ import java.util.Comparator;
 
 public class AcesHighCardComparator implements Comparator<Card> {
 
+    /**
+     * @param rank the rank or null for a joker
+     * @return the value of the rank, where ace is 14 and joker is 15
+     */
     public static int getRankValue(Rank rank) {
+        if (rank == null) { // Joker
+            return 15;
+        }
         int rankValue = rank.toInt();
         if (rankValue == 1) { // Ace
             return 14;
@@ -22,7 +29,11 @@ public class AcesHighCardComparator implements Comparator<Card> {
         int rankComparison = Integer.compare(rank1, rank2);
         if (rankComparison != 0) {
             return rankComparison;
-        } else {
+        }
+        else if (c1.isJoker()) {
+            return Boolean.compare(c1.isRed(), c2.isRed());
+        }
+        else {
             return Integer.compare(c1.getSuit().toInt(), c2.getSuit().toInt());
         }
     }

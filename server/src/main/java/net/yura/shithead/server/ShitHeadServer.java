@@ -33,9 +33,11 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
         // TODO may need to shuffle the players
         Map<String, String> options = SerializerUtil.optionsFromJson(startGameOptions);
         int numDecks = options.containsKey("numDecks") ? Integer.parseInt(options.get("numDecks")) : 1;
-        game = new ShitheadGame(Arrays.asList(players), numDecks);
+        String reverse = options.get("reverse");
+        game = new ShitheadGame(Arrays.asList(players), ShitheadGame.newDeck(numDecks, reverse));
         game.setSevenGoLow("true".equals(options.get("sevenGoLow")));
         game.setInvisibleRank(SerializerUtil.rankFromString(options.get("invisibleRank")));
+        game.setReverseRank(SerializerUtil.rankFromString(reverse));
         game.deal();
         // we are in re-arrange mode, anyone can go
 
@@ -129,6 +131,10 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
     @Override
     public void objectFromPlayer(String username, Object o) {
         String command = (String) o;
+        String action = command.split(" ")[0];
+        if ("rename".equals(action)) {
+            throw new SecurityException("illegal command from player " + username + ": clients are not allowed to send '" + action + "' commands");
+        }
 
         if (game.isRearranging() && !username.equals(CommandParser.decodePlayerName(command.split(" ")[1]))) {
             throw new RuntimeException("not your player");

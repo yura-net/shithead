@@ -55,24 +55,37 @@ public class UICard {
         this.targetY = y;
     }
 
+    /**
+     * @return the text to draw on this card for the special rules of the game, or null for none,
+     * if a card is both the reverse and the invisible card then reverse is shown
+     */
+    static String getLabel(Card card, ShitheadGame game) {
+        Rank rank = card.getRank();
+        if (Rank.TEN.equals(rank)) {
+            return "Burn";
+        }
+        if (Rank.TWO.equals(rank)) {
+            return "Reset";
+        }
+        if (game.isSevenGoLow() && Rank.SEVEN.equals(rank)) {
+            return "Go Low";
+        }
+        // jokers have no rank and always reverse
+        if (game.isReverse(rank)) {
+            return "Reverse";
+        }
+        if (rank.equals(game.getInvisibleRank())) {
+            return "Invisible";
+        }
+        return null;
+    }
+
     public void paint(Graphics2D g, Component c, ShitheadGame game) {
         Icon icon;
         String text = null;
         if (faceUp && card != null) {
             icon = CardImageManager.getCardImage(card);
-
-            if (Rank.TEN.equals(card.getRank())) {
-                text = "Burn";
-            }
-            else if (Rank.TWO.equals(card.getRank())) {
-                text = "Reset";
-            }
-            else if (game != null && game.isSevenGoLow() && Rank.SEVEN.equals(card.getRank())) {
-                text = "Go Low";
-            }
-            else if (game != null && card.getRank().equals(game.getInvisibleRank())) {
-                text = "Invisible";
-            }
+            text = getLabel(card, game);
         }
         else {
             icon = CardImageManager.getCardBackImage();

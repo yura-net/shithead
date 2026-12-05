@@ -9,7 +9,6 @@ import com.fasterxml.jackson.databind.module.SimpleModule;
 import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import net.yura.cardsengine.Card;
 import net.yura.cardsengine.Rank;
-import net.yura.cardsengine.Suit;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import java.io.IOException;
@@ -19,17 +18,8 @@ import java.util.Map;
 public class SerializerUtil {
 
     private static final ObjectMapper mapper = new ObjectMapper();
-    private static final Map<Character, Rank> RANK_MAP = new HashMap<>();
-    private static final Map<Character, Suit> SUIT_MAP = new HashMap<>();
 
     static {
-        for (Rank r : Rank.THIRTEEN_RANKS) {
-            RANK_MAP.put(r.toChar(), r);
-        }
-        for (Suit s : Suit.FOUR_SUITS) {
-            SUIT_MAP.put(s.toChar(), s);
-        }
-
         SimpleModule module = new SimpleModule();
         module.addSerializer(ShitheadGame.class, new GameSerializer());
         module.addSerializer(Player.class, new PlayerSerializer());
@@ -40,7 +30,7 @@ public class SerializerUtil {
         module.addDeserializer(Card.class, new FromStringDeserializer<Card>(Card.class) {
             @Override
             protected Card _deserialize(String value, DeserializationContext ctxt) {
-                return cardFromString(value);
+                return Card.valueOf(value);
             }
         });
 
@@ -49,25 +39,17 @@ public class SerializerUtil {
 
     /**
      * @param s the rank char, as used in card strings, e.g. "8"
-     * @return the rank or null if the string is null or not a rank (e.g. "none")
+     * @return the rank or null if the string is null or not a rank (e.g. "none" or "joker")
      */
     public static Rank rankFromString(String s) {
-        return s == null || s.length() != 1 ? null : RANK_MAP.get(s.charAt(0));
-    }
-
-    /**
-     * @see Card#valueOf(String)
-     */
-    public static Card cardFromString(String s) {
-        if (s == null || s.length() != 2) {
-            throw new IllegalArgumentException("Card string must be non-null and 2 characters long, but was: " + s);
+        if (s != null && s.length() == 1) {
+            for (Rank rank : Rank.THIRTEEN_RANKS) {
+                if (rank.toChar() == s.charAt(0)) {
+                    return rank;
+                }
+            }
         }
-        Rank rank = RANK_MAP.get(s.charAt(0));
-        Suit suit = SUIT_MAP.get(s.charAt(1));
-        if (rank == null || suit == null) {
-            throw new IllegalArgumentException("Invalid rank or suit character in card string: " + s);
-        }
-        return Card.getCardByRankSuit(rank, suit);
+        return null;
     }
 
     /**

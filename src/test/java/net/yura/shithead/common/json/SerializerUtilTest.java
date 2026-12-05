@@ -3,6 +3,7 @@ package net.yura.shithead.common.json;
 import net.yura.cardsengine.Card;
 import net.yura.cardsengine.Deck;
 import net.yura.cardsengine.Rank;
+import net.yura.cardsengine.Suit;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,18 +12,18 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
-import java.util.Stack;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 public class SerializerUtilTest {
 
@@ -87,7 +88,7 @@ public class SerializerUtilTest {
 
         // Assert deck state
         List<String> expectedDeck = Arrays.asList("XD", "QD", "6D", "6S", "4H", "5C", "7H", "4C", "6C", "4S", "8D", "KS", "3D", "AH", "XC", "XS", "QH", "9D", "QC", "JS", "KH", "3H", "8S", "2S", "JD", "8H", "5H", "2H", "5S", "7S", "AC", "4D", "KC", "7C");
-        assertCardListsEqual(expectedDeck, getDeckCards(deserializedGame.getDeck()));
+        assertCardListsEqual(expectedDeck, deserializedGame.getDeck().getCards());
     }
 
     @Test
@@ -148,12 +149,8 @@ public class SerializerUtilTest {
         assertNull(game.getCurrentPlayer());
         assertTrue(game.getWastePile().isEmpty());
 
-        // Assert deck state using reflection
-        Deck deck = game.getDeck();
-        java.lang.reflect.Field cardsField = Deck.class.getDeclaredField("cards");
-        cardsField.setAccessible(true);
-        java.util.Stack<Card> cards = (java.util.Stack<Card>) cardsField.get(deck);
-        assertEquals(34, cards.size());
+        // Assert deck state
+        assertEquals(34, game.getDeck().getCards().size());
 
         // Assert Alice's state (cards are visible)
         Player alice = game.getPlayers().get(0);
@@ -177,17 +174,6 @@ public class SerializerUtilTest {
         assertTrue(bob.getDowncards().stream().allMatch(c -> c == null));
     }
 
-    private List<Card> getDeckCards(Deck deck) throws NoSuchFieldException, IllegalAccessException {
-        // The Deck class from the external cardsengine.jar library does not provide a
-        // public method to get the list of cards. Reflection is used here as a
-        // workaround to access the internal state of the deck for assertion purposes.
-        Field cardsField = Deck.class.getDeclaredField("cards");
-        cardsField.setAccessible(true);
-        @SuppressWarnings("unchecked")
-        Stack<Card> cards = (Stack<Card>) cardsField.get(deck);
-        return cards;
-    }
-
     private void assertCardListsEqual(List<String> expected, List<Card> actual) {
         List<String> actualStrings = actual.stream().map(Card::toString).collect(Collectors.toList());
         assertEquals(expected.size(), actual.size());
@@ -206,5 +192,43 @@ public class SerializerUtilTest {
                 return br.lines().collect(Collectors.joining("\n"));
             }
         }
+    }
+
+    @Test
+    public void testReverseDeserializationRoundtrip() {
+        game.setReverseRank(Rank.THREE);
+        game.setReversed(true);
+        String json = SerializerUtil.toJSON(game, null);
+        assertTrue(json.contains("\"reverseRank\" : \"3\""), "Expected reverseRank to be 3 in serialized JSON");
+        assertTrue(json.contains("\"reversed\" : true"), "Expected reversed to be true in serialized JSON");
+        ShitheadGame deserialized = SerializerUtil.fromJSON(json);
+        assertEquals(Rank.THREE, deserialized.getReverseRank());
+        assertTrue(deserialized.isReversed());
+    }
+
+    @Test
+    public void testReverseDefaultAfterDeserialization() throws IOException {
+        ShitheadGame deserialized = SerializerUtil.fromJSON(loadResourceAsString("/testgame.json"));
+        assertNull(deserialized.getReverseRank());
+        assertFalse(deserialized.isReversed());
+    }
+
+    @Test
+    public void testJokerSerializationRoundtrip() {
+        ShitheadGame jokerGame = new ShitheadGame(Arrays.asList("p1", "p2"), new Deck(1, ShitheadGame.JOKERS_PER_DECK));
+        jokerGame.deal();
+        jokerGame.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.NINE, Suit.HEARTS), Card.RED_JOKER, Card.BLACK_JOKER)));
+        String json = SerializerUtil.toJSON(jokerGame, null);
+        ShitheadGame deserialized = SerializerUtil.fromJSON(json);
+        assertEquals(jokerGame.getWastePile(), deserialized.getWastePile());
+        assertEquals(jokerGame.getDeck().getCards(), deserialized.getDeck().getCards());
+        assertEquals(json, SerializerUtil.toJSON(deserialized, null));
+    }
+
+    @Test
+    public void testJokerFromString() {
+        assertSame(Card.RED_JOKER, Card.valueOf("RJ"));
+        assertSame(Card.BLACK_JOKER, Card.valueOf("BJ"));
+        assertNull(SerializerUtil.rankFromString(ShitheadGame.REVERSE_JOKER));
     }
 }
