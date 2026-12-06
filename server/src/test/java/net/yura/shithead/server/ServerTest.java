@@ -11,9 +11,7 @@ import net.yura.shithead.common.AutoPlay;
 import net.yura.shithead.common.CommandParser;
 import net.yura.shithead.common.ShitheadGame;
 import net.yura.shithead.common.json.SerializerUtil;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -41,9 +39,9 @@ public class ServerTest {
 
     private static final VerificationWithTimeout TIMEOUT = timeout(1000);
 
-    private static Server server;
+    private Server server;
 
-    static class MockClient implements AutoCloseable {
+    class MockClient implements AutoCloseable {
         private String username;
         final Connection connection;
         final LobbyClient clientMock;
@@ -78,11 +76,11 @@ public class ServerTest {
         }
     }
 
-    private static MockClient mockClient1;
-    private static MockClient mockClient2;
+    private MockClient mockClient1;
+    private MockClient mockClient2;
 
-    @BeforeAll
-    public static void setupServer() throws Exception {
+    @BeforeEach
+    public void setupServer() {
 
         server = TestServer.startTestServer(0);
 
@@ -90,8 +88,8 @@ public class ServerTest {
         mockClient2 = new MockClient(PLAYER_2_NAME, Player.PLAYER_GUEST);
     }
 
-    @AfterAll
-    public static void stopServer() {
+    @AfterEach
+    public void stopServer() {
         mockClient1.close();
         mockClient1 = null;
         mockClient2.close();
