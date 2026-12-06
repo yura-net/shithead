@@ -1,10 +1,13 @@
 package net.yura.shithead.client;
 
 import java.io.File;
-import java.io.FileWriter;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
+import java.util.Hashtable;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.Scanner;
@@ -46,6 +49,8 @@ import javax.microedition.lcdui.Image;
 public class ShitHeadApplication extends Application implements ActionListener {
 
     static final String SINGLE_PLAYER_NAME = "Player 1";
+    static final String SINGLE_PLAYER_SETTINGS = "singleplayer.json";
+    static final String MULTIPLAYER_SETTINGS = "multiplayer.json";
 
     static final Border background = new EdgeToEdgeBorder(new BackgroundBorder(createImageNoScale("/table.jpg")));
     final CommandParser parser = new CommandParser();
@@ -142,7 +147,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
         }
         else if ("singleplayer".equals(actionCommand)) {
 
-            XULLoader gameSetupLoader = createNewGameScreen(properties, loader -> {
+            XULLoader gameSetupLoader = createNewGameScreen(properties, SINGLE_PLAYER_SETTINGS, loader -> {
                 Spinner players = (Spinner)loader.find("players");
                 int numPlayers = (Integer)players.getValue();
                 int numDecks = (Integer)((Spinner)loader.find("numDecks")).getValue();
@@ -158,7 +163,9 @@ public class ShitHeadApplication extends Application implements ActionListener {
             gameSetupLoader.find("TimeoutValue").setVisible(false);
             gameSetupLoader.find("private").setVisible(false);
             gameSetupLoader.find("password").setVisible(false);
-            gameSetupLoader.find("players").setValue(3);
+            if (!new File(getGameDir(), SINGLE_PLAYER_SETTINGS).exists()) {
+                gameSetupLoader.find("players").setValue(3);
+            }
 
             Frame dialog = (Frame)gameSetupLoader.getRoot();
             dialog.pack();
@@ -297,11 +304,15 @@ public class ShitHeadApplication extends Application implements ActionListener {
         }.start();
     }
 
-    public static XULLoader createNewGameScreen(Properties properties, Consumer<XULLoader> actionListener) {
+    /**
+     * @param settingsName the file the settings are loaded from when the screen opens, and saved to when a game is created
+     */
+    public static XULLoader createNewGameScreen(Properties properties, String settingsName, Consumer<XULLoader> actionListener) {
         final XULLoader gameSetupLoader = new XULLoader();
         try (InputStreamReader reader = new InputStreamReader(ShitHeadApplication.class.getResourceAsStream("/game_setup.xml"))) {
             gameSetupLoader.load(reader, actionCommand -> {
                 if ("create".equals(actionCommand)) {
+                    saveSettings(gameSetupLoader, settingsName);
                     actionListener.accept(gameSetupLoader);
                 }
                 else if ("private".equals(actionCommand)) {
@@ -318,6 +329,8 @@ public class ShitHeadApplication extends Application implements ActionListener {
             }, properties);
 
             ((TextComponent)gameSetupLoader.find("password")).setTitle(properties.getProperty("newgame.password"));
+
+            loadSettings(gameSetupLoader, settingsName);
         }
         catch (Exception ex) {
             throw new RuntimeException(ex);
@@ -325,12 +338,36 @@ public class ShitHeadApplication extends Application implements ActionListener {
         return gameSetupLoader;
     }
 
+    static void saveSettings(XULLoader gameSetupLoader, String settingsName) {
+        Hashtable formData = gameSetupLoader.getFormData();
+        // each new game starts as not private
+        formData.remove("private");
+        try {
+            writeFile(new File(getGameDir(), settingsName), SerializerUtil.optionsToJson(formData));
+        }
+        catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    private static void loadSettings(XULLoader gameSetupLoader, String settingsName) {
+        File settings = new File(getGameDir(), settingsName);
+        if (settings.exists()) {
+            try {
+                gameSetupLoader.setFormData(new Hashtable<>(SerializerUtil.optionsFromJson(readFile(settings))));
+            }
+            catch (Exception ex) {
+                // failed to load settings, just use the defaults
+                ex.printStackTrace();
+            }
+        }
+    }
+
     public void saveState() {
         File autoSave = new File(getGameDir(), "auto.save");
         if (singlePlayerGame != null && singlePlayerGame.getPlayer(SINGLE_PLAYER_NAME) != null) {
-            String json = SerializerUtil.toJSON(singlePlayerGame, null);
-            try (FileWriter out = new FileWriter(autoSave)) { // TODO should use StandardCharsets.UTF_8
-                out.write(json);
+            try {
+                writeFile(autoSave, SerializerUtil.toJSON(singlePlayerGame, null));
             }
             catch (Exception ex) {
                 ex.printStackTrace();
@@ -350,10 +387,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
             else {
                 File autoSave = new File(getGameDir(), "auto.save");
                 if (autoSave.exists()) {
-                    String json;
-                    try (Scanner scanner = new Scanner(autoSave, "UTF-8")) {
-                        json = scanner.useDelimiter("\\A").next();
-                    }
+                    String json = readFile(autoSave);
                     autoSave.delete();
                     openSinglePlayerGame(SerializerUtil.fromJSON(json));
                 }
@@ -362,6 +396,18 @@ public class ShitHeadApplication extends Application implements ActionListener {
         catch (Exception ex) {
             // failed to load state, just give up
             ex.printStackTrace();
+        }
+    }
+
+    private static String readFile(File file) throws IOException {
+        try (Scanner scanner = new Scanner(file, "UTF-8")) {
+            return scanner.useDelimiter("\\A").next();
+        }
+    }
+
+    private static void writeFile(File file, String text) throws IOException {
+        try (Writer out = new OutputStreamWriter(new FileOutputStream(file), "UTF-8")) {
+            out.write(text);
         }
     }
 
