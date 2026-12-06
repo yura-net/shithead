@@ -102,7 +102,7 @@ public class MiniLobbyShithead implements MiniLobbyGame {
     @Override
     public void openGameSetup(final GameType gameType) {
 
-        XULLoader gameSetupLoader = ShitHeadApplication.createNewGameScreen(strings, loader -> {
+        XULLoader gameSetupLoader = ShitHeadApplication.createNewGameScreen(strings, ShitHeadApplication.MULTIPLAYER_SETTINGS, loader -> {
             Spinner players = (Spinner)loader.find("players");
             int numPlayers = (Integer)players.getValue();
             TextField gamename = (TextField)loader.find("gamename");
@@ -110,9 +110,7 @@ public class MiniLobbyShithead implements MiniLobbyGame {
             int timeout = Integer.parseInt(((Option) ((ComboBox) loader.find("TimeoutValue")).getSelectedItem()).getKey());
 
             Hashtable formData = loader.getFormData();
-            formData.keySet().retainAll(Arrays.asList("sevenGoLow", "invisibleRank", "reverse"));
-            // TODO form data not collecting spinner data, remove when switched to new SwingME version
-            formData.put("numDecks", String.valueOf((loader.find("numDecks")).getValue()));
+            formData.keySet().retainAll(Arrays.asList("sevenGoLow", "invisibleRank", "reverse", "numDecks"));
             Game newGame = new Game(gameName, SerializerUtil.optionsToJson(formData), numPlayers, timeout);
 
             if (((Button) loader.find("private")).isSelected()) {
