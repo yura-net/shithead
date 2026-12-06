@@ -521,12 +521,16 @@ public class ShitheadGame {
         }
 
         if (index != -1) {
-            players.remove(index);
+            boolean wasRearranging = isRearranging();
+            playersReady.remove(players.remove(index));
             if (currentPlayer != -1) {
                 if (index < currentPlayer || (index == currentPlayer && reversed)) {
                     currentPlayer--;
                 }
                 wrapCurrentPlayer();
+            }
+            if (wasRearranging && isPlaying()) {
+                chooseFirstPlayer();
             }
         }
     }

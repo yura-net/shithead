@@ -20,15 +20,20 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.mockito.verification.VerificationWithTimeout;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
@@ -48,6 +53,7 @@ public class ServerTest {
         final Connection connection;
         final LobbyClient clientMock;
         ShitheadGame game;
+        final Set<Integer> leftGames = new HashSet<>();
 
         MockClient(String username, int type) {
             this.username = username;
@@ -74,6 +80,7 @@ public class ServerTest {
         }
 
         private void resignGame(int id) {
+            leftGames.add(id);
             connection.leaveGame(id);
         }
     }
@@ -101,6 +108,29 @@ public class ServerTest {
         server = null;
     }
 
+    private Integer gameId;
+
+    /**
+     * leave the game so it does not count towards the players game limit in other tests
+     */
+    @AfterEach
+    public void leaveGame() {
+        if (gameId == null || mockClient1.game.isFinished()) {
+            return;
+        }
+        for (MockClient client : new MockClient[] {mockClient1, mockClient2}) {
+            if (!client.leftGames.contains(gameId)) {
+                client.resignGame(gameId);
+            }
+        }
+        // wait for the game over update, so it does not get picked up by the next test
+        for (MockClient client : new MockClient[] {mockClient1, mockClient2}) {
+            verify(client.clientMock, TIMEOUT.atLeastOnce()).addOrUpdateGame(argThat(game -> game.getId() == gameId && game.getNumOfPlayers() == 0));
+            clearInvocations(client.clientMock);
+        }
+        gameId = null;
+    }
+
     public int bothPlayersJoinGame() {
 
         // player 1 register for updates
@@ -113,7 +143,8 @@ public class ServerTest {
         newGame.setType(shithead);
         mockClient1.connection.createNewGame(newGame);
 
-        Game game = getGameFromServer(mockClient1.clientMock);
+        // ignore late updates of games that ended in previous tests
+        Game game = getGameFromServer(mockClient1.clientMock, g -> g.getNumOfPlayers() > 0);
         System.out.println("Game: " + game);
         assertEquals(1, game.getNumOfPlayers());
         assertEquals(2, game.getMaxPlayers());
@@ -121,11 +152,12 @@ public class ServerTest {
         // player 2 register for updates
         mockClient2.connection.getGameTypes();
         mockClient2.connection.getGames(getGameTypeFromServer(mockClient2.clientMock, TestServer.GAME_TYPE_NAME));
-        getGameFromServer(mockClient2.clientMock);
+        getGameFromServer(mockClient2.clientMock, g -> true);
 
         // player 2 joins the game
         mockClient2.connection.joinGame(game.getId(), null);
-        game = getGameFromServer(mockClient2.clientMock); // this will actually get called twice, once for joining, once for game asking for input
+        int newGameId = game.getId();
+        game = getGameFromServer(mockClient2.clientMock, g -> g.getId() == newGameId); // this will actually get called twice, once for joining, once for game asking for input
         System.out.println("Game started: " + game +" " + game.getNumOfPlayers() + "/" + game.getMaxPlayers());
         assertEquals(2, game.getNumOfPlayers());
         assertEquals(2, game.getMaxPlayers());
@@ -138,7 +170,8 @@ public class ServerTest {
         Object gameObj2 = messageForGame(mockClient2.clientMock, game.getId());
         mockClient2.setGame(gameObj2);
 
-        return game.getId();
+        gameId = game.getId();
+        return gameId;
     }
 
     @Test
@@ -258,6 +291,41 @@ public class ServerTest {
     }
 
     @Test
+    public void testReadyPlayerResignsWhileOtherPlayerIsRearranging() {
+        int id = bothPlayersJoinGame();
+
+        sendGameMessage(mockClient1, id, "ready " + CommandParser.encodePlayerName(PLAYER_1_NAME));
+        mockClient1.resignGame(id);
+        applyNextGameMessage(id); // only the rename, player was already ready
+
+        String resignedName = PLAYER_1_NAME + "-Resigned";
+        assertEquals(2, mockClient1.game.getPlayers().size());
+        assertTrue(mockClient1.game.getPlayersReady().contains(mockClient1.game.getPlayer(resignedName)));
+        assertTrue(mockClient1.game.isRearranging());
+        assertNull(mockClient1.game.getCurrentPlayer());
+
+        sendGameMessage(mockClient2, id, "ready " + CommandParser.encodePlayerName(PLAYER_2_NAME));
+        assertTrue(mockClient1.game.isPlaying());
+        assertTrue(mockClient2.game.isPlaying());
+        assertEquals(mockClient1.game.getCurrentPlayer().getName(), mockClient2.game.getCurrentPlayer().getName());
+    }
+
+    @Test
+    public void testLastUnreadyPlayerResignsStartsGame() {
+        int id = bothPlayersJoinGame();
+
+        sendGameMessage(mockClient2, id, "ready " + CommandParser.encodePlayerName(PLAYER_2_NAME));
+        mockClient1.resignGame(id);
+        applyGameMessages(id, 2); // rename and ready
+
+        assertEquals(2, mockClient1.game.getPlayers().size());
+        assertTrue(mockClient1.game.isPlaying());
+        assertTrue(mockClient2.game.isPlaying());
+        assertNotNull(mockClient1.game.getCurrentPlayer());
+        assertEquals(mockClient1.game.getCurrentPlayer().getName(), mockClient2.game.getCurrentPlayer().getName());
+    }
+
+    @Test
     public void testPlayerResignsDuringTheirTurn() {
         int id = bothPlayersJoinGame();
         readyPlayersForGame(id);
@@ -301,11 +369,12 @@ public class ServerTest {
         return gameTypes.stream().filter(gt -> name.equals(gt.getName())).findFirst().orElseThrow(() -> new RuntimeException("unable to find: " + name + " in " + gameTypes));
     }
 
-    private static Game getGameFromServer(LobbyClient mockClient) {
+    private static Game getGameFromServer(LobbyClient mockClient, Predicate<Game> filter) {
+        verify(mockClient, TIMEOUT.atLeastOnce()).addOrUpdateGame(argThat(filter::test));
         ArgumentCaptor<Game> gameCaptor = ArgumentCaptor.forClass(Game.class);
-        verify(mockClient, TIMEOUT.atLeastOnce()).addOrUpdateGame(gameCaptor.capture());
+        verify(mockClient, atLeastOnce()).addOrUpdateGame(gameCaptor.capture());
         clearInvocations(mockClient);
-        return gameCaptor.getValue();
+        return gameCaptor.getAllValues().stream().filter(filter).reduce((first, second) -> second).get();
     }
 
     private void sendGameMessage(MockClient mockClient, int id, String command) {
