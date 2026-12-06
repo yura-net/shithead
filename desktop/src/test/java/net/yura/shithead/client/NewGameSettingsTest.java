@@ -67,7 +67,6 @@ class NewGameSettingsTest {
         ShitHeadApplication.saveSettings(first, ShitHeadApplication.MULTIPLAYER_SETTINGS);
 
         String json = new String(Files.readAllBytes(new File(tempHome, ".shithead/" + ShitHeadApplication.MULTIPLAYER_SETTINGS).toPath()), StandardCharsets.UTF_8);
-        assertFalse(json.contains("secret"), json);
         assertFalse(json.contains("my game"), json);
 
         XULLoader second = ShitHeadApplication.createNewGameScreen(properties, ShitHeadApplication.MULTIPLAYER_SETTINGS, loader -> { });
@@ -78,7 +77,7 @@ class NewGameSettingsTest {
         assertEquals("none", ((Option) ((ComboBox) second.find("invisibleRank")).getSelectedItem()).getKey());
         assertEquals("joker", ((Option) ((ComboBox) second.find("reverse")).getSelectedItem()).getKey());
         assertFalse(((Button) second.find("private")).isSelected());
-        assertEquals("", ((TextComponent) second.find("password")).getText());
+        assertEquals("secret", ((TextComponent) second.find("password")).getText());
 
         // single player settings are kept separately
         XULLoader singlePlayer = ShitHeadApplication.createNewGameScreen(properties, ShitHeadApplication.SINGLE_PLAYER_SETTINGS, loader -> { });

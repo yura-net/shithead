@@ -341,8 +341,8 @@ public class ShitHeadApplication extends Application implements ActionListener {
 
     static void saveSettings(XULLoader gameSetupLoader, String settingsName) {
         Hashtable formData = gameSetupLoader.getFormData();
-        // never save the password, and the game name is always set when the screen is opened
-        formData.keySet().removeAll(Arrays.asList("gamename", "private", "password"));
+        // the game name is always set when the screen is opened, and each new game starts as not private
+        formData.keySet().removeAll(Arrays.asList("gamename", "private"));
         try {
             writeFile(new File(getGameDir(), settingsName), SerializerUtil.optionsToJson(formData));
         }
