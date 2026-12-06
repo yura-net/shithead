@@ -7,7 +7,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.io.Writer;
-import java.util.Arrays;
 import java.util.Hashtable;
 import java.util.Map;
 import java.util.ResourceBundle;
@@ -341,8 +340,8 @@ public class ShitHeadApplication extends Application implements ActionListener {
 
     static void saveSettings(XULLoader gameSetupLoader, String settingsName) {
         Hashtable formData = gameSetupLoader.getFormData();
-        // the game name is always set when the screen is opened, and each new game starts as not private
-        formData.keySet().removeAll(Arrays.asList("gamename", "private"));
+        // each new game starts as not private
+        formData.remove("private");
         try {
             writeFile(new File(getGameDir(), settingsName), SerializerUtil.optionsToJson(formData));
         }

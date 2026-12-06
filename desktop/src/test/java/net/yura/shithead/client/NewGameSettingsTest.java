@@ -12,8 +12,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ResourceBundle;
 import java.util.concurrent.TimeUnit;
 
@@ -66,9 +64,6 @@ class NewGameSettingsTest {
 
         ShitHeadApplication.saveSettings(first, ShitHeadApplication.MULTIPLAYER_SETTINGS);
 
-        String json = new String(Files.readAllBytes(new File(tempHome, ".shithead/" + ShitHeadApplication.MULTIPLAYER_SETTINGS).toPath()), StandardCharsets.UTF_8);
-        assertFalse(json.contains("my game"), json);
-
         XULLoader second = ShitHeadApplication.createNewGameScreen(properties, ShitHeadApplication.MULTIPLAYER_SETTINGS, loader -> { });
         assertEquals(4, second.find("players").getValue());
         assertEquals(3, second.find("numDecks").getValue());
@@ -76,6 +71,7 @@ class NewGameSettingsTest {
         assertFalse(((Button) second.find("sevenGoLow")).isSelected());
         assertEquals("none", ((Option) ((ComboBox) second.find("invisibleRank")).getSelectedItem()).getKey());
         assertEquals("joker", ((Option) ((ComboBox) second.find("reverse")).getSelectedItem()).getKey());
+        assertEquals("my game", ((TextComponent) second.find("gamename")).getText());
         assertFalse(((Button) second.find("private")).isSelected());
         assertEquals("secret", ((TextComponent) second.find("password")).getText());
 
