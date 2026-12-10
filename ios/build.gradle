@@ -35,9 +35,26 @@ moe {
     }
 }
 
+configurations {
+    swingmeBindingIos { transitive = false }
+}
+
 dependencies {
     implementation project(':client')
-    implementation 'org.swingme:swingme-binding-ios:1.1.0'
+    implementation project(':ios:jsr82')
+    implementation "org.swingme:swingme-binding-ios:$swingmeBindingIosVersion"
+    swingmeBindingIos "org.swingme:swingme-binding-ios:$swingmeBindingIosVersion"
+}
+
+// swingme-binding-ios has stub javax.bluetooth classes and a Connector without the JSR-82 protocols, the real ones are
+// in ios/jsr82 and src/main/java. MOE passes ProGuard its input jars in no particular order, so to be sure the right
+// classes are used ProGuard gets a copy of the swingme jar without them.
+task swingmeWithoutJsr82(type: Jar) {
+    from({ zipTree(configurations.swingmeBindingIos.singleFile) }) {
+        exclude 'javax/bluetooth/**', 'javax/microedition/io/Connector.class'
+    }
+    archiveFileName = 'swingme-binding-ios-without-jsr82.jar'
+    destinationDirectory = layout.buildDirectory.dir('jsr82')
 }
 
 task extractFileFromJar(type: Copy) {
@@ -52,10 +69,18 @@ task extractFileFromJar(type: Copy) {
 
     // otherwise gradle thinks compileJava depends on this task
     mustRunAfter("compileJava")
+
+    doLast {
+        file('proguard.append.cfg').append('\n' + file('proguard.jsr82.cfg').getText('UTF-8'))
+    }
 }
 
 tasks.withType(org.moe.gradle.tasks.ProGuard.class).configureEach {
-    it.dependsOn(extractFileFromJar)
+    it.dependsOn(extractFileFromJar, swingmeWithoutJsr82)
+    doFirst {
+        def stripped = swingmeWithoutJsr82.archiveFile.get().asFile
+        setInJars(getInJars().files.collect { it.name.startsWith('swingme-binding-ios') ? stripped : it })
+    }
 }
 
 // copy the 'iosmeimg' folder into the main app resource bundle
