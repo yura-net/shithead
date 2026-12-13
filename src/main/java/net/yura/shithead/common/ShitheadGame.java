@@ -563,16 +563,12 @@ public class ShitheadGame {
         return cards.get(cards.size() - 1);
     }
 
-    public void playCardFromDeck(Card card) {
+    public void playCardFromDeck() {
         if (!isPlaying()) {
             throw new IllegalStateException("Game is not in PLAYING state.");
         }
-        Card topCard = getTopCardFromDeck();
-        if (topCard != null && !topCard.equals(card)) {
-            throw new IllegalArgumentException("Card is not the top card of the deck.");
-        }
         try {
-            deck.dealCard();
+            Card card = deck.dealCard();
 
             if (isPlayable(card.getRank(), getTopCard())) {
                 wastePile.add(card);
