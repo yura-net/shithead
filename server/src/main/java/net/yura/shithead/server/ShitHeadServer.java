@@ -144,19 +144,7 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
             throw new RuntimeException("not your turn");
         }
 
-        String mutation = CommandParser.getMutationCommand(game, command);
-        commandParser.execute(game, mutation);
-
-        // after move, notify all players
-        Collection<LobbySession> allClients = getAllClients();
-        if (mutation.startsWith("play hand ") && mutation.contains("pickup")) {
-            // for picking up a card we ONLY want to tell the actual player what the card is
-            listoner.messageFromGame(mutation, allClients.stream().filter(c -> username.equals(c.getUsername())).collect(Collectors.toList()));
-            listoner.messageFromGame(command, allClients.stream().filter(c -> !username.equals(c.getUsername())).collect(Collectors.toList()));
-        }
-        else {
-            listoner.messageFromGame(mutation, allClients);
-        }
+        executeAndBroadcast(username, command);
 
         if (game.isPlaying()) {
             getNextTurn();
@@ -170,6 +158,30 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
     }
 
     /**
+     * execute a command on the game and notify all clients of the move
+     * @param username the player making the move, only a client with this username will be told any cards picked up
+     */
+    private void executeAndBroadcast(String username, String command) {
+        String mutation = CommandParser.getMutationCommand(game, command);
+        commandParser.execute(game, mutation);
+
+        Collection<LobbySession> allClients = getAllClients();
+        if (mutation.startsWith("play hand ") && mutation.contains("pickup")) {
+            // for picking up a card we ONLY want to tell the actual player what the card is
+            Map<Boolean, List<LobbySession>> isPlayer = allClients.stream().collect(Collectors.partitioningBy(c -> username.equals(c.getUsername())));
+            if (!isPlayer.get(true).isEmpty()) {
+                listoner.messageFromGame(mutation, isPlayer.get(true));
+            }
+            if (!isPlayer.get(false).isEmpty()) {
+                listoner.messageFromGame(command, isPlayer.get(false));
+            }
+        }
+        else {
+            listoner.messageFromGame(mutation, allClients);
+        }
+    }
+
+    /**
      * get next command from AI or client app
      */
     private void getNextTurn() {
@@ -179,10 +191,7 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
 
         if (doAITurn) {
             scheduler.schedule(() -> {
-                String command = AutoPlay.getValidGameCommand(game);
-                String mutation = CommandParser.getMutationCommand(game, command);
-                commandParser.execute(game, mutation);
-                listoner.messageFromGame(mutation.startsWith("play hand ") ? command : mutation, getAllClients());
+                executeAndBroadcast(whosTurn.getName(), AutoPlay.getValidGameCommand(game));
 
                 if (game.isFinished()) {
                     gameFinished((String)null);
