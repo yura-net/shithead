@@ -3,6 +3,7 @@ package net.yura.shithead.common;
 import net.yura.cardsengine.Card;
 import net.yura.cardsengine.Rank;
 import net.yura.cardsengine.Suit;
+import net.yura.shithead.common.json.SerializerUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
@@ -87,18 +88,26 @@ public class CommandParserTest {
     @Test
     public void testPlayNonExistentCard() {
         player1.getHand().add(Card.getCardByRankSuit(Rank.FIVE, Suit.HEARTS));
-        assertThrows(IllegalArgumentException.class, () -> {
-            parser.parse(game, "play hand 6h");
-        });
+        String before = SerializerUtil.toJSON(game, null);
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> parser.parse(game, "play hand 6H"));
+
+        assertEquals("invalid move", exception.getMessage());
+        assertEquals(before, SerializerUtil.toJSON(game, null));
     }
 
     @Test
     public void testInvalidMove() {
         game.setWastePile(new java.util.ArrayList<>(Collections.singletonList(Card.getCardByRankSuit(Rank.KING, Suit.HEARTS))));
         player1.getHand().add(Card.getCardByRankSuit(Rank.QUEEN, Suit.HEARTS));
-        assertThrows(IllegalArgumentException.class, () -> {
-            parser.parse(game, "play hand qh");
-        });
+        String before = SerializerUtil.toJSON(game, null);
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> parser.parse(game, "play hand QH"));
+
+        assertEquals("invalid move", exception.getMessage());
+        assertEquals(before, SerializerUtil.toJSON(game, null));
     }
 
     @Test
