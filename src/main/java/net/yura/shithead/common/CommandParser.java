@@ -109,7 +109,7 @@ public class CommandParser {
                         int pickUpIndex = Arrays.asList(tokens).indexOf("pickup");
                         if (pickUpIndex >= 0) {
                             end = pickUpIndex;
-                            revealDeckCards(game, Arrays.asList(tokens).subList(pickUpIndex + 1, tokens.length).stream().map(Card::valueOf).collect(Collectors.toList()));
+                            revealDeckCards(game, Arrays.asList(tokens).subList(pickUpIndex + 1, tokens.length));
                         }
 
                         cards = Arrays.asList(tokens).subList(2, end).stream().map(Card::valueOf).collect(Collectors.toList());
@@ -133,7 +133,7 @@ public class CommandParser {
                         if (tokens.length != 3) {
                             throw new IllegalArgumentException("incomplete play deck command");
                         }
-                        revealDeckCards(game, Collections.singletonList(Card.valueOf(tokens[2])));
+                        revealDeckCards(game, Collections.singletonList(tokens[2]));
                         game.playCardFromDeck();
                         return;
                     default:
@@ -173,11 +173,12 @@ public class CommandParser {
     }
 
     /**
-     * Fills hidden (null) cards at the top of the deck with the cards named in a mutation command,
+     * Fills hidden (null) cards at the top of the deck with the card strings from a mutation command,
      * the last card in the list being the top of the deck.
      * All cards are checked before any is set, so a bad command leaves the deck unchanged.
      */
-    private static void revealDeckCards(ShitheadGame game, List<Card> cards) {
+    private static void revealDeckCards(ShitheadGame game, List<String> cardStrings) {
+        List<Card> cards = cardStrings.stream().map(Card::valueOf).collect(Collectors.toList());
         List<Card> deck = game.getDeck().getCards();
         if (cards.size() > deck.size()) {
             throw new IllegalStateException("not enough cards in deck");
