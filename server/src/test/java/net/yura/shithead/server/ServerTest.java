@@ -110,6 +110,7 @@ public class ServerTest {
     @AfterEach
     public void deleteGame() {
         // delete the game so games do not pile up between tests and hit the lobby max games per player limit
+        // a moderator deletes it as players leaving at the same time can corrupt messages, as MemoryDatabase shares one Game object between threads
         moderator.connection.delGame(gameId);
         verify(mockClient1.clientMock, TIMEOUT).removeGame(gameId);
         verify(mockClient2.clientMock, TIMEOUT).removeGame(gameId);
