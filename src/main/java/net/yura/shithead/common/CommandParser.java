@@ -179,9 +179,6 @@ public class CommandParser {
      */
     private static void revealDeckCards(ShitheadGame game, List<String> cardStrings) {
         List<Card> deck = game.getDeck().getCards();
-        if (cardStrings.size() > deck.size()) {
-            throw new IllegalStateException("not enough cards in deck");
-        }
         List<Card> top = deck.subList(deck.size() - cardStrings.size(), deck.size());
         List<Card> cards = cardStrings.stream().map(Card::valueOf).collect(Collectors.toList());
         for (int i = 0; i < cards.size(); i++) {

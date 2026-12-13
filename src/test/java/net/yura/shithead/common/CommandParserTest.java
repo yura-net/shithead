@@ -151,7 +151,9 @@ public class CommandParserTest {
 
     @Test
     public void testPlayDeckWithEmptyDeck() {
-        assertThrows(IllegalStateException.class, () -> parser.execute(game, "play deck 8H"));
+        String before = SerializerUtil.toJSON(game, null);
+        assertThrows(RuntimeException.class, () -> parser.execute(game, "play deck 8H"));
+        assertEquals(before, SerializerUtil.toJSON(game, null));
     }
 
     @Test
