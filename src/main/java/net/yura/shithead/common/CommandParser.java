@@ -178,20 +178,18 @@ public class CommandParser {
      * All cards are checked before any is set, so a bad command leaves the deck unchanged.
      */
     private static void revealDeckCards(ShitheadGame game, List<String> cardStrings) {
-        List<Card> cards = cardStrings.stream().map(Card::valueOf).collect(Collectors.toList());
         List<Card> deck = game.getDeck().getCards();
-        if (cards.size() > deck.size()) {
+        if (cardStrings.size() > deck.size()) {
             throw new IllegalStateException("not enough cards in deck");
         }
-        List<Card> top = deck.subList(deck.size() - cards.size(), deck.size());
+        List<Card> top = deck.subList(deck.size() - cardStrings.size(), deck.size());
+        List<Card> cards = cardStrings.stream().map(Card::valueOf).collect(Collectors.toList());
         for (int i = 0; i < cards.size(); i++) {
             if (top.get(i) != null && !top.get(i).equals(cards.get(i))) {
                 throw new IllegalArgumentException("card " + cards.get(i) + " does not match deck card " + top.get(i));
             }
         }
-        for (int i = 0; i < cards.size(); i++) {
-            top.set(i, cards.get(i));
-        }
+        Collections.copy(top, cards);
     }
 
     public static String decodePlayerName(String encoded) {
