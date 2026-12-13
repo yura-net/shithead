@@ -46,7 +46,8 @@ public class AutoPlay {
         }
 
         // two/ten/ace (and invisible card and joker) are the best cards that go on all cards, we wont want to give them away if we have 2
-        if (bestCard.getRank() != Rank.TWO && bestCard.getRank() != Rank.TEN && bestCard.getRank() != Rank.ACE && !game.isTransparent(bestCard)) {
+        // but once the deck is empty, holding them back can make 2 players pass them back and forth forever
+        if ((bestCard.getRank() != Rank.TWO && bestCard.getRank() != Rank.TEN && bestCard.getRank() != Rank.ACE && !game.isTransparent(bestCard)) || game.getDeck().getCards().isEmpty()) {
             List<Card> cardsToPlay = new ArrayList<>();
 
             Player player = game.getCurrentPlayer();
