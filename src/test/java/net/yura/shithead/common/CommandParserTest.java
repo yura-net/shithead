@@ -7,6 +7,7 @@ import net.yura.shithead.common.json.SerializerUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -131,5 +132,42 @@ public class CommandParserTest {
         assertTrue(player1.getUpcards().contains(handCard), "The hand card should now be in the up-cards.");
         assertTrue(player1.getHand().contains(upCard), "The up-card should now be in the hand.");
         assertFalse(player1.getUpcards().contains(upCard), "The up-card should no longer be in the up-cards.");
+    }
+
+    @Test
+    public void testPlayDeckMismatchLeavesDeckUnchanged() {
+        game.getDeck().getCards().add(Card.valueOf("7S"));
+        assertThrows(IllegalArgumentException.class, () -> parser.execute(game, "play deck 8H"));
+        assertEquals(Collections.singletonList(Card.valueOf("7S")), game.getDeck().getCards());
+    }
+
+    @Test
+    public void testPlayDeckRevealsHiddenCard() {
+        game.getDeck().getCards().add(null);
+        parser.execute(game, "play deck 8H");
+        assertTrue(game.getDeck().getCards().isEmpty());
+        assertEquals(Collections.singletonList(Card.valueOf("8H")), game.getWastePile());
+    }
+
+    @Test
+    public void testPlayDeckWithEmptyDeck() {
+        String before = SerializerUtil.toJSON(game, null);
+        assertThrows(RuntimeException.class, () -> parser.execute(game, "play deck 8H"));
+        assertEquals(before, SerializerUtil.toJSON(game, null));
+    }
+
+    @Test
+    public void testPickupRevealsHiddenCards() {
+        player1.getHand().add(Card.valueOf("5H"));
+        game.getDeck().getCards().addAll(Arrays.asList(null, null));
+        parser.execute(game, "play hand 5H pickup 6H 7S");
+        assertEquals(Arrays.asList(Card.valueOf("7S"), Card.valueOf("6H")), player1.getHand());
+    }
+
+    @Test
+    public void testPickupMismatchLeavesDeckUnrevealed() {
+        game.getDeck().getCards().addAll(Arrays.asList(null, Card.valueOf("5D")));
+        assertThrows(IllegalArgumentException.class, () -> parser.execute(game, "play hand 9C pickup 4S 4H"));
+        assertEquals(Arrays.asList(null, Card.valueOf("5D")), game.getDeck().getCards());
     }
 }

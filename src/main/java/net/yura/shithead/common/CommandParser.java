@@ -109,18 +109,7 @@ public class CommandParser {
                         int pickUpIndex = Arrays.asList(tokens).indexOf("pickup");
                         if (pickUpIndex >= 0) {
                             end = pickUpIndex;
-
-                            for (int i = pickUpIndex + 1; i < tokens.length; i++) {
-                                Card card = Card.valueOf(tokens[i]);
-                                List<Card> deck = game.getDeck().getCards();
-                                int indexInDeck = deck.size() - tokens.length + i;
-                                if (deck.get(indexInDeck) == null) {
-                                    deck.set(indexInDeck, card);
-                                }
-                                else if (!card.equals(deck.get(indexInDeck))) {
-                                    throw new IllegalStateException("cards not equal");
-                                }
-                            }
+                            revealDeckCards(game, Arrays.asList(tokens).subList(pickUpIndex + 1, tokens.length));
                         }
 
                         cards = Arrays.asList(tokens).subList(2, end).stream().map(Card::valueOf).collect(Collectors.toList());
@@ -144,7 +133,8 @@ public class CommandParser {
                         if (tokens.length != 3) {
                             throw new IllegalArgumentException("incomplete play deck command");
                         }
-                        game.playCardFromDeck(Card.valueOf(tokens[2]));
+                        revealDeckCards(game, Collections.singletonList(tokens[2]));
+                        game.playCardFromDeck();
                         return;
                     default:
                         throw new IllegalArgumentException("invalid card source: " + tokens[1]);
@@ -180,6 +170,23 @@ public class CommandParser {
             default:
                 throw new IllegalArgumentException("unknown command: " + tokens[0]);
         }
+    }
+
+    /**
+     * Fills hidden (null) cards at the top of the deck with the card strings from a mutation command,
+     * the last card in the list being the top of the deck.
+     * All cards are checked before any is set, so a bad command leaves the deck unchanged.
+     */
+    private static void revealDeckCards(ShitheadGame game, List<String> cardStrings) {
+        List<Card> deck = game.getDeck().getCards();
+        List<Card> top = deck.subList(deck.size() - cardStrings.size(), deck.size());
+        List<Card> cards = cardStrings.stream().map(Card::valueOf).collect(Collectors.toList());
+        for (int i = 0; i < cards.size(); i++) {
+            if (top.get(i) != null && !top.get(i).equals(cards.get(i))) {
+                throw new IllegalArgumentException("card " + cards.get(i) + " does not match deck card " + top.get(i));
+            }
+        }
+        Collections.copy(top, cards);
     }
 
     public static String decodePlayerName(String encoded) {
