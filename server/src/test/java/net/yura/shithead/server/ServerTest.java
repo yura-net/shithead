@@ -80,6 +80,7 @@ public class ServerTest {
 
     private static MockClient mockClient1;
     private static MockClient mockClient2;
+    private static MockClient moderator;
 
     @BeforeAll
     public static void setupServer() throws Exception {
@@ -88,6 +89,7 @@ public class ServerTest {
 
         mockClient1 = new MockClient(PLAYER_1_NAME, Player.PLAYER_NORMAL);
         mockClient2 = new MockClient(PLAYER_2_NAME, Player.PLAYER_GUEST);
+        moderator = new MockClient("test-mod", Player.PLAYER_MODERATOR);
     }
 
     @AfterAll
@@ -96,9 +98,23 @@ public class ServerTest {
         mockClient1 = null;
         mockClient2.close();
         mockClient2 = null;
+        moderator.close();
+        moderator = null;
 
         server.shutdown();
         server = null;
+    }
+
+    private int gameId;
+
+    @AfterEach
+    public void deleteGame() {
+        // delete the game so games do not pile up between tests and hit the lobby max games per player limit
+        // a moderator deletes it as players leaving at the same time can corrupt messages, as MemoryDatabase shares one Game object between threads
+        moderator.connection.delGame(gameId);
+        verify(mockClient1.clientMock, TIMEOUT).removeGame(gameId);
+        verify(mockClient2.clientMock, TIMEOUT).removeGame(gameId);
+        clearInvocations(mockClient1.clientMock, mockClient2.clientMock);
     }
 
     public int bothPlayersJoinGame() {
@@ -138,7 +154,8 @@ public class ServerTest {
         Object gameObj2 = messageForGame(mockClient2.clientMock, game.getId());
         mockClient2.setGame(gameObj2);
 
-        return game.getId();
+        gameId = game.getId();
+        return gameId;
     }
 
     @Test
@@ -163,9 +180,6 @@ public class ServerTest {
         assertEquals(before, SerializerUtil.toJSON(snapshot, "spectator"));
         assertNotNull(snapshot.getPlayer(opponent.username));
         assertNull(snapshot.getPlayer(renamed));
-
-        // finish the game so it does not count towards the players game limit in other tests
-        sender.resignGame(id);
     }
 
     @Test
