@@ -219,7 +219,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
         minilobby.connect(MiniLobbyClient.LOBBY_SERVER);
 
         // TODO we don't know whose frame this is, what if it's a game frame OVER the main menu frame??
-        // TODO or a about dialog????
+        // TODO or an about dialog????
         // TODO or a new game dialog even????
 
         Frame frame = (Frame)DesktopPane.getDesktopPane().getSelectedFrame();

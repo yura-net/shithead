@@ -191,7 +191,7 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
 
         if (doAITurn) {
             scheduler.schedule(() -> {
-                executeAndBroadcast(whosTurn.getName(), AutoPlay.getValidGameCommand(game));
+                executeAndBroadcast(whoseTurn.getName(), AutoPlay.getValidGameCommand(game));
 
                 if (game.isFinished()) {
                     gameFinished((String)null);
