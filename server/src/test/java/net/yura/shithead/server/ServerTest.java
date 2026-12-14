@@ -272,6 +272,18 @@ public class ServerTest {
     }
 
     @Test
+    public void testReadyPlayerResignsWhileOtherPlayerIsRearranging() {
+        int id = bothPlayersJoinGame();
+
+        sendGameMessage(mockClient1, id, "ready " + CommandParser.encodePlayerName(PLAYER_1_NAME));
+        mockClient1.resignGame(id);
+        applyNextGameMessage(id); // only the rename, as the player is already ready
+
+        sendGameMessage(mockClient2, id, "ready " + CommandParser.encodePlayerName(PLAYER_2_NAME));
+        assertTrue(mockClient1.game.isPlaying());
+    }
+
+    @Test
     public void testPlayerResignsDuringTheirTurn() {
         int id = bothPlayersJoinGame();
         readyPlayersForGame(id);

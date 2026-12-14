@@ -713,11 +713,18 @@ class ShitheadGameTest {
     }
 
     @Test
-    void testReverse_removeCurrentPlayerWhenReversed() {
+    void testWinningLastPlayerPassesTurnToFirstPlayer() {
         ShitheadGame game = createStartedGame(3);
-        game.setReversed(true);
-        game.removePlayer("Player 1");
-        assertEquals("Player 3", game.getCurrentPlayer().getName());
+        Player first = game.getPlayers().get(0);
+        Player winner = game.getPlayers().get(2);
+        game.setCurrentPlayer(2);
+        Card five = Card.getCardByRankSuit(Rank.FIVE, Suit.HEARTS);
+        winner.getHand().add(five);
+
+        assertTrue(game.playCards(Collections.singletonList(five)));
+        // a normal turn would also pass to the first player, so check the winner was removed
+        assertFalse(game.getPlayers().contains(winner));
+        assertSame(first, game.getCurrentPlayer());
     }
 
     @Test

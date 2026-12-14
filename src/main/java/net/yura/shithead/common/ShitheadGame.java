@@ -511,26 +511,6 @@ public class ShitheadGame {
         }
     }
 
-    public void removePlayer(String name) {
-        int index = -1;
-        for (int i = 0; i < players.size(); i++) {
-            if (players.get(i).getName().equals(name)) {
-                index = i;
-                break;
-            }
-        }
-
-        if (index != -1) {
-            players.remove(index);
-            if (currentPlayer != -1) {
-                if (index < currentPlayer || (index == currentPlayer && reversed)) {
-                    currentPlayer--;
-                }
-                wrapCurrentPlayer();
-            }
-        }
-    }
-
     /**
      * Returns whether the game has finished. The last remaining player is the
      * loser of the game.
