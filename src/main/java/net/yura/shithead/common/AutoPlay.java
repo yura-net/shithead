@@ -48,7 +48,7 @@ public class AutoPlay {
         Player player = game.getCurrentPlayer();
         List<Card> source = !player.getHand().isEmpty() ? player.getHand() : player.getUpcards();
 
-        // two/ten/ace (and invisible card and joker) are the best cards that go on all cards, we wont want to give them away if we have 2
+        // two/ten/ace (and invisible card and joker) are the best cards that go on all cards, we don't want to give them away if we have 2
         // unless there is nothing else left to keep, then holding one back only wastes a turn and can make players pass them back and forth forever
         if ((bestCard.getRank() != Rank.TWO && bestCard.getRank() != Rank.TEN && bestCard.getRank() != Rank.ACE && !game.isTransparent(bestCard)) ||
                 source.stream().allMatch(card -> card.getRank() == bestCard.getRank())) {
