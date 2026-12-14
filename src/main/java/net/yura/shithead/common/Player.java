@@ -32,7 +32,7 @@ public class Player {
     }
 
     /**
-     * Gets the cards currently in the player's hand.
+     * Gets the cards currently in the players hand.
      */
     public List<Card> getHand() {
         return hand;

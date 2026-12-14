@@ -10,7 +10,7 @@
 - Remove empty lines in import section except for between standard imports and static imports
 - Else/catch/etc... goes on new line
 - Only wrap lines significantly longer than 120 characters.
-- When implementing a method, check if a similar method already exist, if it does, use it, if it's private make it public
+- When implementing a method, check if a similar method already exist, if it does, use it, if its private make it public
 - When implementing custom jackson json deserializer, loop the parser, then create the java object, Only 'readTree' if you specifically need the tree
 - Create a util classes only when there is 2 or more util method that needs grouping, otherwise just add it to an appropriate existing class
 - Do not add a check whose only effect is to throw a different exception than the code would throw anyway before changing any state

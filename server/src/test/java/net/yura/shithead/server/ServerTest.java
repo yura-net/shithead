@@ -193,15 +193,15 @@ public class ServerTest {
         while (!mockClient1.game.isFinished() || !mockClient2.game.isFinished()) {
             assertEquals(mockClient1.game.isFinished(), mockClient2.game.isFinished());
 
-            String whoseTurn = mockClient1.game.getCurrentPlayer().getName();
-            if (mockClient1.username.equals(whoseTurn)) {
+            String whosTurn = mockClient1.game.getCurrentPlayer().getName();
+            if (mockClient1.username.equals(whosTurn)) {
                 sendGameMessage(mockClient1, id, AutoPlay.getValidGameCommand(mockClient1.game));
             }
-            else if (mockClient2.username.equals(whoseTurn)) {
+            else if (mockClient2.username.equals(whosTurn)) {
                 sendGameMessage(mockClient2, id, AutoPlay.getValidGameCommand(mockClient2.game));
             }
             else {
-                throw new IllegalStateException("whose turn??? " + whoseTurn);
+                throw new IllegalStateException("whos turn??? " + whosTurn);
             }
             assertTrue(turns++ < maxTurns);
         }

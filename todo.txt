@@ -6,7 +6,7 @@
 - when a hidden card is played and is not valid, the other players should find out what that card is
 - maybe do length along curve instead of angle to get other player position
 - some animations take card from deck when they should take it from the player
-- add cards being burned animation so they don't just vanish
+- add cards being burned animation so they dont just vanish
 
 nice to have/maybe:
 

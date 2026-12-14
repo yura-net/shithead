@@ -100,7 +100,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
     }
 
     /**
-     * this method is needed so UI tests can set up any extra theme properties they need
+     * this method is needed so UI tests can setup any extra theme properties they need
      */
     protected void setupTheme(DesktopPane dp) {
         dp.setLookAndFeel(DesktopPane.getSystemLookAndFeelClassName());
@@ -113,7 +113,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
         try (InputStream stream = ShitHeadApplication.class.getResourceAsStream("/main_menu.xml")) {
             loader.load(new InputStreamReader(stream), this, properties);
 
-            // set up banner image
+            // setup banner image
             Button banner = (Button) loader.find("banner");
             banner.setMargin(0);
             int width = Math.min(DesktopPane.getDesktopPane().getWidth(), DesktopPane.getDesktopPane().getHeight());
@@ -218,7 +218,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
         }
         minilobby.connect(MiniLobbyClient.LOBBY_SERVER);
 
-        // TODO we don't know whose frame this is, what if it's a game frame OVER the main menu frame??
+        // TODO we dont know whos frame this is, what if its a game frame OVER the main menu frame??
         // TODO or an about dialog????
         // TODO or a new game dialog even????
 
