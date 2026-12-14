@@ -715,14 +715,16 @@ class ShitheadGameTest {
     @Test
     void testWinningLastPlayerPassesTurnToFirstPlayer() {
         ShitheadGame game = createStartedGame(3);
-        List<Player> players = new ArrayList<>(game.getPlayers());
+        Player first = game.getPlayers().get(0);
+        Player winner = game.getPlayers().get(2);
         game.setCurrentPlayer(2);
         Card five = Card.getCardByRankSuit(Rank.FIVE, Suit.HEARTS);
-        players.get(2).getHand().add(five);
+        winner.getDowncards().add(five);
 
         assertTrue(game.playCards(Collections.singletonList(five)));
-        assertFalse(game.getPlayers().contains(players.get(2)));
-        assertSame(players.get(0), game.getCurrentPlayer());
+        // a normal turn would also pass to the first player, so check the winner was removed
+        assertFalse(game.getPlayers().contains(winner));
+        assertSame(first, game.getCurrentPlayer());
     }
 
     @Test
