@@ -326,7 +326,11 @@ public class ShitheadGame {
         boolean playerWon = player.getHand().isEmpty() && player.getUpcards().isEmpty() && player.getDowncards().isEmpty();
 
         if (playerWon) {
-            removeCurrentPlayer();
+            players.remove(player);
+            if (reversed) {
+                currentPlayer--;
+            }
+            wrapCurrentPlayer();
         } else if (!burned) {
             advanceTurn();
         }
@@ -505,18 +509,6 @@ public class ShitheadGame {
                 return;
             }
         }
-    }
-
-    /**
-     * Removes the current player from the game once they have won,
-     * the turn passes to the next player in the current direction.
-     */
-    private void removeCurrentPlayer() {
-        players.remove(currentPlayer);
-        if (reversed) {
-            currentPlayer--;
-        }
-        wrapCurrentPlayer();
     }
 
     /**
