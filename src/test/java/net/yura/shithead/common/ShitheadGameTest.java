@@ -713,11 +713,16 @@ class ShitheadGameTest {
     }
 
     @Test
-    void testReverse_removeCurrentPlayerWhenReversed() {
+    void testWinningLastPlayerPassesTurnToFirstPlayer() {
         ShitheadGame game = createStartedGame(3);
-        game.setReversed(true);
-        game.removePlayer("Player 1");
-        assertEquals("Player 3", game.getCurrentPlayer().getName());
+        List<Player> players = new ArrayList<>(game.getPlayers());
+        game.setCurrentPlayer(2);
+        Card five = Card.getCardByRankSuit(Rank.FIVE, Suit.HEARTS);
+        players.get(2).getHand().add(five);
+
+        assertTrue(game.playCards(Collections.singletonList(five)));
+        assertFalse(game.getPlayers().contains(players.get(2)));
+        assertSame(players.get(0), game.getCurrentPlayer());
     }
 
     @Test

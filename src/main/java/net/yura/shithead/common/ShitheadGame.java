@@ -326,11 +326,7 @@ public class ShitheadGame {
         boolean playerWon = player.getHand().isEmpty() && player.getUpcards().isEmpty() && player.getDowncards().isEmpty();
 
         if (playerWon) {
-            players.remove(player);
-            if (reversed) {
-                currentPlayer--;
-            }
-            wrapCurrentPlayer();
+            removePlayer(player);
         } else if (!burned) {
             advanceTurn();
         }
@@ -511,28 +507,16 @@ public class ShitheadGame {
         }
     }
 
-    public void removePlayer(String name) {
-        int index = -1;
-        for (int i = 0; i < players.size(); i++) {
-            if (players.get(i).getName().equals(name)) {
-                index = i;
-                break;
-            }
+    /**
+     * Removes the current player from the game once they have won,
+     * the turn passes to the next player in the current direction.
+     */
+    private void removePlayer(Player player) {
+        players.remove(player);
+        if (reversed) {
+            currentPlayer--;
         }
-
-        if (index != -1) {
-            boolean wasRearranging = isRearranging();
-            playersReady.remove(players.remove(index));
-            if (currentPlayer != -1) {
-                if (index < currentPlayer || (index == currentPlayer && reversed)) {
-                    currentPlayer--;
-                }
-                wrapCurrentPlayer();
-            }
-            if (wasRearranging && isPlaying()) {
-                chooseFirstPlayer();
-            }
-        }
+        wrapCurrentPlayer();
     }
 
     /**
