@@ -150,7 +150,9 @@ public class SerializerUtilTest {
         assertTrue(game.getWastePile().isEmpty());
 
         // Assert deck state
-        assertEquals(34, game.getDeck().getCards().size());
+        List<Card> cards = game.getDeck().getCards();
+        assertEquals(34, cards.size());
+        assertTrue(cards.stream().allMatch(c -> c == null));
 
         // Assert Alice's state (cards are visible)
         Player alice = game.getPlayers().get(0);
