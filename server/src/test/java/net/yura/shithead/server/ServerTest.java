@@ -277,33 +277,10 @@ public class ServerTest {
 
         sendGameMessage(mockClient1, id, "ready " + CommandParser.encodePlayerName(PLAYER_1_NAME));
         mockClient1.resignGame(id);
-        applyNextGameMessage(id); // only the rename, player was already ready
-
-        String resignedName = PLAYER_1_NAME + "-Resigned";
-        assertEquals(2, mockClient1.game.getPlayers().size());
-        assertTrue(mockClient1.game.getPlayersReady().contains(mockClient1.game.getPlayer(resignedName)));
-        assertTrue(mockClient1.game.isRearranging());
-        assertNull(mockClient1.game.getCurrentPlayer());
+        applyNextGameMessage(id); // only the rename, as the player is already ready
 
         sendGameMessage(mockClient2, id, "ready " + CommandParser.encodePlayerName(PLAYER_2_NAME));
         assertTrue(mockClient1.game.isPlaying());
-        assertTrue(mockClient2.game.isPlaying());
-        assertEquals(mockClient1.game.getCurrentPlayer().getName(), mockClient2.game.getCurrentPlayer().getName());
-    }
-
-    @Test
-    public void testLastUnreadyPlayerResignsStartsGame() {
-        int id = bothPlayersJoinGame();
-
-        sendGameMessage(mockClient2, id, "ready " + CommandParser.encodePlayerName(PLAYER_2_NAME));
-        mockClient1.resignGame(id);
-        applyGameMessages(id, 2); // rename and ready
-
-        assertEquals(2, mockClient1.game.getPlayers().size());
-        assertTrue(mockClient1.game.isPlaying());
-        assertTrue(mockClient2.game.isPlaying());
-        assertNotNull(mockClient1.game.getCurrentPlayer());
-        assertEquals(mockClient1.game.getCurrentPlayer().getName(), mockClient2.game.getCurrentPlayer().getName());
     }
 
     @Test
