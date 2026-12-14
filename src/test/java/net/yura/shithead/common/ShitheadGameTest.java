@@ -719,7 +719,7 @@ class ShitheadGameTest {
         Player winner = game.getPlayers().get(2);
         game.setCurrentPlayer(2);
         Card five = Card.getCardByRankSuit(Rank.FIVE, Suit.HEARTS);
-        winner.getDowncards().add(five);
+        winner.getHand().add(five);
 
         assertTrue(game.playCards(Collections.singletonList(five)));
         // a normal turn would also pass to the first player, so check the winner was removed
