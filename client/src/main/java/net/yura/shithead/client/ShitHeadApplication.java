@@ -1,13 +1,10 @@
 package net.yura.shithead.client;
 
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.OutputStream;
 import java.util.Hashtable;
 import java.util.Map;
 import java.util.ResourceBundle;
@@ -15,6 +12,7 @@ import java.util.Scanner;
 import java.util.function.Consumer;
 import java.util.jar.Attributes;
 import java.util.jar.Manifest;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import net.yura.cardsengine.Rank;
 import net.yura.lobby.client.PushLobbyClient;
 import net.yura.lobby.mini.GameRenderer;
@@ -37,7 +35,6 @@ import net.yura.mobile.gui.components.Spinner;
 import net.yura.mobile.gui.components.TextComponent;
 import net.yura.mobile.gui.components.Window;
 import net.yura.mobile.gui.layout.XULLoader;
-import net.yura.mobile.io.JSONUtil;
 import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.Option;
 import net.yura.mobile.util.Properties;
@@ -344,8 +341,8 @@ public class ShitHeadApplication extends Application implements ActionListener {
         Hashtable formData = gameSetupLoader.getFormData();
         // each new game starts as not private
         formData.remove("private");
-        try (OutputStream out = new FileOutputStream(new File(getGameDir(), settingsName))) {
-            new JSONUtil().save(out, formData);
+        try {
+            new ObjectMapper().writeValue(new File(getGameDir(), settingsName), formData);
         }
         catch (Exception ex) {
             ex.printStackTrace();
@@ -355,8 +352,8 @@ public class ShitHeadApplication extends Application implements ActionListener {
     private static void loadSettings(XULLoader gameSetupLoader, String settingsName) {
         File settings = new File(getGameDir(), settingsName);
         if (settings.exists()) {
-            try (InputStream in = new FileInputStream(settings)) {
-                gameSetupLoader.setFormData((Hashtable) new JSONUtil().load(in));
+            try {
+                gameSetupLoader.setFormData(new ObjectMapper().readValue(settings, Hashtable.class));
             }
             catch (Exception ex) {
                 // failed to load settings, just use the defaults
