@@ -1,12 +1,13 @@
 package net.yura.shithead.client;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
-import java.io.Writer;
+import java.io.OutputStream;
 import java.util.Hashtable;
 import java.util.Map;
 import java.util.ResourceBundle;
@@ -36,6 +37,7 @@ import net.yura.mobile.gui.components.Spinner;
 import net.yura.mobile.gui.components.TextComponent;
 import net.yura.mobile.gui.components.Window;
 import net.yura.mobile.gui.layout.XULLoader;
+import net.yura.mobile.io.JSONUtil;
 import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.Option;
 import net.yura.mobile.util.Properties;
@@ -342,8 +344,8 @@ public class ShitHeadApplication extends Application implements ActionListener {
         Hashtable formData = gameSetupLoader.getFormData();
         // each new game starts as not private
         formData.remove("private");
-        try {
-            writeFile(new File(getGameDir(), settingsName), SerializerUtil.optionsToJson(formData));
+        try (OutputStream out = new FileOutputStream(new File(getGameDir(), settingsName))) {
+            new JSONUtil().save(out, formData);
         }
         catch (Exception ex) {
             ex.printStackTrace();
@@ -353,8 +355,8 @@ public class ShitHeadApplication extends Application implements ActionListener {
     private static void loadSettings(XULLoader gameSetupLoader, String settingsName) {
         File settings = new File(getGameDir(), settingsName);
         if (settings.exists()) {
-            try {
-                gameSetupLoader.setFormData(new Hashtable<>(SerializerUtil.optionsFromJson(readFile(settings))));
+            try (InputStream in = new FileInputStream(settings)) {
+                gameSetupLoader.setFormData((Hashtable) new JSONUtil().load(in));
             }
             catch (Exception ex) {
                 // failed to load settings, just use the defaults
@@ -366,8 +368,9 @@ public class ShitHeadApplication extends Application implements ActionListener {
     public void saveState() {
         File autoSave = new File(getGameDir(), "auto.save");
         if (singlePlayerGame != null && singlePlayerGame.getPlayer(SINGLE_PLAYER_NAME) != null) {
-            try {
-                writeFile(autoSave, SerializerUtil.toJSON(singlePlayerGame, null));
+            String json = SerializerUtil.toJSON(singlePlayerGame, null);
+            try (FileWriter out = new FileWriter(autoSave)) { // TODO should use StandardCharsets.UTF_8
+                out.write(json);
             }
             catch (Exception ex) {
                 ex.printStackTrace();
@@ -387,7 +390,10 @@ public class ShitHeadApplication extends Application implements ActionListener {
             else {
                 File autoSave = new File(getGameDir(), "auto.save");
                 if (autoSave.exists()) {
-                    String json = readFile(autoSave);
+                    String json;
+                    try (Scanner scanner = new Scanner(autoSave, "UTF-8")) {
+                        json = scanner.useDelimiter("\\A").next();
+                    }
                     autoSave.delete();
                     openSinglePlayerGame(SerializerUtil.fromJSON(json));
                 }
@@ -396,18 +402,6 @@ public class ShitHeadApplication extends Application implements ActionListener {
         catch (Exception ex) {
             // failed to load state, just give up
             ex.printStackTrace();
-        }
-    }
-
-    private static String readFile(File file) throws IOException {
-        try (Scanner scanner = new Scanner(file, "UTF-8")) {
-            return scanner.useDelimiter("\\A").next();
-        }
-    }
-
-    private static void writeFile(File file, String text) throws IOException {
-        try (Writer out = new OutputStreamWriter(new FileOutputStream(file), "UTF-8")) {
-            out.write(text);
         }
     }
 
