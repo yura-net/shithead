@@ -5,12 +5,14 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.Hashtable;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.Scanner;
 import java.util.function.Consumer;
 import java.util.jar.Attributes;
 import java.util.jar.Manifest;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import net.yura.cardsengine.Rank;
 import net.yura.lobby.client.PushLobbyClient;
 import net.yura.lobby.mini.GameRenderer;
@@ -46,6 +48,8 @@ import javax.microedition.lcdui.Image;
 public class ShitHeadApplication extends Application implements ActionListener {
 
     static final String SINGLE_PLAYER_NAME = "Player 1";
+    static final String SINGLE_PLAYER_SETTINGS = "singleplayer.json";
+    static final String MULTIPLAYER_SETTINGS = "multiplayer.json";
 
     static final Border background = new EdgeToEdgeBorder(new BackgroundBorder(createImageNoScale("/table.jpg")));
     final CommandParser parser = new CommandParser();
@@ -142,7 +146,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
         }
         else if ("singleplayer".equals(actionCommand)) {
 
-            XULLoader gameSetupLoader = createNewGameScreen(properties, loader -> {
+            XULLoader gameSetupLoader = createNewGameScreen(properties, SINGLE_PLAYER_SETTINGS, loader -> {
                 Spinner players = (Spinner)loader.find("players");
                 int numPlayers = (Integer)players.getValue();
                 int numDecks = (Integer)((Spinner)loader.find("numDecks")).getValue();
@@ -158,7 +162,9 @@ public class ShitHeadApplication extends Application implements ActionListener {
             gameSetupLoader.find("TimeoutValue").setVisible(false);
             gameSetupLoader.find("private").setVisible(false);
             gameSetupLoader.find("password").setVisible(false);
-            gameSetupLoader.find("players").setValue(3);
+            if (!new File(getGameDir(), SINGLE_PLAYER_SETTINGS).exists()) {
+                gameSetupLoader.find("players").setValue(3);
+            }
 
             Frame dialog = (Frame)gameSetupLoader.getRoot();
             dialog.pack();
@@ -297,11 +303,15 @@ public class ShitHeadApplication extends Application implements ActionListener {
         }.start();
     }
 
-    public static XULLoader createNewGameScreen(Properties properties, Consumer<XULLoader> actionListener) {
+    /**
+     * @param settingsName the file the settings are loaded from when the screen opens, and saved to when a game is created
+     */
+    public static XULLoader createNewGameScreen(Properties properties, String settingsName, Consumer<XULLoader> actionListener) {
         final XULLoader gameSetupLoader = new XULLoader();
         try (InputStreamReader reader = new InputStreamReader(ShitHeadApplication.class.getResourceAsStream("/game_setup.xml"))) {
             gameSetupLoader.load(reader, actionCommand -> {
                 if ("create".equals(actionCommand)) {
+                    saveSettings(gameSetupLoader, settingsName);
                     actionListener.accept(gameSetupLoader);
                 }
                 else if ("private".equals(actionCommand)) {
@@ -318,11 +328,38 @@ public class ShitHeadApplication extends Application implements ActionListener {
             }, properties);
 
             ((TextComponent)gameSetupLoader.find("password")).setTitle(properties.getProperty("newgame.password"));
+
+            loadSettings(gameSetupLoader, settingsName);
         }
         catch (Exception ex) {
             throw new RuntimeException(ex);
         }
         return gameSetupLoader;
+    }
+
+    static void saveSettings(XULLoader gameSetupLoader, String settingsName) {
+        Hashtable formData = gameSetupLoader.getFormData();
+        // each new game starts as not private
+        formData.remove("private");
+        try {
+            new ObjectMapper().writeValue(new File(getGameDir(), settingsName), formData);
+        }
+        catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    private static void loadSettings(XULLoader gameSetupLoader, String settingsName) {
+        File settings = new File(getGameDir(), settingsName);
+        if (settings.exists()) {
+            try {
+                gameSetupLoader.setFormData(new ObjectMapper().readValue(settings, Hashtable.class));
+            }
+            catch (Exception ex) {
+                // failed to load settings, just use the defaults
+                ex.printStackTrace();
+            }
+        }
     }
 
     public void saveState() {
