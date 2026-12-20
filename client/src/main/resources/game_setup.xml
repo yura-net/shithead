@@ -26,7 +26,7 @@
         <choice i18n="true" name="86400" text="newgame.timeout.24hours"/>
     </combobox>
 
-    <checkbox colspan="2" i18n="true" name="sevenGoLow" text="newgame.sevengolow" selected="true"/>
+    <checkbox alignment="right" colspan="2" i18n="true" name="sevenGoLow" property="hTextPos=left" text="newgame.sevengolow" selected="true"/>
 
     <label i18n="true" text="newgame.invisible"/>
     <combobox editable="false" name="invisibleRank" selected="4" text="8">
