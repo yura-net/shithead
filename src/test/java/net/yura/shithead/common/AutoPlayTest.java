@@ -191,4 +191,26 @@ public class AutoPlayTest {
         assertEquals(Collections.singletonList(Card.BLACK_JOKER), AutoPlay.findBestVisibleCards(game));
         assertEquals("play hand BJ", AutoPlay.getValidGameCommand(game));
     }
+
+    @Test
+    public void testFindBestVisibleCardsPlaysAllAcesWhenNothingElseToKeep() {
+        ShitheadGame game = new ShitheadGame(Arrays.asList("player1", "player2"));
+        game.playerReady(game.getPlayers().get(0));
+        game.playerReady(game.getPlayers().get(1));
+        game.setCurrentPlayer(0);
+        game.setWastePile(new ArrayList<>(Collections.singletonList(Card.getCardByRankSuit(Rank.KING, Suit.HEARTS))));
+
+        Player player = game.getCurrentPlayer();
+        Card aceOfSpades = Card.getCardByRankSuit(Rank.ACE, Suit.SPADES);
+        Card aceOfClubs = Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS);
+        Card four = Card.getCardByRankSuit(Rank.FOUR, Suit.CLUBS);
+        player.getHand().addAll(Arrays.asList(aceOfSpades, aceOfClubs, four));
+
+        // four can not beat the king, so play one ace and keep the other for later
+        assertEquals(Collections.singletonList(aceOfSpades), AutoPlay.findBestVisibleCards(game));
+
+        // nothing else left to keep, so play both, holding one back can make players pass them back and forth forever
+        player.getHand().remove(four);
+        assertEquals(Arrays.asList(aceOfSpades, aceOfClubs), AutoPlay.findBestVisibleCards(game));
+    }
 }

@@ -511,26 +511,6 @@ public class ShitheadGame {
         }
     }
 
-    public void removePlayer(String name) {
-        int index = -1;
-        for (int i = 0; i < players.size(); i++) {
-            if (players.get(i).getName().equals(name)) {
-                index = i;
-                break;
-            }
-        }
-
-        if (index != -1) {
-            players.remove(index);
-            if (currentPlayer != -1) {
-                if (index < currentPlayer || (index == currentPlayer && reversed)) {
-                    currentPlayer--;
-                }
-                wrapCurrentPlayer();
-            }
-        }
-    }
-
     /**
      * Returns whether the game has finished. The last remaining player is the
      * loser of the game.
@@ -563,15 +543,12 @@ public class ShitheadGame {
         return cards.get(cards.size() - 1);
     }
 
-    public void playCardFromDeck(Card card) {
+    public void playCardFromDeck() {
         if (!isPlaying()) {
             throw new IllegalStateException("Game is not in PLAYING state.");
         }
         try {
-            Card topCard = deck.dealCard();
-            if (topCard != null && !topCard.equals(card)) {
-                throw new IllegalArgumentException("Card is not the top card of the deck.");
-            }
+            Card card = deck.dealCard();
 
             if (isPlayable(card.getRank(), getTopCard())) {
                 wastePile.add(card);

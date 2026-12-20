@@ -84,7 +84,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
     protected void initialize(DesktopPane dp) {
 
         // this needs to be set right at the start BEFORE the animation thread starts
-        // as soon as the animation thread starts, changes to this will not take affect
+        // as soon as the animation thread starts, changes to this will not take effect
         Animation.FPS = 30;
 
         setupTheme(dp);
@@ -224,8 +224,8 @@ public class ShitHeadApplication extends Application implements ActionListener {
         }
         minilobby.connect(MiniLobbyClient.LOBBY_SERVER);
 
-        // TODO we dont know whos frame this is, what if its a game frame OVER the main manu frame??
-        // TODO or a about dialog????
+        // TODO we dont know whos frame this is, what if its a game frame OVER the main menu frame??
+        // TODO or an about dialog????
         // TODO or a new game dialog even????
 
         Frame frame = (Frame)DesktopPane.getDesktopPane().getSelectedFrame();
