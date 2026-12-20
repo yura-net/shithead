@@ -24,14 +24,14 @@ class GameUIPlayTest {
     @Test
     public void playGameToEnd() {
         HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
-        await().until(() -> RemoteTest.clickText(DesktopPane.getDesktopPane().getSelectedFrame(), "Single Player"));
+        await().until(() -> RemoteTest.clickText("Single Player"));
         ShitHeadApplication app = (ShitHeadApplication) Application.getInstance();
         app.aiTurnDelay = 0;
-        assertTrue(RemoteTest.clickText(DesktopPane.getDesktopPane().getSelectedFrame(), "Create"));
+        assertTrue(RemoteTest.clickText("Create"));
         ShitheadGame game = app.singlePlayerGame;
         Player me = game.getPlayer(ShitHeadApplication.SINGLE_PLAYER_NAME);
         GameView gameView = findGameView(DesktopPane.getDesktopPane().getSelectedFrame());
-        assertTrue(RemoteTest.clickText(gameView, "Ready"));
+        assertTrue(RemoteTest.clickText("Ready"));
 
         for (int turn = 0; turn < 200; turn++) {
             await().until(() -> game.isFinished() || game.getCurrentPlayer() == me);
@@ -45,7 +45,7 @@ class GameUIPlayTest {
             UICard card = cardToClick(game, gameView, me);
             gameView.processMouseEvent(DesktopPane.RELEASED, card.getX() + CardImageManager.cardWidth / 2, card.getY() + 1, null);
             if (!gameView.getSelectedCards().isEmpty()) {
-                assertTrue(RemoteTest.clickText(gameView, "Play"));
+                assertTrue(RemoteTest.clickText("Play"));
             }
         }
         assertTrue(game.isFinished());
