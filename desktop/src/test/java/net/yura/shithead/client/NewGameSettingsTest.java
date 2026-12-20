@@ -54,10 +54,10 @@ class NewGameSettingsTest {
         XULLoader first = ShitHeadApplication.createNewGameScreen(properties, ShitHeadApplication.MULTIPLAYER_SETTINGS, loader -> { });
         first.find("players").setValue(4);
         first.find("numDecks").setValue(3);
-        ((ComboBox) first.find("TimeoutValue")).setSelectedIndex(4); // 5 min
+        selectKey((ComboBox) first.find("TimeoutValue"), "300"); // 5 min
         ((Button) first.find("sevenGoLow")).setSelected(false);
-        ((ComboBox) first.find("invisibleRank")).setSelectedIndex(0); // none
-        ((ComboBox) first.find("reverse")).setSelectedIndex(1); // joker
+        selectKey((ComboBox) first.find("invisibleRank"), "none");
+        selectKey((ComboBox) first.find("reverse"), "joker");
         ((TextComponent) first.find("gamename")).setText("my game");
         ((Button) first.find("private")).setSelected(true);
         ((TextComponent) first.find("password")).setText("secret");
@@ -79,5 +79,15 @@ class NewGameSettingsTest {
         XULLoader singlePlayer = ShitHeadApplication.createNewGameScreen(properties, ShitHeadApplication.SINGLE_PLAYER_SETTINGS, loader -> { });
         assertEquals(2, singlePlayer.find("players").getValue());
         assertTrue(((Button) singlePlayer.find("sevenGoLow")).isSelected());
+    }
+
+    private static void selectKey(ComboBox comboBox, String key) {
+        for (Object item : comboBox.getItems()) {
+            if (key.equals(((Option) item).getKey())) {
+                comboBox.setSelectedItem(item);
+                return;
+            }
+        }
+        throw new IllegalArgumentException("no option " + key + " in " + comboBox.getName());
     }
 }
