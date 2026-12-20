@@ -38,12 +38,12 @@
     </combobox>
 
     <label i18n="true" text="newgame.reverse"/>
-    <combobox editable="false" name="reverse" selected="4" text="K">
+    <combobox editable="false" name="reverse" selected="4" text="newgame.reverse.king">
         <choice i18n="true" name="none" text="newgame.reverse.none"/>
         <choice i18n="true" name="joker" text="newgame.reverse.joker"/>
         <choice name="8" text="8"/>
         <choice name="3" text="3"/>
-        <choice name="K" text="K"/>
+        <choice i18n="true" name="K" text="newgame.reverse.king"/>
     </combobox>
 
     <checkbox action="private" i18n="true" name="private" text="newgame.private"/>
