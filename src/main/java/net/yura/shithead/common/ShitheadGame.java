@@ -347,6 +347,9 @@ public class ShitheadGame {
         if (isFinished()) {
             throw new IllegalStateException("game finished");
         }
+        if (wastePile.isEmpty()) {
+            throw new IllegalStateException("waste pile is empty");
+        }
         Player player = getCurrentPlayer();
         player.getHand().addAll(wastePile);
         wastePile.clear();

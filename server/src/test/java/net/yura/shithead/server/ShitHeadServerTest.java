@@ -45,6 +45,14 @@ public class ShitHeadServerTest {
         assertPlayerCommandRejected("unknown", true, IllegalArgumentException.class);
     }
 
+    /**
+     * picking up nothing would let a player skip their turn for free
+     */
+    @Test
+    public void testPlayerCannotPickUpAnEmptyWastePile() {
+        assertPlayerCommandRejected("pickup", true, IllegalStateException.class);
+    }
+
     private void assertPlayerCommandRejected(String command, boolean playing, Class<? extends RuntimeException> expected) {
         ShitHeadServer server = new ShitHeadServer();
         ServerGameListener listener = mock(ServerGameListener.class);

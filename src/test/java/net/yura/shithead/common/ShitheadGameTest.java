@@ -681,8 +681,10 @@ class ShitheadGameTest {
     void testReverse_pickUpUsesReversedDirection() {
         ShitheadGame game = createStartedGame(3);
         game.setReversed(true);
+        game.setWastePile(new ArrayList<>(Collections.singletonList(Card.getCardByRankSuit(Rank.KING, Suit.CLUBS))));
         game.pickUpWastePile();
         assertSame(game.getPlayers().get(2), game.getCurrentPlayer());
+        game.setWastePile(new ArrayList<>(Collections.singletonList(Card.getCardByRankSuit(Rank.KING, Suit.HEARTS))));
         game.pickUpWastePile();
         assertSame(game.getPlayers().get(1), game.getCurrentPlayer());
     }
