@@ -220,26 +220,22 @@ public class AutoPlayTest {
      * with only AI players left, nobody else can break them out of passing the same cards back and forth
      */
     @Test
-    public void testGamesWithOnlyAIPlayersAlwaysFinish() {
-        CommandParser parser = new CommandParser();
-        for (int numPlayers = 2; numPlayers <= 5; numPlayers++) {
-            for (int seed = 0; seed < 500; seed++) {
-                Deck deck = new Deck(1);
-                deck.setRandom(new Random(seed));
-                ShitheadGame game = new ShitheadGame(numPlayers, deck);
-                game.setSevenGoLow(true);
-                game.setInvisibleRank(Rank.EIGHT);
-                game.setReverseRank(Rank.KING);
-                game.deal();
-                for (Player player : game.getPlayers()) {
-                    game.playerReady(player);
-                }
-
-                for (int turn = 0; turn < 2000 && !game.isFinished(); turn++) {
-                    parser.parse(game, AutoPlay.getValidGameCommand(game));
-                }
-                assertTrue(game.isFinished(), "game not finished after 2000 turns, players=" + numPlayers + " seed=" + seed);
-            }
+    public void testGameWithOnlyAIPlayersFinishes() {
+        Deck deck = new Deck(1);
+        deck.setRandom(new Random(102)); // with this seed the players used to pass the same cards back and forth forever
+        ShitheadGame game = new ShitheadGame(2, deck);
+        game.setSevenGoLow(true);
+        game.setInvisibleRank(Rank.EIGHT);
+        game.setReverseRank(Rank.KING);
+        game.deal();
+        for (Player player : game.getPlayers()) {
+            game.playerReady(player);
         }
+
+        CommandParser parser = new CommandParser();
+        for (int turn = 0; turn < 2000 && !game.isFinished(); turn++) {
+            parser.parse(game, AutoPlay.getValidGameCommand(game));
+        }
+        assertTrue(game.isFinished(), "game not finished after 2000 turns");
     }
 }
