@@ -21,6 +21,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.timeout;
+import static org.mockito.Mockito.verify;
 
 class AITurnVisibilityTest {
 
@@ -43,6 +45,36 @@ class AITurnVisibilityTest {
 
         assertEquals(cards("5H", "KH"), game.getPlayer("player1-Resigned").getHand());
         assertTrue(game.getWastePile().isEmpty());
+    }
+
+    /**
+     * the turn of a resigned player is only scheduled in memory, so after the server restarts it needs to be scheduled again
+     */
+    @Test
+    void testResignedPlayerTakesTheirTurnAfterServerRestart() {
+        ShitheadGame game = new ShitheadGame(Arrays.asList("player1-Resigned", "player2"));
+        game.deal();
+        for (Player player : game.getPlayers()) {
+            game.playerReady(player);
+        }
+        game.setCurrentPlayer(0);
+        ShitHeadServer beforeRestart = new ShitHeadServer();
+        beforeRestart.game = game;
+        byte[] savedGame = beforeRestart.saveGameState();
+        beforeRestart.destroyServerGame();
+
+        ShitHeadServer afterRestart = new ShitHeadServer();
+        ServerGameListener listener = mock(ServerGameListener.class);
+        afterRestart.addServerGameListener(listener);
+        try {
+            afterRestart.loadGame(savedGame);
+
+            verify(listener, timeout(10000)).needInputFrom("player2");
+            assertEquals("player2", afterRestart.game.getCurrentPlayer().getName());
+        }
+        finally {
+            afterRestart.destroyServerGame();
+        }
     }
 
     private ShitheadGame assertAITurn(List<Card> hand, List<Card> downcards, List<Card> deck, List<Card> waste, String expectedCommand) throws InterruptedException {
