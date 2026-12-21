@@ -189,7 +189,10 @@ class NewGameSettingsTest {
     private Properties startApplication() {
         screen = HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
         await().atMost(5, TimeUnit.SECONDS).until(() -> !DesktopPane.getDesktopPane().getAllFrames().isEmpty());
+        return gameText();
+    }
 
+    static Properties gameText() {
         ResourceBundle bundle = ResourceBundle.getBundle("game_text");
         return new Properties() {
             @Override
