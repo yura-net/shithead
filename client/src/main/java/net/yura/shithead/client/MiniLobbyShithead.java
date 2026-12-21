@@ -102,7 +102,7 @@ public class MiniLobbyShithead implements MiniLobbyGame {
     @Override
     public void openGameSetup(final GameType gameType) {
 
-        XULLoader gameSetupLoader = ShitHeadApplication.createNewGameScreen(strings, false, loader -> {
+        XULLoader gameSetupLoader = ShitHeadApplication.openNewGameScreen(strings, false, loader -> {
             Spinner players = (Spinner)loader.find("players");
             int numPlayers = (Integer)players.getValue();
             TextField gamename = (TextField)loader.find("gamename");

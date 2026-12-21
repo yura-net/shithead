@@ -146,7 +146,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
         }
         else if ("singleplayer".equals(actionCommand)) {
 
-            createNewGameScreen(properties, true, loader -> {
+            openNewGameScreen(properties, true, loader -> {
                 Spinner players = (Spinner)loader.find("players");
                 int numPlayers = (Integer)players.getValue();
                 int numDecks = (Integer)((Spinner)loader.find("numDecks")).getValue();
@@ -292,7 +292,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
      * opens the new game screen
      * @param singlePlayer true for a single player game, false for a multiplayer game, each keeps its own settings
      */
-    public static XULLoader createNewGameScreen(Properties properties, boolean singlePlayer, Consumer<XULLoader> actionListener) {
+    public static XULLoader openNewGameScreen(Properties properties, boolean singlePlayer, Consumer<XULLoader> actionListener) {
         final XULLoader gameSetupLoader = new XULLoader();
         String settingsName = singlePlayer ? SINGLE_PLAYER_SETTINGS : MULTIPLAYER_SETTINGS;
         try (InputStreamReader reader = new InputStreamReader(ShitHeadApplication.class.getResourceAsStream("/game_setup.xml"))) {
