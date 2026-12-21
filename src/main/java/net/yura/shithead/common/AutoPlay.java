@@ -5,6 +5,8 @@ import net.yura.cardsengine.Rank;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 public class AutoPlay {
@@ -102,6 +104,22 @@ public class AutoPlay {
         }
 
         List<Card> cards = AutoPlay.findBestVisibleCards(game);
+
+        // once the deck is empty, always making the best move can make players pass the same cards back and forth forever,
+        // so every now and then make a random move instead
+        if (!cards.isEmpty() && game.getDeck().getCards().isEmpty()) {
+            Random deckRandom = game.getDeck().getRandom();
+            Random random = deckRandom == null ? ThreadLocalRandom.current() : deckRandom;
+            if (random.nextInt(10) == 0) {
+                List<Card> source = !player.getHand().isEmpty() ? player.getHand() : player.getUpcards();
+                List<Card> playable = source.stream().filter(card -> game.isPlayable(card.getRank(), game.getTopCard())).collect(Collectors.toList());
+                int move = random.nextInt(playable.size() + (game.getWastePile().isEmpty() ? 0 : 1));
+                if (move == playable.size()) {
+                    return "pickup";
+                }
+                cards = Collections.singletonList(playable.get(move));
+            }
+        }
 
         if (!cards.isEmpty()) {
             return "play " + (game.getCurrentPlayer().getHand().contains(cards.get(0)) ? "hand " : "up ") +
