@@ -48,7 +48,7 @@ public class GameView extends Panel {
         title = name;
     }
 
-    public void setUiTextString(Properties uiTextString) {
+    public void setResourceBundle(Properties uiTextString) {
         this.uiTextString = uiTextString;
     }
 
