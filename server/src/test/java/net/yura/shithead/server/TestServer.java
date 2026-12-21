@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public class TestServer {
 
-    static final String GAME_TYPE_NAME = "Shithead";
+    public static final String GAME_TYPE_NAME = "Shithead";
 
     public static void main(String[] args) {
         System.out.println("starting test server...");

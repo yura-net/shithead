@@ -40,7 +40,7 @@ public class MiniLobbyShithead implements MiniLobbyGame {
     Properties strings;
 
     protected MiniLobbyClient lobby;
-    private GameUI openGameUI;
+    GameUI openGameUI;
     private Button resignButton;
 
     public MiniLobbyShithead(Properties strings) {
