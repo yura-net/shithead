@@ -29,15 +29,14 @@ public class GameView extends Panel {
     private ShitheadGame game;
     private String myUsername;
     private String title;
-    private Properties uiTextString;
+    private Properties resBundle;
     private final List<UICard> deckAndWasteUICards = new ArrayList<UICard>();
     private final Map<Player, PlayerHand> playerHands = new HashMap<Player, PlayerHand>();
 
     private final int padding = XULLoader.adjustSizeToDensity(2);
     private static final Font bigFont = new Font(javax.microedition.lcdui.Font.FACE_PROPORTIONAL, javax.microedition.lcdui.Font.STYLE_PLAIN, javax.microedition.lcdui.Font.SIZE_LARGE);
     private static final int LOSER_BANNER_COLOR = 0xFF111111; // near black
-    private static final int LOSER_BANNER_BORDER_COLOR = 0xFFFFFFFF; // white
-    private static final int LOSER_BANNER_TEXT_COLOR = 0xFFFFFFFF; // white
+    private static final int LOSER_BANNER_FOREGROUND_COLOR = 0xFFFFFFFF; // white, for the border and text
     private Font loserFont;
     private int loserFontWidth;
 
@@ -49,8 +48,8 @@ public class GameView extends Panel {
         title = name;
     }
 
-    public void setResourceBundle(Properties uiTextString) {
-        this.uiTextString = uiTextString;
+    public void setResourceBundle(Properties resBundle) {
+        this.resBundle = resBundle;
     }
 
     public void setGameCommandListener(GameViewListener gameCommandListener) {
@@ -112,13 +111,15 @@ public class GameView extends Panel {
             deckAndWasteUICards.get(i).paint(g, this, game);
         }
 
-        if (game.isFinished() && game.getPlayer(myUsername) != null) {
-            paintLoserBanner(g);
-        }
-        else if (game.isFinished()) {
-            String text = uiTextString.getString("game.over");
-            g.setFont(bigFont);
-            PlayerHand.drawOutline(g, 0xFFFFFFFF, 0xFF000000, text, (getWidth() - bigFont.getWidth(text)) / 2, getHeight() / 2 - CardImageManager.cardHeight / 2 - bigFont.getHeight());
+        if (game.isFinished()) {
+            if (game.getPlayer(myUsername) != null) {
+                paintLoserBanner(g);
+            }
+            else {
+                String text = resBundle.getString("game.over");
+                g.setFont(bigFont);
+                PlayerHand.drawOutline(g, 0xFFFFFFFF, 0xFF000000, text, (getWidth() - bigFont.getWidth(text)) / 2, getHeight() / 2 - CardImageManager.cardHeight / 2 - bigFont.getHeight());
+            }
         }
         if (title != null) {
             g.setFont(bigFont);
@@ -133,7 +134,7 @@ public class GameView extends Panel {
     }
 
     private void paintLoserBanner(Graphics2D g) {
-        String text = uiTextString.getString("game.shithead");
+        String text = resBundle.getString("game.shithead");
         if (loserFont == null || loserFontWidth != getWidth()) {
             // a negative font size is a custom size in density independent units
             int maxWidth = getWidth() * 9 / 10;
@@ -148,13 +149,13 @@ public class GameView extends Panel {
         int bannerHeight = loserFont.getHeight() * 2;
         int bannerY = (getHeight() - bannerHeight) / 2;
         int border = XULLoader.adjustSizeToDensity(3);
-        g.setColor(LOSER_BANNER_BORDER_COLOR);
+        g.setColor(LOSER_BANNER_FOREGROUND_COLOR);
         g.fillRect(0, bannerY - border, getWidth(), bannerHeight + border * 2);
         g.setColor(LOSER_BANNER_COLOR);
         g.fillRect(0, bannerY, getWidth(), bannerHeight);
 
         g.setFont(loserFont);
-        g.setColor(LOSER_BANNER_TEXT_COLOR);
+        g.setColor(LOSER_BANNER_FOREGROUND_COLOR);
         g.drawString(text, (getWidth() - loserFont.getWidth(text)) / 2, bannerY + loserFont.getHeight() / 2);
     }
 
