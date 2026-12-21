@@ -34,6 +34,8 @@ public class GameView extends Panel {
     private final int padding = XULLoader.adjustSizeToDensity(2);
     private static final Font bigFont = new Font(javax.microedition.lcdui.Font.FACE_PROPORTIONAL, javax.microedition.lcdui.Font.STYLE_PLAIN, javax.microedition.lcdui.Font.SIZE_LARGE);
     private static final String LOSER_TEXT = "You're the Shithead!";
+    private static final int LOSER_BANNER_COLOR = 0xFF5C3A1E; // dark brown
+    private static final int LOSER_BANNER_BORDER_COLOR = 0xFFD2A060; // light brown
     private Font loserFont;
     private int loserFontWidth;
 
@@ -139,9 +141,9 @@ public class GameView extends Panel {
         int bannerHeight = loserFont.getHeight() * 2;
         int bannerY = (getHeight() - bannerHeight) / 2;
         int border = XULLoader.adjustSizeToDensity(3);
-        g.setColor(0xFFD2A060);
+        g.setColor(LOSER_BANNER_BORDER_COLOR);
         g.fillRect(0, bannerY - border, getWidth(), bannerHeight + border * 2);
-        g.setColor(0xFF5C3A1E);
+        g.setColor(LOSER_BANNER_COLOR);
         g.fillRect(0, bannerY, getWidth(), bannerHeight);
 
         g.setFont(loserFont);
