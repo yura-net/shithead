@@ -60,12 +60,14 @@ class AITurnVisibilityTest {
         game.setCurrentPlayer(0);
         ShitHeadServer beforeRestart = new ShitHeadServer();
         beforeRestart.game = game;
+        byte[] savedGame = beforeRestart.saveGameState();
+        beforeRestart.destroyServerGame();
 
         ShitHeadServer afterRestart = new ShitHeadServer();
         ServerGameListener listener = mock(ServerGameListener.class);
         afterRestart.addServerGameListener(listener);
         try {
-            afterRestart.loadGame(beforeRestart.saveGameState());
+            afterRestart.loadGame(savedGame);
 
             verify(listener, timeout(10000)).needInputFrom("player2");
             assertEquals("player2", afterRestart.game.getCurrentPlayer().getName());
