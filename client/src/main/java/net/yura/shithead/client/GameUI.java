@@ -50,6 +50,7 @@ public class GameUI implements ActionListener, GameViewListener {
         }
 
         gameView = (GameView) loader.find("game_view");
+        gameView.setResourceBundle(properties);
         gameView.setGameCommandListener(this);
         gameView.setGame(game);
         gameView.setTitle(properties.getProperty("app.title"));
