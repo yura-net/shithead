@@ -122,7 +122,10 @@ public class MiniLobbyShithead implements MiniLobbyGame {
         });
 
         TextField gamename = (TextField)gameSetupLoader.find("gamename");
-        gamename.setText(lobby.whoAmI() + "'s game");
+        // keep the name from the last game, if there was one
+        if (gamename.getText().isEmpty()) {
+            gamename.setText(lobby.whoAmI() + "'s game");
+        }
     }
 
     @Override
