@@ -146,7 +146,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
         }
         else if ("singleplayer".equals(actionCommand)) {
 
-            XULLoader gameSetupLoader = createNewGameScreen(properties, true, loader -> {
+            createNewGameScreen(properties, true, loader -> {
                 Spinner players = (Spinner)loader.find("players");
                 int numPlayers = (Integer)players.getValue();
                 int numDecks = (Integer)((Spinner)loader.find("numDecks")).getValue();
@@ -155,11 +155,6 @@ public class ShitHeadApplication extends Application implements ActionListener {
                 String reverse = ((Option)((ComboBox)loader.find("reverse")).getSelectedItem()).getKey();
                 createNewSinglePlayerGame(numPlayers, numDecks, sevenGoLow, invisibleRank, reverse);
             });
-
-            Frame dialog = (Frame)gameSetupLoader.getRoot();
-            dialog.pack();
-            dialog.setLocationRelativeTo(null);
-            dialog.setVisible(true);
         }
         else if ("about".equals(actionCommand)) {
             // TODO move about text to properties file
@@ -294,6 +289,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
     }
 
     /**
+     * opens the new game screen
      * @param singlePlayer true for a single player game, false for a multiplayer game, each keeps its own settings
      */
     public static XULLoader createNewGameScreen(Properties properties, boolean singlePlayer, Consumer<XULLoader> actionListener) {
@@ -331,6 +327,11 @@ public class ShitHeadApplication extends Application implements ActionListener {
             }
 
             loadSettings(gameSetupLoader, settingsName);
+
+            Frame dialog = (Frame)gameSetupLoader.getRoot();
+            dialog.pack();
+            dialog.setLocationRelativeTo(null);
+            dialog.setVisible(true);
         }
         catch (Exception ex) {
             throw new RuntimeException(ex);

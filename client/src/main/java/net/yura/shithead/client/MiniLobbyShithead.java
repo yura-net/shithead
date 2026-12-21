@@ -123,11 +123,6 @@ public class MiniLobbyShithead implements MiniLobbyGame {
 
         TextField gamename = (TextField)gameSetupLoader.find("gamename");
         gamename.setText(lobby.whoAmI() + "'s game");
-
-        Frame dialog = (Frame)gameSetupLoader.getRoot();
-        dialog.pack();
-        dialog.setLocationRelativeTo(null);
-        dialog.setVisible(true);
     }
 
     @Override
