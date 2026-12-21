@@ -146,7 +146,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
         }
         else if ("singleplayer".equals(actionCommand)) {
 
-            XULLoader gameSetupLoader = createNewGameScreen(properties, SINGLE_PLAYER_SETTINGS, loader -> {
+            XULLoader gameSetupLoader = createNewGameScreen(properties, true, loader -> {
                 Spinner players = (Spinner)loader.find("players");
                 int numPlayers = (Integer)players.getValue();
                 int numDecks = (Integer)((Spinner)loader.find("numDecks")).getValue();
@@ -155,16 +155,6 @@ public class ShitHeadApplication extends Application implements ActionListener {
                 String reverse = ((Option)((ComboBox)loader.find("reverse")).getSelectedItem()).getKey();
                 createNewSinglePlayerGame(numPlayers, numDecks, sevenGoLow, invisibleRank, reverse);
             });
-
-            gameSetupLoader.find("gamenameLabel").setVisible(false);
-            gameSetupLoader.find("gamename").setVisible(false);
-            gameSetupLoader.find("timeoutLabel").setVisible(false);
-            gameSetupLoader.find("TimeoutValue").setVisible(false);
-            gameSetupLoader.find("private").setVisible(false);
-            gameSetupLoader.find("password").setVisible(false);
-            if (!new File(getGameDir(), SINGLE_PLAYER_SETTINGS).exists()) {
-                gameSetupLoader.find("players").setValue(3);
-            }
 
             Frame dialog = (Frame)gameSetupLoader.getRoot();
             dialog.pack();
@@ -304,10 +294,11 @@ public class ShitHeadApplication extends Application implements ActionListener {
     }
 
     /**
-     * @param settingsName the file the settings are loaded from when the screen opens, and saved to when a game is created
+     * @param singlePlayer true for a single player game, false for a multiplayer game, each keeps its own settings
      */
-    public static XULLoader createNewGameScreen(Properties properties, String settingsName, Consumer<XULLoader> actionListener) {
+    public static XULLoader createNewGameScreen(Properties properties, boolean singlePlayer, Consumer<XULLoader> actionListener) {
         final XULLoader gameSetupLoader = new XULLoader();
+        String settingsName = singlePlayer ? SINGLE_PLAYER_SETTINGS : MULTIPLAYER_SETTINGS;
         try (InputStreamReader reader = new InputStreamReader(ShitHeadApplication.class.getResourceAsStream("/game_setup.xml"))) {
             gameSetupLoader.load(reader, actionCommand -> {
                 if ("create".equals(actionCommand)) {
@@ -328,6 +319,16 @@ public class ShitHeadApplication extends Application implements ActionListener {
             }, properties);
 
             ((TextComponent)gameSetupLoader.find("password")).setTitle(properties.getProperty("newgame.password"));
+
+            if (singlePlayer) {
+                gameSetupLoader.find("gamenameLabel").setVisible(false);
+                gameSetupLoader.find("gamename").setVisible(false);
+                gameSetupLoader.find("timeoutLabel").setVisible(false);
+                gameSetupLoader.find("TimeoutValue").setVisible(false);
+                gameSetupLoader.find("private").setVisible(false);
+                gameSetupLoader.find("password").setVisible(false);
+                gameSetupLoader.find("players").setValue(3);
+            }
 
             loadSettings(gameSetupLoader, settingsName);
         }

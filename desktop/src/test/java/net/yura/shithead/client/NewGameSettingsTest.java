@@ -51,7 +51,7 @@ class NewGameSettingsTest {
             }
         };
 
-        XULLoader first = ShitHeadApplication.createNewGameScreen(properties, ShitHeadApplication.MULTIPLAYER_SETTINGS, loader -> { });
+        XULLoader first = ShitHeadApplication.createNewGameScreen(properties, false, loader -> { });
         first.find("players").setValue(4);
         first.find("numDecks").setValue(3);
         selectKey((ComboBox) first.find("TimeoutValue"), "300"); // 5 min
@@ -64,7 +64,7 @@ class NewGameSettingsTest {
 
         ShitHeadApplication.saveSettings(first, ShitHeadApplication.MULTIPLAYER_SETTINGS);
 
-        XULLoader second = ShitHeadApplication.createNewGameScreen(properties, ShitHeadApplication.MULTIPLAYER_SETTINGS, loader -> { });
+        XULLoader second = ShitHeadApplication.createNewGameScreen(properties, false, loader -> { });
         assertEquals(4, second.find("players").getValue());
         assertEquals(3, second.find("numDecks").getValue());
         assertEquals("300", ((Option) ((ComboBox) second.find("TimeoutValue")).getSelectedItem()).getKey());
@@ -76,9 +76,14 @@ class NewGameSettingsTest {
         assertEquals("secret", ((TextComponent) second.find("password")).getText());
 
         // single player settings are kept separately
-        XULLoader singlePlayer = ShitHeadApplication.createNewGameScreen(properties, ShitHeadApplication.SINGLE_PLAYER_SETTINGS, loader -> { });
-        assertEquals(2, singlePlayer.find("players").getValue());
+        XULLoader singlePlayer = ShitHeadApplication.createNewGameScreen(properties, true, loader -> { });
+        assertEquals(3, singlePlayer.find("players").getValue());
         assertTrue(((Button) singlePlayer.find("sevenGoLow")).isSelected());
+
+        // the saved number of players is used instead of the single player default
+        singlePlayer.find("players").setValue(5);
+        ShitHeadApplication.saveSettings(singlePlayer, ShitHeadApplication.SINGLE_PLAYER_SETTINGS);
+        assertEquals(5, ShitHeadApplication.createNewGameScreen(properties, true, loader -> { }).find("players").getValue());
     }
 
     private static void selectKey(ComboBox comboBox, String key) {
