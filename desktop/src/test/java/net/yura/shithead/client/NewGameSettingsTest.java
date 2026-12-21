@@ -43,13 +43,7 @@ class NewGameSettingsTest {
         HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
         await().atMost(5, TimeUnit.SECONDS).until(() -> !DesktopPane.getDesktopPane().getAllFrames().isEmpty());
 
-        ResourceBundle bundle = ResourceBundle.getBundle("game_text");
-        Properties properties = new Properties() {
-            @Override
-            public String getProperty(String key) {
-                return bundle.getString(key);
-            }
-        };
+        Properties properties = gameText();
 
         XULLoader first = ShitHeadApplication.openNewGameScreen(properties, false, loader -> { });
         first.find("players").setValue(4);
@@ -84,6 +78,16 @@ class NewGameSettingsTest {
         singlePlayer.find("players").setValue(5);
         ShitHeadApplication.saveSettings(singlePlayer, ShitHeadApplication.SINGLE_PLAYER_SETTINGS);
         assertEquals(5, ShitHeadApplication.openNewGameScreen(properties, true, loader -> { }).find("players").getValue());
+    }
+
+    static Properties gameText() {
+        ResourceBundle bundle = ResourceBundle.getBundle("game_text");
+        return new Properties() {
+            @Override
+            public String getProperty(String key) {
+                return bundle.getString(key);
+            }
+        };
     }
 
     private static void selectKey(ComboBox comboBox, String key) {
