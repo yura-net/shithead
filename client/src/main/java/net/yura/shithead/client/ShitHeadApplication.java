@@ -13,6 +13,7 @@ import java.util.function.Consumer;
 import java.util.jar.Attributes;
 import java.util.jar.Manifest;
 import java.util.logging.Level;
+import java.util.logging.Logger;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import net.yura.cardsengine.Rank;
 import net.yura.lobby.client.PushLobbyClient;
@@ -36,7 +37,6 @@ import net.yura.mobile.gui.components.Spinner;
 import net.yura.mobile.gui.components.TextComponent;
 import net.yura.mobile.gui.components.Window;
 import net.yura.mobile.gui.layout.XULLoader;
-import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.Option;
 import net.yura.mobile.util.Properties;
 import net.yura.shithead.common.AutoPlay;
@@ -48,7 +48,7 @@ import javax.microedition.lcdui.Image;
 
 public class ShitHeadApplication extends Application implements ActionListener {
 
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ShitHeadApplication.class.getName());
+    private static final Logger logger = Logger.getLogger(ShitHeadApplication.class.getName());
 
     static final String SINGLE_PLAYER_NAME = "Player 1";
     static final String SINGLE_PLAYER_SETTINGS = "singleplayer.json";
@@ -114,7 +114,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
     }
 
     private void openMainMenu() {
-        Logger.info("OPENING MENU");
+        logger.info("OPENING MENU");
 
         XULLoader loader = new XULLoader();
         try (InputStream stream = ShitHeadApplication.class.getResourceAsStream("/main_menu.xml")) {
@@ -182,7 +182,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
             openMainMenu();
         }
         else {
-            Logger.info("unknown command: " + actionCommand);
+            logger.info("unknown command: " + actionCommand);
         }
     }
 
@@ -419,7 +419,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
 
 
     public void pushNotificationsToken(String system, String token) {
-        Logger.info("Push Token " + system + " " + token);
+        logger.info("Push Token " + system + " " + token);
 
         // we only request the token once we have connected
         MiniLobbyClient lobby = minilobby;
@@ -461,7 +461,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
                 }
                 else {
                     pendingOpenGame = game;
-                    Logger.info("lobby open but we are not logged in yet");
+                    logger.info("lobby open but we are not logged in yet");
                 }
             }
             else {
@@ -474,7 +474,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
             }
         }
         else {
-            Logger.info("opened from notification, but no game info " + params);
+            logger.info("opened from notification, but no game info " + params);
         }
     }
 }
