@@ -9,11 +9,16 @@ import net.yura.mobile.util.RemoteTest;
 import net.yura.shithead.common.AutoPlay;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
+import net.yura.shithead.common.json.SerializerUtil;
 import net.yura.shithead.uicomponents.CardImageManager;
 import net.yura.shithead.uicomponents.CardLocation;
 import net.yura.shithead.uicomponents.GameView;
 import net.yura.shithead.uicomponents.UICard;
 import org.junit.jupiter.api.Test;
+import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.List;
 
 import static org.awaitility.Awaitility.await;
@@ -21,8 +26,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GameUIPlayTest {
 
+    /**
+     * if this fails, the game from the start, each of our turns and the game at the end are in the failure message
+     * and in testOutput/GameUIPlayTest.txt, the start state can be used to replay the same game
+     */
     @Test
-    public void playGameToEnd() {
+    public void playGameToEnd() throws IOException {
         HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
         await().until(() -> RemoteTest.clickText("Single Player"));
         ShitHeadApplication app = (ShitHeadApplication) Application.getInstance();
@@ -31,24 +40,39 @@ class GameUIPlayTest {
         ShitheadGame game = app.singlePlayerGame;
         Player me = game.getPlayer(ShitHeadApplication.SINGLE_PLAYER_NAME);
         GameView gameView = findGameView(DesktopPane.getDesktopPane().getSelectedFrame());
-        assertTrue(RemoteTest.clickText("Ready"));
+        StringBuilder log = new StringBuilder("start state:\n").append(SerializerUtil.toJSON(game, null)).append("\nturns:\n");
+        try {
+            assertTrue(RemoteTest.clickText("Ready"));
 
-        for (int turn = 0; turn < 200; turn++) {
-            await().until(() -> game.isFinished() || game.getCurrentPlayer() == me);
-            if (game.isFinished()) {
-                break;
+            for (int turn = 0; turn < 200; turn++) {
+                await().until(() -> game.isFinished() || game.getCurrentPlayer() == me);
+                if (game.isFinished()) {
+                    break;
+                }
+                gameView.doLayout();
+                for (int i = 0; i < 200; i++) {
+                    gameView.animate();
+                }
+                UICard card = cardToClick(game, gameView, me);
+                log.append(turn).append(": hand=").append(me.getHand()).append(" upcards=").append(me.getUpcards())
+                        .append(" downcards=").append(me.getDowncards().size()).append(" waste=").append(game.getWastePile())
+                        .append(" deck=").append(game.getDeck().getCards().size())
+                        .append(" click ").append(card.getCard()).append(" in ").append(card.getLocation());
+                gameView.processMouseEvent(DesktopPane.RELEASED, card.getX() + CardImageManager.cardWidth / 2, card.getY() + 1, null);
+                log.append(" selected=").append(gameView.getSelectedCards()).append('\n');
+                if (!gameView.getSelectedCards().isEmpty()) {
+                    assertTrue(RemoteTest.clickText("Play"));
+                }
             }
-            gameView.doLayout();
-            for (int i = 0; i < 200; i++) {
-                gameView.animate();
-            }
-            UICard card = cardToClick(game, gameView, me);
-            gameView.processMouseEvent(DesktopPane.RELEASED, card.getX() + CardImageManager.cardWidth / 2, card.getY() + 1, null);
-            if (!gameView.getSelectedCards().isEmpty()) {
-                assertTrue(RemoteTest.clickText("Play"));
-            }
+            assertTrue(game.isFinished(), "game not finished after 200 turns");
         }
-        assertTrue(game.isFinished());
+        catch (AssertionError | RuntimeException ex) {
+            log.append("end state:\n").append(SerializerUtil.toJSON(game, null)).append('\n');
+            File outputFolder = new File("testOutput");
+            outputFolder.mkdir();
+            Files.write(new File(outputFolder, "GameUIPlayTest.txt").toPath(), log.toString().getBytes(StandardCharsets.UTF_8));
+            throw new AssertionError(ex.getMessage() + "\n" + log, ex);
+        }
     }
 
     private static GameView findGameView(Component comp) {
