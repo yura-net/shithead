@@ -12,6 +12,7 @@ import java.util.Scanner;
 import java.util.function.Consumer;
 import java.util.jar.Attributes;
 import java.util.jar.Manifest;
+import java.util.logging.Level;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import net.yura.cardsengine.Rank;
 import net.yura.lobby.client.PushLobbyClient;
@@ -46,6 +47,8 @@ import net.yura.shithead.common.json.SerializerUtil;
 import javax.microedition.lcdui.Image;
 
 public class ShitHeadApplication extends Application implements ActionListener {
+
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(ShitHeadApplication.class.getName());
 
     static final String SINGLE_PLAYER_NAME = "Player 1";
     static final String SINGLE_PLAYER_SETTINGS = "singleplayer.json";
@@ -128,7 +131,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
             banner.setIcon(icon);
         }
         catch (Exception ex) {
-            ex.printStackTrace();
+            logger.log(Level.WARNING, "failed to load banner", ex);
         }
 
         Frame frame = (Frame)loader.getRoot();
@@ -195,7 +198,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
                 versionCode = attributes.getValue("versionCode");
             }
             catch (IOException ex) {
-                ex.printStackTrace();
+                logger.log(Level.WARNING, "failed to read version from manifest", ex);
             }
         }
 
@@ -347,7 +350,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
             new ObjectMapper().writeValue(new File(getGameDir(), settingsName), formData);
         }
         catch (Exception ex) {
-            ex.printStackTrace();
+            logger.log(Level.WARNING, "failed to save settings " + settingsName, ex);
         }
     }
 
@@ -358,8 +361,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
                 gameSetupLoader.setFormData(new ObjectMapper().readValue(settings, Hashtable.class));
             }
             catch (Exception ex) {
-                // failed to load settings, just use the defaults
-                ex.printStackTrace();
+                logger.log(Level.WARNING, "failed to load settings " + settingsName + ", using the defaults", ex);
             }
         }
     }
@@ -372,7 +374,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
                 out.write(json);
             }
             catch (Exception ex) {
-                ex.printStackTrace();
+                logger.log(Level.WARNING, "failed to save game state", ex);
             }
         }
         else {
@@ -399,8 +401,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
             }
         }
         catch (Exception ex) {
-            // failed to load state, just give up
-            ex.printStackTrace();
+            logger.log(Level.WARNING, "failed to load game state, giving up", ex);
         }
     }
 
@@ -434,7 +435,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
                     try {
                         Application.getInstance().platformRequest("notify://setRegisteredOnServer/" + token);
                     } catch (Exception e) {
-                        e.printStackTrace();
+                        logger.log(Level.WARNING, "failed to tell android the push token is registered", e);
                     }
                 });
             }
