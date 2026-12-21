@@ -15,7 +15,10 @@ import net.yura.shithead.uicomponents.CardImageManager;
 import net.yura.shithead.uicomponents.CardLocation;
 import net.yura.shithead.uicomponents.GameView;
 import net.yura.shithead.uicomponents.UICard;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -32,6 +35,23 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GameUIPlayTest {
+
+    // use a new home dir so we always test the default settings, and do not overwrite the settings of the real app
+    @TempDir
+    File tempHome;
+
+    String userHome;
+
+    @BeforeEach
+    void setUserHome() {
+        userHome = System.getProperty("user.home");
+        System.setProperty("user.home", tempHome.getPath());
+    }
+
+    @AfterEach
+    void restoreUserHome() {
+        System.setProperty("user.home", userHome);
+    }
 
     /**
      * if this fails, the game at the start, every mutation command and the game at the end are in the failure message
@@ -106,7 +126,7 @@ class GameUIPlayTest {
         assertEquals(SerializerUtil.toJSON(game, null), SerializerUtil.toJSON(replay, null));
     }
 
-    private static GameView findGameView(Component comp) {
+    static GameView findGameView(Component comp) {
         if (comp instanceof GameView) {
             return (GameView) comp;
         }
