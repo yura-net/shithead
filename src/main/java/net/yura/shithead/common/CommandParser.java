@@ -10,9 +10,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 public class CommandParser {
+
+    private static final Logger logger = Logger.getLogger(CommandParser.class.getName());
 
     /**
      * commands from UI, can be used for playing hidden cards
@@ -56,6 +59,7 @@ public class CommandParser {
      * game engine mutation command (no hidden cards) can be called on spectator game
      */
     public void execute(ShitheadGame game, String command) {
+        logger.fine(command);
 
         String[] tokens = command.split(" ");
         if (tokens.length == 0) {
