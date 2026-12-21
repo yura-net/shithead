@@ -1,5 +1,6 @@
 package net.yura.shithead.server;
 
+import net.yura.cardsengine.Rank;
 import net.yura.lobby.client.Connection;
 import net.yura.lobby.client.LobbyClient;
 import net.yura.lobby.client.LobbyCom;
@@ -20,6 +21,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.mockito.verification.VerificationWithTimeout;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -106,56 +108,101 @@ public class ServerTest {
     }
 
     private int gameId;
+    private List<MockClient> gameClients;
 
     @AfterEach
     public void deleteGame() {
         // delete the game so games do not pile up between tests and hit the lobby max games per player limit
         // a moderator deletes it as players leaving at the same time can corrupt messages, as MemoryDatabase shares one Game object between threads
         moderator.connection.delGame(gameId);
-        verify(mockClient1.clientMock, TIMEOUT).removeGame(gameId);
-        verify(mockClient2.clientMock, TIMEOUT).removeGame(gameId);
-        clearInvocations(mockClient1.clientMock, mockClient2.clientMock);
+        for (MockClient client : gameClients) {
+            verify(client.clientMock, TIMEOUT).removeGame(gameId);
+        }
+        clearInvocations(mockClient1.clientMock, mockClient2.clientMock, moderator.clientMock);
     }
 
     public int bothPlayersJoinGame() {
+        return playersJoinGame(null, mockClient1, mockClient2);
+    }
+
+    private int playersJoinGame(String options, MockClient... clients) {
+        gameClients = Arrays.asList(clients);
+        MockClient creator = clients[0];
 
         // player 1 register for updates
-        mockClient1.connection.getGameTypes();
-        GameType shithead = getGameTypeFromServer(mockClient1.clientMock, TestServer.GAME_TYPE_NAME);
-        mockClient1.connection.getGames(shithead);
+        creator.connection.getGameTypes();
+        GameType shithead = getGameTypeFromServer(creator.clientMock, TestServer.GAME_TYPE_NAME);
+        creator.connection.getGames(shithead);
 
         // player 1 create new game
-        Game newGame = new Game("test game", null, 2, 100);
+        Game newGame = new Game("test game", options, clients.length, 100);
         newGame.setType(shithead);
-        mockClient1.connection.createNewGame(newGame);
+        creator.connection.createNewGame(newGame);
 
-        Game game = getGameFromServer(mockClient1.clientMock);
+        Game game = getGameFromServer(creator.clientMock);
         System.out.println("Game: " + game);
         assertEquals(1, game.getNumOfPlayers());
-        assertEquals(2, game.getMaxPlayers());
-
-        // player 2 register for updates
-        mockClient2.connection.getGameTypes();
-        mockClient2.connection.getGames(getGameTypeFromServer(mockClient2.clientMock, TestServer.GAME_TYPE_NAME));
-        getGameFromServer(mockClient2.clientMock);
-
-        // player 2 joins the game
-        mockClient2.connection.joinGame(game.getId(), null);
-        game = getGameFromServer(mockClient2.clientMock); // this will actually get called twice, once for joining, once for game asking for input
-        System.out.println("Game started: " + game +" " + game.getNumOfPlayers() + "/" + game.getMaxPlayers());
-        assertEquals(2, game.getNumOfPlayers());
-        assertEquals(2, game.getMaxPlayers());
-
-        mockClient1.connection.openGame(game.getId());
-        Object gameObj1 = messageForGame(mockClient1.clientMock, game.getId());
-        mockClient1.setGame(gameObj1);
-
-        mockClient2.connection.openGame(game.getId());
-        Object gameObj2 = messageForGame(mockClient2.clientMock, game.getId());
-        mockClient2.setGame(gameObj2);
-
+        assertEquals(clients.length, game.getMaxPlayers());
         gameId = game.getId();
+
+        for (int i = 1; i < clients.length; i++) {
+            LobbyClient clientMock = clients[i].clientMock;
+
+            // register for updates
+            clients[i].connection.getGameTypes();
+            clients[i].connection.getGames(getGameTypeFromServer(clientMock, TestServer.GAME_TYPE_NAME));
+            getGameFromServer(clientMock);
+
+            // join the game
+            clients[i].connection.joinGame(gameId, null);
+            game = getGameFromServer(clientMock); // this will actually get called twice, once for joining, once for game asking for input
+            System.out.println("Game joined: " + game +" " + game.getNumOfPlayers() + "/" + game.getMaxPlayers());
+            assertEquals(i + 1, game.getNumOfPlayers());
+            assertEquals(clients.length, game.getMaxPlayers());
+        }
+
+        for (MockClient client : clients) {
+            client.connection.openGame(gameId);
+            client.setGame(messageForGame(client.clientMock, gameId));
+        }
         return gameId;
+    }
+
+    /**
+     * the reverse rule only makes a difference with more than 2 players
+     */
+    @Test
+    public void test3PlayersPlayGameWithDefaultRules() {
+        int id = playersJoinGame("{\"numDecks\":1,\"sevenGoLow\":true,\"invisibleRank\":\"8\",\"reverse\":\"K\"}", mockClient1, mockClient2, moderator);
+
+        for (MockClient client : gameClients) {
+            assertTrue(client.game.isSevenGoLow());
+            assertEquals(Rank.EIGHT, client.game.getInvisibleRank());
+            assertEquals(Rank.KING, client.game.getReverseRank());
+            sendGameMessage(client, id, "ready " + CommandParser.encodePlayerName(client.username));
+        }
+
+        // the cards are random, so stop after 300 turns as in very rare cases AutoPlay can go on for a very long time
+        for (int turn = 0; turn < 300 && !mockClient1.game.isFinished(); turn++) {
+            String whosTurn = mockClient1.game.getCurrentPlayer().getName();
+            MockClient sender = gameClients.stream().filter(client -> client.username.equals(whosTurn)).findFirst().get();
+            sendGameMessage(sender, id, AutoPlay.getValidGameCommand(sender.game));
+
+            String expected = SerializerUtil.toJSON(mockClient1.game, "spectator");
+            for (MockClient client : gameClients) {
+                assertEquals(expected, SerializerUtil.toJSON(client.game, "spectator"));
+            }
+
+            // check everything a player can see still matches the server
+            if (turn == 20) {
+                for (MockClient client : gameClients) {
+                    client.connection.closeGame(id);
+                    client.connection.openGame(id);
+                    assertEquals(SerializerUtil.toJSON(client.game, client.username),
+                            SerializerUtil.toJSON(SerializerUtil.fromJSON((String) messageForGame(client.clientMock, id)), client.username));
+                }
+            }
+        }
     }
 
     @Test
@@ -344,12 +391,10 @@ public class ServerTest {
     }
 
     private void applyGameMessages(int id, int expectedCount) {
-        List<Object> mutations1 = messageForGame(mockClient1.clientMock, id, expectedCount);
-        List<Object> mutations2 = messageForGame(mockClient2.clientMock, id, expectedCount);
-
-        for (int i = 0; i < expectedCount; i++) {
-            mockClient1.mutateGame(mutations1.get(i));
-            mockClient2.mutateGame(mutations2.get(i));
+        for (MockClient client : gameClients) {
+            for (Object mutation : messageForGame(client.clientMock, id, expectedCount)) {
+                client.mutateGame(mutation);
+            }
         }
     }
 
