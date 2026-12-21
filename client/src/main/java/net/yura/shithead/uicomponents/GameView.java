@@ -35,8 +35,9 @@ public class GameView extends Panel {
 
     private final int padding = XULLoader.adjustSizeToDensity(2);
     private static final Font bigFont = new Font(javax.microedition.lcdui.Font.FACE_PROPORTIONAL, javax.microedition.lcdui.Font.STYLE_PLAIN, javax.microedition.lcdui.Font.SIZE_LARGE);
-    private static final int LOSER_BANNER_COLOR = 0xFFC62828; // red
-    private static final int LOSER_BANNER_BORDER_COLOR = 0xFF000000; // black
+    private static final int LOSER_BANNER_COLOR = 0xFF111111; // near black
+    private static final int LOSER_BANNER_BORDER_COLOR = 0xFFFFFFFF; // white
+    private static final int LOSER_BANNER_TEXT_COLOR = 0xFFFFFFFF; // white
     private Font loserFont;
     private int loserFontWidth;
 
@@ -153,7 +154,8 @@ public class GameView extends Panel {
         g.fillRect(0, bannerY, getWidth(), bannerHeight);
 
         g.setFont(loserFont);
-        PlayerHand.drawOutline(g, 0xFFFFFFFF, 0xFF000000, text, (getWidth() - loserFont.getWidth(text)) / 2, bannerY + loserFont.getHeight() / 2);
+        g.setColor(LOSER_BANNER_TEXT_COLOR);
+        g.drawString(text, (getWidth() - loserFont.getWidth(text)) / 2, bannerY + loserFont.getHeight() / 2);
     }
 
     /**
