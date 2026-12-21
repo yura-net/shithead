@@ -3,6 +3,8 @@ plugins {
     id 'java'
 }
 
+evaluationDependsOn(':server')
+
 java {
     sourceCompatibility = JavaVersion.VERSION_1_8
     targetCompatibility = JavaVersion.VERSION_1_8
@@ -24,6 +26,10 @@ dependencies {
     testImplementation "org.mockito:mockito-core:$mockitoVersion"
     testImplementation 'com.github.romankh3:image-comparison:4.4.0'
     testImplementation 'org.awaitility:awaitility:4.3.0'
+    // to test the online client with a real server
+    testImplementation project(':server').sourceSets.main.output
+    testImplementation project(':server').sourceSets.test.output
+    testImplementation 'net.yura:lobby-server:1.1.0'
 }
 
 jar {
@@ -49,4 +55,6 @@ run {
 test {
     // Allow access to internal package
     jvmArgs += [ "--add-exports=java.desktop/sun.awt=ALL-UNNAMED" ]
+    // the version is sent to the lobby server when connecting
+    systemProperty 'versionName', rootProject.ext.versionName
 }
