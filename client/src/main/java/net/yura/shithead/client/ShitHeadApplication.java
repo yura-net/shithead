@@ -5,12 +5,16 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.Hashtable;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.Scanner;
 import java.util.function.Consumer;
 import java.util.jar.Attributes;
 import java.util.jar.Manifest;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import net.yura.cardsengine.Rank;
 import net.yura.lobby.client.PushLobbyClient;
 import net.yura.lobby.mini.GameRenderer;
@@ -33,7 +37,6 @@ import net.yura.mobile.gui.components.Spinner;
 import net.yura.mobile.gui.components.TextComponent;
 import net.yura.mobile.gui.components.Window;
 import net.yura.mobile.gui.layout.XULLoader;
-import net.yura.mobile.logging.Logger;
 import net.yura.mobile.util.Option;
 import net.yura.mobile.util.Properties;
 import net.yura.shithead.common.AutoPlay;
@@ -45,7 +48,11 @@ import javax.microedition.lcdui.Image;
 
 public class ShitHeadApplication extends Application implements ActionListener {
 
+    private static final Logger logger = Logger.getLogger(ShitHeadApplication.class.getName());
+
     static final String SINGLE_PLAYER_NAME = "Player 1";
+    static final String SINGLE_PLAYER_SETTINGS = "singleplayer.json";
+    static final String MULTIPLAYER_SETTINGS = "multiplayer.json";
 
     static final Border background = new EdgeToEdgeBorder(new BackgroundBorder(createImageNoScale("/table.jpg")));
     final CommandParser parser = new CommandParser();
@@ -107,7 +114,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
     }
 
     private void openMainMenu() {
-        Logger.info("OPENING MENU");
+        logger.info("OPENING MENU");
 
         XULLoader loader = new XULLoader();
         try (InputStream stream = ShitHeadApplication.class.getResourceAsStream("/main_menu.xml")) {
@@ -124,7 +131,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
             banner.setIcon(icon);
         }
         catch (Exception ex) {
-            ex.printStackTrace();
+            logger.log(Level.WARNING, "failed to load banner", ex);
         }
 
         Frame frame = (Frame)loader.getRoot();
@@ -142,7 +149,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
         }
         else if ("singleplayer".equals(actionCommand)) {
 
-            XULLoader gameSetupLoader = createNewGameScreen(properties, loader -> {
+            openNewGameScreen(properties, true, loader -> {
                 Spinner players = (Spinner)loader.find("players");
                 int numPlayers = (Integer)players.getValue();
                 int numDecks = (Integer)((Spinner)loader.find("numDecks")).getValue();
@@ -151,19 +158,6 @@ public class ShitHeadApplication extends Application implements ActionListener {
                 String reverse = ((Option)((ComboBox)loader.find("reverse")).getSelectedItem()).getKey();
                 createNewSinglePlayerGame(numPlayers, numDecks, sevenGoLow, invisibleRank, reverse);
             });
-
-            gameSetupLoader.find("gamenameLabel").setVisible(false);
-            gameSetupLoader.find("gamename").setVisible(false);
-            gameSetupLoader.find("timeoutLabel").setVisible(false);
-            gameSetupLoader.find("TimeoutValue").setVisible(false);
-            gameSetupLoader.find("private").setVisible(false);
-            gameSetupLoader.find("password").setVisible(false);
-            gameSetupLoader.find("players").setValue(3);
-
-            Frame dialog = (Frame)gameSetupLoader.getRoot();
-            dialog.pack();
-            dialog.setLocationRelativeTo(null);
-            dialog.setVisible(true);
         }
         else if ("about".equals(actionCommand)) {
             // TODO move about text to properties file
@@ -188,7 +182,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
             openMainMenu();
         }
         else {
-            Logger.info("unknown command: " + actionCommand);
+            logger.info("unknown command: " + actionCommand);
         }
     }
 
@@ -204,7 +198,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
                 versionCode = attributes.getValue("versionCode");
             }
             catch (IOException ex) {
-                ex.printStackTrace();
+                logger.log(Level.WARNING, "failed to read version from manifest", ex);
             }
         }
 
@@ -297,11 +291,17 @@ public class ShitHeadApplication extends Application implements ActionListener {
         }.start();
     }
 
-    public static XULLoader createNewGameScreen(Properties properties, Consumer<XULLoader> actionListener) {
+    /**
+     * opens the new game screen
+     * @param singlePlayer true for a single player game, false for a multiplayer game, each keeps its own settings
+     */
+    public static XULLoader openNewGameScreen(Properties properties, boolean singlePlayer, Consumer<XULLoader> actionListener) {
         final XULLoader gameSetupLoader = new XULLoader();
+        String settingsName = singlePlayer ? SINGLE_PLAYER_SETTINGS : MULTIPLAYER_SETTINGS;
         try (InputStreamReader reader = new InputStreamReader(ShitHeadApplication.class.getResourceAsStream("/game_setup.xml"))) {
             gameSetupLoader.load(reader, actionCommand -> {
                 if ("create".equals(actionCommand)) {
+                    saveSettings(gameSetupLoader, settingsName);
                     actionListener.accept(gameSetupLoader);
                 }
                 else if ("private".equals(actionCommand)) {
@@ -318,11 +318,52 @@ public class ShitHeadApplication extends Application implements ActionListener {
             }, properties);
 
             ((TextComponent)gameSetupLoader.find("password")).setTitle(properties.getProperty("newgame.password"));
+
+            if (singlePlayer) {
+                gameSetupLoader.find("gamenameLabel").setVisible(false);
+                gameSetupLoader.find("gamename").setVisible(false);
+                gameSetupLoader.find("timeoutLabel").setVisible(false);
+                gameSetupLoader.find("TimeoutValue").setVisible(false);
+                gameSetupLoader.find("private").setVisible(false);
+                gameSetupLoader.find("password").setVisible(false);
+                gameSetupLoader.find("players").setValue(3);
+            }
+
+            loadSettings(gameSetupLoader, settingsName);
+
+            Frame dialog = (Frame)gameSetupLoader.getRoot();
+            dialog.pack();
+            dialog.setLocationRelativeTo(null);
+            dialog.setVisible(true);
         }
         catch (Exception ex) {
             throw new RuntimeException(ex);
         }
         return gameSetupLoader;
+    }
+
+    static void saveSettings(XULLoader gameSetupLoader, String settingsName) {
+        Hashtable formData = gameSetupLoader.getFormData();
+        // each new game starts as not private
+        formData.remove("private");
+        try {
+            new ObjectMapper().writeValue(new File(getGameDir(), settingsName), formData);
+        }
+        catch (Exception ex) {
+            logger.log(Level.WARNING, "failed to save settings " + settingsName, ex);
+        }
+    }
+
+    private static void loadSettings(XULLoader gameSetupLoader, String settingsName) {
+        File settings = new File(getGameDir(), settingsName);
+        if (settings.exists()) {
+            try {
+                gameSetupLoader.setFormData(new ObjectMapper().readValue(settings, Hashtable.class));
+            }
+            catch (Exception ex) {
+                logger.log(Level.WARNING, "failed to load settings " + settingsName + ", using the defaults", ex);
+            }
+        }
     }
 
     public void saveState() {
@@ -333,7 +374,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
                 out.write(json);
             }
             catch (Exception ex) {
-                ex.printStackTrace();
+                logger.log(Level.WARNING, "failed to save game state", ex);
             }
         }
         else {
@@ -360,8 +401,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
             }
         }
         catch (Exception ex) {
-            // failed to load state, just give up
-            ex.printStackTrace();
+            logger.log(Level.WARNING, "failed to load game state, giving up", ex);
         }
     }
 
@@ -379,7 +419,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
 
 
     public void pushNotificationsToken(String system, String token) {
-        Logger.info("Push Token " + system + " " + token);
+        logger.info("Push Token " + system + " " + token);
 
         // we only request the token once we have connected
         MiniLobbyClient lobby = minilobby;
@@ -395,7 +435,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
                     try {
                         Application.getInstance().platformRequest("notify://setRegisteredOnServer/" + token);
                     } catch (Exception e) {
-                        e.printStackTrace();
+                        logger.log(Level.WARNING, "failed to tell android the push token is registered", e);
                     }
                 });
             }
@@ -421,7 +461,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
                 }
                 else {
                     pendingOpenGame = game;
-                    Logger.info("lobby open but we are not logged in yet");
+                    logger.info("lobby open but we are not logged in yet");
                 }
             }
             else {
@@ -434,7 +474,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
             }
         }
         else {
-            Logger.info("opened from notification, but no game info " + params);
+            logger.info("opened from notification, but no game info " + params);
         }
     }
 }

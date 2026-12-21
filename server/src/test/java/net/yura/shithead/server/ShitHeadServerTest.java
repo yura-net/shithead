@@ -129,10 +129,22 @@ public class ShitHeadServerTest {
     }
 
     /**
+     * the new game screen sends numbers and booleans in the options, not only strings
+     */
+    @Test
+    public void testStartGameWithTypedOptions() {
+        ShitHeadServer server = assertStartGameDeck("{\"numDecks\":2,\"sevenGoLow\":true,\"invisibleRank\":\"8\",\"reverse\":\"K\"}", 104, 0);
+        assertTrue(server.game.isSevenGoLow());
+        assertEquals(Rank.EIGHT, server.game.getInvisibleRank());
+        assertEquals(Rank.KING, server.game.getReverseRank());
+    }
+
+    /**
      * starts a game with these options, and checks that after dealing, the cards still in the deck and with the players
      * are this many cards, with this many jokers (half red, half black) and every normal card once for each deck
+     * @return the server, with the game started
      */
-    private static void assertStartGameDeck(String options, int totalCards, int jokers) {
+    private static ShitHeadServer assertStartGameDeck(String options, int totalCards, int jokers) {
         ShitHeadServer server = new ShitHeadServer();
         server.addServerGameListener(mock(ServerGameListener.class));
         server.setOptions(options);
@@ -156,5 +168,6 @@ public class ShitHeadServerTest {
                 assertEquals(decks, counts.getOrDefault(Card.getCardByRankSuit(rank, suit), 0).intValue(), options + " " + rank + " " + suit);
             }
         }
+        return server;
     }
 }
