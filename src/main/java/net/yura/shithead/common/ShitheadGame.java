@@ -7,8 +7,11 @@ import net.yura.cardsengine.Rank;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -49,6 +52,7 @@ public class ShitheadGame {
     private Rank invisibleRank;
     private Rank reverseRank;
     private boolean reversed = false;
+    private final Map<String, Integer> autoPlayPositions = new HashMap<>();
 
     public void setPlayers(List<Player> players) {
         this.players = players;
@@ -563,6 +567,17 @@ public class ShitheadGame {
         } catch (CardDeckEmptyException e) {
             throw new IllegalStateException("no cards in deck", e);
         }
+    }
+
+    /**
+     * remembers the position the current player is in, this is not saved with the game
+     * @return how many times {@link AutoPlay} has already been in this position
+     */
+    int countAutoPlayPosition() {
+        Player player = getCurrentPlayer();
+        List<Card> hand = new ArrayList<>(player.getHand());
+        hand.sort(Comparator.comparing(Card::toString)); // the order of the cards in the hand makes no difference
+        return autoPlayPositions.merge(player.getName() + hand + player.getUpcards() + getTopCard(), 1, Integer::sum) - 1;
     }
 
     public Player getPlayer(String username) {
