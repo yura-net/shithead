@@ -1,5 +1,7 @@
 ## TODO
 
+- on very large iPhone screen cards look too small
+
 - add grasshopper lib, get java exception info for blank screen error
 - test Google login on android, what does this mean when there are 2 apps installed?
 
@@ -8,11 +10,12 @@
 - some animations take card from deck when they should take it from the player
 - add cards being burned animation so they dont just vanish
 
+- bluetooth support for offline play
+
 nice to have/maybe:
 
 - rules description on new game screen
 - support a few autoplays before a players is resigned from the game
-- share username with domination game, so users can use same name on both
 
 
 - cards look a bit small
@@ -24,17 +27,11 @@ nice to have/maybe:
 rule variations:
 
 - select number of hidden cards (maybe select number of visible cards)
-- use more than 1 deck of cards
 - each rule being togglable
 - allow clicking wrong card, to trigger a pickup
-- transparent 8
-- 7 go low
-- King can reverse order
 - alternative cartoon theme for game
 - sound effects
 - end of game animation and effects
-
-
 
 new name:
 - Sh!thead
@@ -42,6 +39,7 @@ new name:
 - craphead
 - Karma
 - Shed
+- Smeghead
 
 names already taken by other games:
 - Sheethead, Palace, Idiot

@@ -205,6 +205,7 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
 
     @Override
     public boolean isSupportedClient(LobbySession lobbySession) {
+        // TODO if new options are added, make sure client supports them before returning true
         return true;
     }
 
