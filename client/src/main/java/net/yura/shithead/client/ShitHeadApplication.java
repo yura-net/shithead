@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.Hashtable;
+import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.Scanner;
@@ -16,6 +17,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import net.yura.cardsengine.Rank;
+import net.yura.grasshopper.SimpleBug;
 import net.yura.lobby.client.PushLobbyClient;
 import net.yura.lobby.mini.GameRenderer;
 import net.yura.lobby.mini.MiniLobbyClient;
@@ -64,6 +66,24 @@ public class ShitHeadApplication extends Application implements ActionListener {
 
     private MiniLobbyClient minilobby;
     Game pendingOpenGame;
+
+    public ShitHeadApplication() {
+        try {
+            String product;
+            if (Application.getPlatform() == Application.PLATFORM_IOS) {
+                product = "iOS";
+            } else if (Application.getPlatform() == Application.PLATFORM_ANDROID) {
+                product = "Android";
+            } else {
+                product = "Desktop";
+            }
+            SimpleBug.initLogFile("Shithead-" + product, getVersionString(), Locale.getDefault().toString());
+            logger.info("grasshopper loaded: " + product);
+        }
+        catch (Throwable th) {
+            logger.log(Level.WARNING, "grasshopper not loaded", th);
+        }
+    }
 
     /**
      * create an image without doing any auto scaling

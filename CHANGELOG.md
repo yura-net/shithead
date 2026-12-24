@@ -6,6 +6,7 @@
 - transparent 8 (only burn when They must be all together without 'Invisible' cards)
 - King can reverse order
 - share username with domination game, so users can use same name on both
+- crash reports, using the grasshopper lib
 
 ## [1.0.0]
 
