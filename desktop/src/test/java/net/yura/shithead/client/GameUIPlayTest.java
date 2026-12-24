@@ -16,8 +16,8 @@ import net.yura.shithead.uicomponents.CardLocation;
 import net.yura.shithead.uicomponents.GameView;
 import net.yura.shithead.uicomponents.UICard;
 import org.junit.jupiter.api.Test;
+import java.awt.EventQueue;
 import java.io.File;
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
@@ -38,7 +38,7 @@ class GameUIPlayTest {
      * and in testOutput/GameUIPlayTest.txt, executing the commands on the start state replays the same game
      */
     @Test
-    public void playGameToEnd() throws IOException {
+    public void playGameToEnd() throws Exception {
         HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
         await().until(() -> RemoteTest.clickText("Single Player"));
         ShitHeadApplication app = (ShitHeadApplication) Application.getInstance();
@@ -65,32 +65,35 @@ class GameUIPlayTest {
         commandLogger.setLevel(Level.FINE);
         commandLogger.addHandler(commandHandler);
         try {
-            assertTrue(RemoteTest.clickText("Ready"));
+            // from here on all clicks and layouts must be on the UI thread, same as in the real app
+            EventQueue.invokeAndWait(() -> assertTrue(RemoteTest.clickText("Ready")));
 
             for (int turn = 0; turn < 200; turn++) {
                 await().until(() -> game.isFinished() || game.getCurrentPlayer() == me);
                 if (game.isFinished()) {
                     break;
                 }
-                gameView.doLayout();
-                for (int i = 0; i < 200; i++) {
-                    gameView.animate();
-                }
-                UICard card = cardToClick(game, gameView, me);
-                gameView.processMouseEvent(DesktopPane.RELEASED, card.getX() + CardImageManager.cardWidth / 2, card.getY() + 1, null);
-                if (!gameView.getSelectedCards().isEmpty()) {
-                    assertTrue(RemoteTest.clickText("Play"));
-                }
+                EventQueue.invokeAndWait(() -> {
+                    gameView.doLayout();
+                    for (int i = 0; i < 200; i++) {
+                        gameView.animate();
+                    }
+                    UICard card = cardToClick(game, gameView, me);
+                    gameView.processMouseEvent(DesktopPane.RELEASED, card.getX() + CardImageManager.cardWidth / 2, card.getY() + 1, null);
+                    if (!gameView.getSelectedCards().isEmpty()) {
+                        assertTrue(RemoteTest.clickText("Play"));
+                    }
+                });
             }
             assertTrue(game.isFinished(), "game not finished after 200 turns");
         }
-        catch (AssertionError | RuntimeException ex) {
+        catch (AssertionError | Exception ex) {
             String log = "start state:\n" + startState + "\ncommands:\n" + String.join("\n", commands)
                     + "\nend state:\n" + SerializerUtil.toJSON(game, null) + "\n";
             File outputFolder = new File("testOutput");
             outputFolder.mkdir();
             Files.write(new File(outputFolder, "GameUIPlayTest.txt").toPath(), log.getBytes(StandardCharsets.UTF_8));
-            throw new AssertionError(ex.getMessage() + "\n" + log, ex);
+            throw new AssertionError(ex + "\n" + log, ex);
         }
         finally {
             commandLogger.removeHandler(commandHandler);
