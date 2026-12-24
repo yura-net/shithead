@@ -452,14 +452,13 @@ public class ShitheadGame {
      * so this returns the first visible card below them, or null if there is none.
      */
     public Card getTopCard() {
-        // do not use positions, as another thread can change the size of the waste pile at any time
-        Card top = null;
-        for (Card card : wastePile) {
+        for (int i = wastePile.size() - 1; i >= 0; i--) {
+            Card card = wastePile.get(i);
             if (!isTransparent(card)) {
-                top = card;
+                return card;
             }
         }
-        return top;
+        return null;
     }
 
     /**
