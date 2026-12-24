@@ -65,25 +65,22 @@ class GameUIPlayTest {
         commandLogger.setLevel(Level.FINE);
         commandLogger.addHandler(commandHandler);
         try {
-            // from here on all clicks and layouts must be on the UI thread, same as in the real app
-            EventQueue.invokeAndWait(() -> assertTrue(RemoteTest.clickText("Ready")));
+            assertTrue(RemoteTest.clickText("Ready"));
 
             for (int turn = 0; turn < 200; turn++) {
                 await().until(() -> game.isFinished() || game.getCurrentPlayer() == me);
                 if (game.isFinished()) {
                     break;
                 }
-                EventQueue.invokeAndWait(() -> {
-                    gameView.doLayout();
-                    for (int i = 0; i < 200; i++) {
-                        gameView.animate();
-                    }
-                    UICard card = cardToClick(game, gameView, me);
-                    gameView.processMouseEvent(DesktopPane.RELEASED, card.getX() + CardImageManager.cardWidth / 2, card.getY() + 1, null);
-                    if (!gameView.getSelectedCards().isEmpty()) {
-                        assertTrue(RemoteTest.clickText("Play"));
-                    }
-                });
+                EventQueue.invokeAndWait(gameView::doLayout); // the UI thread can be doing a layout at the same time
+                for (int i = 0; i < 200; i++) {
+                    gameView.animate();
+                }
+                UICard card = cardToClick(game, gameView, me);
+                gameView.processMouseEvent(DesktopPane.RELEASED, card.getX() + CardImageManager.cardWidth / 2, card.getY() + 1, null);
+                if (!gameView.getSelectedCards().isEmpty()) {
+                    assertTrue(RemoteTest.clickText("Play"));
+                }
             }
             assertTrue(game.isFinished(), "game not finished after 200 turns");
         }
@@ -93,7 +90,7 @@ class GameUIPlayTest {
             File outputFolder = new File("testOutput");
             outputFolder.mkdir();
             Files.write(new File(outputFolder, "GameUIPlayTest.txt").toPath(), log.getBytes(StandardCharsets.UTF_8));
-            throw new AssertionError(ex + "\n" + log, ex);
+            throw new AssertionError(ex.getMessage() + "\n" + log, ex);
         }
         finally {
             commandLogger.removeHandler(commandHandler);
