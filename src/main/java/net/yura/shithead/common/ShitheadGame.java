@@ -326,11 +326,10 @@ public class ShitheadGame {
         boolean playerWon = player.getHand().isEmpty() && player.getUpcards().isEmpty() && player.getDowncards().isEmpty();
 
         if (playerWon) {
+            // set this before removing the player, so it is never past the end of the list
+            int playersLeft = players.size() - 1;
+            currentPlayer = (currentPlayer + (reversed ? -1 : 0) + playersLeft) % playersLeft;
             players.remove(player);
-            if (reversed) {
-                currentPlayer--;
-            }
-            wrapCurrentPlayer();
         } else if (!burned) {
             advanceTurn();
         }
@@ -470,17 +469,8 @@ public class ShitheadGame {
     }
 
     private void advanceTurn() {
-        currentPlayer = currentPlayer + (reversed ? -1 : 1);
-        wrapCurrentPlayer();
-    }
-
-    private void wrapCurrentPlayer() {
-        if (currentPlayer < 0) {
-            currentPlayer = players.size() - 1;
-        }
-        else if (currentPlayer >= players.size()) {
-            currentPlayer = 0;
-        }
+        // only set this once, as another thread can read it at any time
+        currentPlayer = (currentPlayer + (reversed ? -1 : 1) + players.size()) % players.size();
     }
 
     private void refillHand(Player player) {
