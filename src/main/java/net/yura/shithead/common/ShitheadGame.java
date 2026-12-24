@@ -44,11 +44,11 @@ public class ShitheadGame {
     private final Deck deck;
     private List<Card> wastePile = new ArrayList<>();
 
-    private volatile int currentPlayer = -1;
+    private int currentPlayer = -1;
     private boolean sevenGoLow = false;
     private Rank invisibleRank;
     private Rank reverseRank;
-    private volatile boolean reversed = false;
+    private boolean reversed = false;
 
     public void setPlayers(List<Player> players) {
         this.players = players;
