@@ -90,7 +90,7 @@ class GameUIPlayTest {
             File outputFolder = new File("testOutput");
             outputFolder.mkdir();
             Files.write(new File(outputFolder, "GameUIPlayTest.txt").toPath(), log.getBytes(StandardCharsets.UTF_8));
-            throw new AssertionError(ex.getMessage() + "\n" + log, ex);
+            throw new AssertionError(ex + "\n" + log, ex);
         }
         finally {
             commandLogger.removeHandler(commandHandler);
