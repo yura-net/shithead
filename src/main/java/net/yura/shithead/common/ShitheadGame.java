@@ -238,9 +238,7 @@ public class ShitheadGame {
      * Returns the player whose turn it is.
      */
     public Player getCurrentPlayer() {
-        // get the players before the index, as the index always fits the older (longer) list
-        List<Player> currentPlayers = new ArrayList<>(players);
-        return currentPlayer == -1 ? null : currentPlayers.get(currentPlayer);
+        return currentPlayer == -1 ? null : players.get(currentPlayer);
     }
 
     /**
@@ -454,14 +452,14 @@ public class ShitheadGame {
      * so this returns the first visible card below them, or null if there is none.
      */
     public Card getTopCard() {
-        List<Card> cards = new ArrayList<>(wastePile); // another thread can change the waste pile at any time
-        for (int i = cards.size() - 1; i >= 0; i--) {
-            Card card = cards.get(i);
+        // do not use positions, as another thread can change the size of the waste pile at any time
+        Card top = null;
+        for (Card card : wastePile) {
             if (!isTransparent(card)) {
-                return card;
+                top = card;
             }
         }
-        return null;
+        return top;
     }
 
     /**

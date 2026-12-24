@@ -168,8 +168,7 @@ public class GameView extends Panel {
      */
     private void layoutCards() {
 
-        // the game can change while we are doing the layout, so only read each list once
-        List<Player> players = new ArrayList<>(game.getPlayers());
+        List<Player> players = game.getPlayers();
         int localPlayerIndex = -1;
         if (myUsername != null) {
             for (int i = 0; i < players.size(); i++) {
@@ -221,7 +220,7 @@ public class GameView extends Panel {
 
         // Waste Pile
         int dip = XULLoader.adjustSizeToDensity(1);
-        List<Card> wastePile = new ArrayList<>(game.getWastePile());
+        List<Card> wastePile = game.getWastePile();
         int wastePileSize = wastePile.size();
         if (wastePileSize > 0) {
             int stackHeightWaste = CardImageManager.cardHeight + (Math.min(wastePileSize, 3) - 1) * padding;
@@ -295,7 +294,7 @@ public class GameView extends Panel {
 
     static List<UICard> getUnusedCards(List<UICard> oldUICards, List<Card> currentCards) {
         List<Card> actual = new ArrayList<>(currentCards);
-        int numCards = actual.size();
+        int numCards = actual.size(); // currentCards can change at any time
 
         List<UICard> available = oldUICards.stream().filter(c -> c.getCard() != null && !actual.remove(c.getCard())).collect(Collectors.toList());
 
