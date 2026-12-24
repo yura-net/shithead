@@ -16,8 +16,8 @@ import net.yura.shithead.uicomponents.CardLocation;
 import net.yura.shithead.uicomponents.GameView;
 import net.yura.shithead.uicomponents.UICard;
 import org.junit.jupiter.api.Test;
+import java.awt.EventQueue;
 import java.io.File;
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
@@ -38,7 +38,7 @@ class GameUIPlayTest {
      * and in testOutput/GameUIPlayTest.txt, executing the commands on the start state replays the same game
      */
     @Test
-    public void playGameToEnd() throws IOException {
+    public void playGameToEnd() throws Exception {
         HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
         await().until(() -> RemoteTest.clickText("Single Player"));
         ShitHeadApplication app = (ShitHeadApplication) Application.getInstance();
@@ -72,7 +72,7 @@ class GameUIPlayTest {
                 if (game.isFinished()) {
                     break;
                 }
-                gameView.doLayout();
+                EventQueue.invokeAndWait(gameView::doLayout); // the UI thread can be doing a layout at the same time
                 for (int i = 0; i < 200; i++) {
                     gameView.animate();
                 }
@@ -84,13 +84,13 @@ class GameUIPlayTest {
             }
             assertTrue(game.isFinished(), "game not finished after 200 turns");
         }
-        catch (AssertionError | RuntimeException ex) {
+        catch (AssertionError | Exception ex) {
             String log = "start state:\n" + startState + "\ncommands:\n" + String.join("\n", commands)
                     + "\nend state:\n" + SerializerUtil.toJSON(game, null) + "\n";
             File outputFolder = new File("testOutput");
             outputFolder.mkdir();
             Files.write(new File(outputFolder, "GameUIPlayTest.txt").toPath(), log.getBytes(StandardCharsets.UTF_8));
-            throw new AssertionError(ex.getMessage() + "\n" + log, ex);
+            throw new AssertionError(ex + "\n" + log, ex);
         }
         finally {
             commandLogger.removeHandler(commandHandler);
