@@ -168,7 +168,8 @@ public class GameView extends Panel {
      */
     private void layoutCards() {
 
-        List<Player> players = game.getPlayers();
+        // the game can change while we are doing the layout, so only read each list once
+        List<Player> players = new ArrayList<>(game.getPlayers());
         int localPlayerIndex = -1;
         if (myUsername != null) {
             for (int i = 0; i < players.size(); i++) {
@@ -211,7 +212,7 @@ public class GameView extends Panel {
         // this is the lowest Y that is allowed for the deck and waste, they should not overlap this point as then they overlap the player
         int lowestY = getHeight();
         if (localPlayerIndex >= 0) {
-            PlayerHand localPlayerhand = playerHands.get(game.getPlayers().get(localPlayerIndex));
+            PlayerHand localPlayerhand = playerHands.get(players.get(localPlayerIndex));
             lowestY = localPlayerhand.getYCardsStart() - XULLoader.adjustSizeToDensity(20) - padding;
         }
 
@@ -220,7 +221,7 @@ public class GameView extends Panel {
 
         // Waste Pile
         int dip = XULLoader.adjustSizeToDensity(1);
-        List<Card> wastePile = game.getWastePile();
+        List<Card> wastePile = new ArrayList<>(game.getWastePile());
         int wastePileSize = wastePile.size();
         if (wastePileSize > 0) {
             int stackHeightWaste = CardImageManager.cardHeight + (Math.min(wastePileSize, 3) - 1) * padding;
@@ -294,11 +295,12 @@ public class GameView extends Panel {
 
     static List<UICard> getUnusedCards(List<UICard> oldUICards, List<Card> currentCards) {
         List<Card> actual = new ArrayList<>(currentCards);
+        int numCards = actual.size();
 
         List<UICard> available = oldUICards.stream().filter(c -> c.getCard() != null && !actual.remove(c.getCard())).collect(Collectors.toList());
 
         // if we have removed unneeded cards, but we still have too many unknown cards, take out the extra unknown cards
-        while (currentCards.size() < oldUICards.size() - available.size()) {
+        while (numCards < oldUICards.size() - available.size()) {
             available.add(oldUICards.stream().filter(c -> c.getCard() == null && !available.contains(c)).findFirst().orElseThrow(() -> new IllegalStateException("no null cards found in: " + oldUICards)));
         }
         oldUICards.removeAll(available);
