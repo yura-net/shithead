@@ -8,4 +8,4 @@ uses Lobby for multiplayer
 
 https://lobby.sourceforge.io/
 
-build using gradle
+build using gradle, needs JDK 21 installed (`gradlew` itself can be started with a newer version, e.g. Java 26)
