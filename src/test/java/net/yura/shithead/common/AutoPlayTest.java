@@ -1,6 +1,7 @@
 package net.yura.shithead.common;
 
 import net.yura.cardsengine.Card;
+import net.yura.cardsengine.Deck;
 import net.yura.cardsengine.Rank;
 import net.yura.cardsengine.Suit;
 import org.junit.jupiter.api.Test;
@@ -9,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -212,5 +214,28 @@ public class AutoPlayTest {
         // nothing else left to keep, so play both, holding one back can make players pass them back and forth forever
         player.getHand().remove(four);
         assertEquals(Arrays.asList(aceOfSpades, aceOfClubs), AutoPlay.findBestVisibleCards(game));
+    }
+
+    /**
+     * with only AI players left, nobody else can break them out of passing the same cards back and forth
+     */
+    @Test
+    public void testGameWithOnlyAIPlayersFinishes() {
+        Deck deck = new Deck(1);
+        deck.setRandom(new Random(102)); // with this seed the players used to pass the same cards back and forth forever
+        ShitheadGame game = new ShitheadGame(2, deck);
+        game.setSevenGoLow(true);
+        game.setInvisibleRank(Rank.EIGHT);
+        game.setReverseRank(Rank.KING);
+        game.deal();
+        for (Player player : game.getPlayers()) {
+            game.playerReady(player);
+        }
+
+        CommandParser parser = new CommandParser();
+        for (int turn = 0; turn < 2000 && !game.isFinished(); turn++) {
+            parser.parse(game, AutoPlay.getValidGameCommand(game));
+        }
+        assertTrue(game.isFinished(), "game not finished after 2000 turns");
     }
 }
