@@ -367,17 +367,8 @@ public class ShitHeadApplication extends Application implements ActionListener {
             loadSettings(gameSetupLoader, settingsName);
 
             Frame dialog = (Frame)gameSetupLoader.getRoot();
-            if (singlePlayer) {
-                // do not use pack() here, it makes the dialog as tall as its content, even if that is taller than the screen,
-                // so when the phone is horizontal the top and bottom are cut off and there is nothing to scroll.
-                // setupSize does a pack() and then shrinks the dialog to fit the screen, so the content can scroll
-                Menu.setupSize(dialog);
-                dialog.setLocationRelativeTo(null);
-            }
-            else {
-                // this has text fields, and when the on-screen keyboard opens only maximized frames are shrunk to fit the screen
-                dialog.setMaximum(true);
-            }
+            dialog.setupSize();
+            dialog.setLocationRelativeTo(null);
             dialog.setVisible(true);
         }
         catch (Exception ex) {
