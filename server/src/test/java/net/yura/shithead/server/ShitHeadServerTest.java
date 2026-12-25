@@ -4,6 +4,7 @@ import net.yura.lobby.server.ServerGameListener;
 import net.yura.cardsengine.Card;
 import net.yura.cardsengine.Rank;
 import net.yura.cardsengine.Suit;
+import net.yura.shithead.common.AutoPlay;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import net.yura.shithead.common.Player;
@@ -23,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -177,5 +179,68 @@ public class ShitHeadServerTest {
             }
         }
         return server;
+    }
+
+    @Test
+    public void testPlayerTimedOutIsResigned() {
+        ShitHeadServer server = new ShitHeadServer();
+        ServerGameListener listener = mock(ServerGameListener.class);
+        server.addServerGameListener(listener);
+
+        server.playerTimedOut("player1");
+
+        verify(listener).resignPlayer("player1");
+    }
+
+    @Test
+    public void testSaveAndLoadWhileRearranging() {
+        ShitHeadServer server = startDefaultGame();
+        server.objectFromPlayer("player2", "ready player2");
+
+        ShitHeadServer loaded = saveAndLoad(server);
+
+        assertTrue(loaded.game.isRearranging());
+        assertEquals(1, loaded.game.getPlayersReady().size());
+        loaded.objectFromPlayer("player1", "ready player1");
+        loaded.objectFromPlayer("player3", "ready player3");
+        assertTrue(loaded.game.isPlaying());
+    }
+
+    /**
+     * after loading the same moves should give the same game, so all the rules and the direction of play need to be saved
+     */
+    @Test
+    public void testSaveAndLoadWhilePlaying() {
+        ShitHeadServer server = startDefaultGame();
+        for (Player player : server.game.getPlayers()) {
+            server.objectFromPlayer(player.getName(), "ready " + player.getName());
+        }
+        server.game.setReversed(true);
+
+        ShitHeadServer loaded = saveAndLoad(server);
+
+        for (int turn = 0; turn < 20; turn++) {
+            String username = server.game.getCurrentPlayer().getName();
+            String command = AutoPlay.getValidGameCommand(server.game);
+            server.objectFromPlayer(username, command);
+            loaded.objectFromPlayer(username, command);
+            assertEquals(SerializerUtil.toJSON(server.game, null), SerializerUtil.toJSON(loaded.game, null));
+        }
+    }
+
+    private static ShitHeadServer startDefaultGame() {
+        ShitHeadServer server = new ShitHeadServer();
+        server.addServerGameListener(mock(ServerGameListener.class));
+        server.setOptions("{\"numDecks\":1,\"sevenGoLow\":true,\"invisibleRank\":\"8\",\"reverse\":\"K\"}");
+        server.startGame(new String[] {"player1", "player2", "player3"});
+        return server;
+    }
+
+    private static ShitHeadServer saveAndLoad(ShitHeadServer server) {
+        ShitHeadServer loaded = new ShitHeadServer();
+        loaded.addServerGameListener(mock(ServerGameListener.class));
+        loaded.loadGame(server.saveGameState());
+        assertEquals(SerializerUtil.toJSON(server.game, null), SerializerUtil.toJSON(loaded.game, null));
+        return loaded;
     }
 }
