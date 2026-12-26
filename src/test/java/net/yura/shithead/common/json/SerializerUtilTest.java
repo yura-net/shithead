@@ -92,25 +92,25 @@ public class SerializerUtilTest {
     }
 
     @Test
-    public void testGoLowRankSerializedWhenSet() throws Exception {
-        game.setGoLowRank(Rank.EIGHT);
+    public void testGoLowSerializedWhenSet() throws Exception {
+        game.setGoLow(Rank.EIGHT);
         String json = SerializerUtil.toJSON(game, null);
-        assertTrue(json.contains("\"goLowRank\" : \"8\""), "Expected goLowRank to be 8 in serialized JSON");
+        assertTrue(json.contains("\"goLow\" : \"8\""), "Expected goLow to be 8 in serialized JSON");
     }
 
     @Test
-    public void testGoLowRankDeserializationRoundtrip() throws Exception {
-        game.setGoLowRank(Rank.EIGHT);
+    public void testGoLowDeserializationRoundtrip() throws Exception {
+        game.setGoLow(Rank.EIGHT);
         String json = SerializerUtil.toJSON(game, null);
         ShitheadGame deserialized = SerializerUtil.fromJSON(json);
-        assertEquals(Rank.EIGHT, deserialized.getGoLowRank());
+        assertEquals(Rank.EIGHT, deserialized.getGoLow());
     }
 
     @Test
-    public void testGoLowRankDefaultIsNullAfterDeserialization() throws IOException {
+    public void testGoLowDefaultIsNullAfterDeserialization() throws IOException {
         String jsonSnapshot = loadResourceAsString("/testgame.json");
         ShitheadGame deserialized = SerializerUtil.fromJSON(jsonSnapshot);
-        assertNull(deserialized.getGoLowRank());
+        assertNull(deserialized.getGoLow());
     }
 
     @Test

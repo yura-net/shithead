@@ -54,7 +54,7 @@ class NewGameSettingsTest {
         first.find("players").setValue(4);
         first.find("numDecks").setValue(3);
         selectKey((ComboBox) first.find("TimeoutValue"), "300"); // 5 min
-        selectKey((ComboBox) first.find("goLowRank"), "9");
+        selectKey((ComboBox) first.find("goLow"), "9");
         selectKey((ComboBox) first.find("invisibleRank"), "none");
         selectKey((ComboBox) first.find("reverse"), "joker");
         ((TextComponent) first.find("gamename")).setText("my game");
@@ -67,7 +67,7 @@ class NewGameSettingsTest {
         assertEquals(4, second.find("players").getValue());
         assertEquals(3, second.find("numDecks").getValue());
         assertEquals("300", ((Option) ((ComboBox) second.find("TimeoutValue")).getSelectedItem()).getKey());
-        assertEquals("9", ((Option) ((ComboBox) second.find("goLowRank")).getSelectedItem()).getKey());
+        assertEquals("9", ((Option) ((ComboBox) second.find("goLow")).getSelectedItem()).getKey());
         assertEquals("none", ((Option) ((ComboBox) second.find("invisibleRank")).getSelectedItem()).getKey());
         assertEquals("joker", ((Option) ((ComboBox) second.find("reverse")).getSelectedItem()).getKey());
         assertEquals("my game", ((TextComponent) second.find("gamename")).getText());
@@ -77,7 +77,7 @@ class NewGameSettingsTest {
         // single player settings are kept separately
         XULLoader singlePlayer = ShitHeadApplication.openNewGameScreen(properties, true, loader -> { });
         assertEquals(3, singlePlayer.find("players").getValue());
-        assertEquals("7", ((Option) ((ComboBox) singlePlayer.find("goLowRank")).getSelectedItem()).getKey());
+        assertEquals("7", ((Option) ((ComboBox) singlePlayer.find("goLow")).getSelectedItem()).getKey());
 
         // the saved number of players is used instead of the single player default
         singlePlayer.find("players").setValue(5);

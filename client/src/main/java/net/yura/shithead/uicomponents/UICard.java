@@ -74,7 +74,7 @@ public class UICard {
         if (rank.equals(game.getInvisibleRank())) {
             return "Invisible";
         }
-        if (rank.equals(game.getGoLowRank())) {
+        if (rank.equals(game.getGoLow())) {
             return "Go Low";
         }
         return null;

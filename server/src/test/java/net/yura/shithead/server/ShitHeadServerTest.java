@@ -142,15 +142,15 @@ public class ShitHeadServerTest {
      */
     @Test
     public void testStartGameWithTypedOptions() {
-        ShitHeadServer server = assertStartGameDeck("{\"numDecks\":2,\"goLowRank\":\"7\",\"invisibleRank\":\"8\",\"reverse\":\"K\"}", 104, 0);
-        assertEquals(Rank.SEVEN, server.game.getGoLowRank());
+        ShitHeadServer server = assertStartGameDeck("{\"numDecks\":2,\"goLow\":\"7\",\"invisibleRank\":\"8\",\"reverse\":\"K\"}", 104, 0);
+        assertEquals(Rank.SEVEN, server.game.getGoLow());
         assertEquals(Rank.EIGHT, server.game.getInvisibleRank());
         assertEquals(Rank.KING, server.game.getReverseRank());
     }
 
     @Test
     public void testOldClientIsOnlySupportedWithoutStartGameOptions() {
-        String options = "{\"numDecks\":1,\"goLowRank\":\"7\",\"invisibleRank\":\"8\",\"reverse\":\"K\"}";
+        String options = "{\"numDecks\":1,\"goLow\":\"7\",\"invisibleRank\":\"8\",\"reverse\":\"K\"}";
         for (String app : Arrays.asList("AndroidShithead", "iOSShithead", "DesktopShithead")) {
             assertTrue(isSupportedClient(app, "1.0.0", null));
             assertTrue(isSupportedClient(app, "1.0.0", "blank")); // this is what 1.0.0 creates games with

@@ -27,7 +27,7 @@
     </combobox>
 
     <label i18n="true" text="newgame.golow"/>
-    <combobox editable="false" name="goLowRank" selected="2" text="7">
+    <combobox editable="false" name="goLow" selected="2" text="7">
         <choice i18n="true" name="none" text="newgame.golow.none"/>
         <choice name="5" text="5"/>
         <choice name="7" text="7"/>

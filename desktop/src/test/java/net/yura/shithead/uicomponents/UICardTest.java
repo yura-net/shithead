@@ -11,9 +11,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class UICardTest {
 
-    private static ShitheadGame newGame(Rank goLowRank, Rank invisibleRank, String reverse) {
+    private static ShitheadGame newGame(Rank goLow, Rank invisibleRank, String reverse) {
         ShitheadGame game = new ShitheadGame(2, ShitheadGame.newDeck(1, reverse));
-        game.setGoLowRank(goLowRank);
+        game.setGoLow(goLow);
         game.setInvisibleRank(invisibleRank);
         game.setReverseRank(reverse == null ? null : Rank.THIRTEEN_RANKS[Integer.parseInt(reverse) - 1]);
         return game;

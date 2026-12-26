@@ -369,7 +369,7 @@ class ShitheadGameTest {
 
     @Test
     void testSevenGoLow_lowCardIsAccepted() {
-        game.setGoLowRank(Rank.SEVEN);
+        game.setGoLow(Rank.SEVEN);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -387,7 +387,7 @@ class ShitheadGameTest {
 
     @Test
     void testSevenGoLow_equalCardIsAccepted() {
-        game.setGoLowRank(Rank.SEVEN);
+        game.setGoLow(Rank.SEVEN);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -402,7 +402,7 @@ class ShitheadGameTest {
 
     @Test
     void testSevenGoLow_higherCardIsRejected() {
-        game.setGoLowRank(Rank.SEVEN);
+        game.setGoLow(Rank.SEVEN);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -420,7 +420,7 @@ class ShitheadGameTest {
 
     @Test
     void testSevenGoLow_aceIsRejected() {
-        game.setGoLowRank(Rank.SEVEN);
+        game.setGoLow(Rank.SEVEN);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -435,7 +435,7 @@ class ShitheadGameTest {
 
     @Test
     void testSevenGoLow_twoIsAlwaysPlayable() {
-        game.setGoLowRank(Rank.SEVEN);
+        game.setGoLow(Rank.SEVEN);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -450,7 +450,7 @@ class ShitheadGameTest {
 
     @Test
     void testSevenGoLow_tenIsAlwaysPlayable() {
-        game.setGoLowRank(Rank.SEVEN);
+        game.setGoLow(Rank.SEVEN);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -466,7 +466,7 @@ class ShitheadGameTest {
 
     @Test
     void testSevenGoLow_ruleDoesNotApplyWhenDisabled() {
-        // goLowRank defaults to null – high card on 7 must be accepted normally
+        // goLow defaults to null – high card on 7 must be accepted normally
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -481,7 +481,7 @@ class ShitheadGameTest {
 
     @Test
     void testFiveGoLow() {
-        game.setGoLowRank(Rank.FIVE);
+        game.setGoLow(Rank.FIVE);
 
         Card five = Card.getCardByRankSuit(Rank.FIVE, Suit.SPADES);
         assertTrue(game.isPlayable(Rank.FOUR, five));
@@ -491,7 +491,7 @@ class ShitheadGameTest {
 
     @Test
     void testEightGoLow() {
-        game.setGoLowRank(Rank.EIGHT);
+        game.setGoLow(Rank.EIGHT);
 
         Card eight = Card.getCardByRankSuit(Rank.EIGHT, Suit.SPADES);
         assertTrue(game.isPlayable(Rank.THREE, eight));
@@ -506,7 +506,7 @@ class ShitheadGameTest {
 
     @Test
     void testNineGoLow() {
-        game.setGoLowRank(Rank.NINE);
+        game.setGoLow(Rank.NINE);
 
         Card nine = Card.getCardByRankSuit(Rank.NINE, Suit.SPADES);
         assertTrue(game.isPlayable(Rank.THREE, nine));
@@ -571,7 +571,7 @@ class ShitheadGameTest {
     @Test
     void testInvisibleThree_sevenGoLowStillAppliesUnderThree() {
         game.setInvisibleRank(Rank.THREE);
-        game.setGoLowRank(Rank.SEVEN);
+        game.setGoLow(Rank.SEVEN);
         game.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.SEVEN, Suit.SPADES), Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS))));
 
         assertTrue(game.isPlayable(Rank.FIVE, game.getTopCard()));
