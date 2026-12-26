@@ -505,6 +505,17 @@ class ShitheadGameTest {
     }
 
     @Test
+    void testNineGoLow() {
+        game.setGoLowRank(Rank.NINE);
+
+        Card nine = Card.getCardByRankSuit(Rank.NINE, Suit.SPADES);
+        assertTrue(game.isPlayable(Rank.THREE, nine));
+        assertTrue(game.isPlayable(Rank.NINE, nine));
+        assertTrue(game.isPlayable(Rank.TEN, nine)); // always playable
+        assertFalse(game.isPlayable(Rank.JACK, nine));
+    }
+
+    @Test
     void testInvisibleThree_threeIsPlayableOnAnything() {
         game.setInvisibleRank(Rank.THREE);
         game.playerReady(p1);
