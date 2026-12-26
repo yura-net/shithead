@@ -1,6 +1,7 @@
 package net.yura.shithead.server;
 
 import net.yura.cardsengine.Rank;
+import net.yura.lobby.model.Game;
 import net.yura.lobby.server.AbstractTurnBasedServerGame;
 import net.yura.lobby.server.LobbySession;
 import net.yura.shithead.common.AutoPlay;
@@ -29,10 +30,14 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
         this.commandParser = new CommandParser();
     }
 
-    // TODO after the lobby upgrade this needs to be setGameDetails(Game), as setOptions is removed, same as ServerGameRisk in Domination
-    @Override
-    public void setOptions(String startGameOptions) {
-        super.setOptions(startGameOptions);
+    /**
+     * the live lobby server calls this instead of setId, setTimeout and setOptions, but it is not in the version we import
+     */
+    // TODO after the lobby upgrade add @Override and call super.setGameDetails(game) instead of setting id, startGameOptions and timeout
+    public void setGameDetails(Game game) {
+        id = game.getId();
+        startGameOptions = game.getOptions();
+        timeout = game.getTimeout() <= 0 ? 60 : game.getTimeout();
 
         // check game is valid at earliest possible time (before it is created), and throw error if not
         newGame(Arrays.asList("player1", "player2"), startGameOptions);

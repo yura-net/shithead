@@ -1,5 +1,6 @@
 package net.yura.shithead.server;
 
+import net.yura.lobby.model.Game;
 import net.yura.lobby.server.LobbySession;
 import net.yura.lobby.server.ServerGameListener;
 import net.yura.cardsengine.Card;
@@ -192,13 +193,18 @@ public class ShitHeadServerTest {
                 "{\"numDecks\":\"foo\"}",
                 "{\"goLow\":\"8\",\"invisible\":\"8\"}",
                 "not json")) {
-            assertThrows(IllegalArgumentException.class, () -> new ShitHeadServer().setOptions(options), options);
+            assertThrows(IllegalArgumentException.class, () -> newServer(options), options);
         }
     }
 
-    private static boolean isSupportedClient(String appName, String appVersion, String options) {
+    private static ShitHeadServer newServer(String options) {
         ShitHeadServer server = new ShitHeadServer();
-        server.setOptions(options);
+        server.setGameDetails(new Game("test game", options, 3, 60));
+        return server;
+    }
+
+    private static boolean isSupportedClient(String appName, String appVersion, String options) {
+        ShitHeadServer server = newServer(options);
         LobbySession session = new LobbySession();
         session.setClientInfo(appName + " " + appVersion, null, null);
         return server.isSupportedClient(session);
@@ -210,9 +216,8 @@ public class ShitHeadServerTest {
      * @return the server, with the game started
      */
     private static ShitHeadServer assertStartGameDeck(String options, int totalCards, int jokers) {
-        ShitHeadServer server = new ShitHeadServer();
+        ShitHeadServer server = newServer(options);
         server.addServerGameListener(mock(ServerGameListener.class));
-        server.setOptions(options);
         server.startGame(new String[] {"player1", "player2", "player3"});
 
         List<Card> cards = new ArrayList<>(server.game.getDeck().getCards());
