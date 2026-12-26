@@ -334,6 +334,12 @@ public class ShitHeadApplication extends Application implements ActionListener {
                         gameSetupLoader.find("password").requestFocusInWindow();
                     }
                 }
+                else if ("goLow".equals(actionCommand)) {
+                    resetIfSame(gameSetupLoader, "goLow", "invisibleRank");
+                }
+                else if ("invisibleRank".equals(actionCommand)) {
+                    resetIfSame(gameSetupLoader, "invisibleRank", "goLow");
+                }
 
                 if ("create".equals(actionCommand) || "back".equals(actionCommand)) {
                     ((Frame) gameSetupLoader.getRoot()).setVisible(false);
@@ -363,6 +369,17 @@ public class ShitHeadApplication extends Application implements ActionListener {
             throw new RuntimeException(ex);
         }
         return gameSetupLoader;
+    }
+
+    /**
+     * go low and invisible can not be the same card, so when one is changed to the card of the other, the other goes back to none
+     */
+    private static void resetIfSame(XULLoader gameSetupLoader, String changed, String other) {
+        ComboBox otherComboBox = (ComboBox)gameSetupLoader.find(other);
+        String key = ((Option)((ComboBox)gameSetupLoader.find(changed)).getSelectedItem()).getKey();
+        if (key.equals(((Option)otherComboBox.getSelectedItem()).getKey())) {
+            otherComboBox.setSelectedIndex(0); // none
+        }
     }
 
     static void saveSettings(XULLoader gameSetupLoader, String settingsName) {

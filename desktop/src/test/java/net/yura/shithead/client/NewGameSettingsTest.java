@@ -39,16 +39,7 @@ class NewGameSettingsTest {
 
     @Test
     void savedSettingsAreLoadedIntoNextNewGameScreen() throws Exception {
-        HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
-        await().atMost(5, TimeUnit.SECONDS).until(() -> !DesktopPane.getDesktopPane().getAllFrames().isEmpty());
-
-        ResourceBundle bundle = ResourceBundle.getBundle("game_text");
-        Properties properties = new Properties() {
-            @Override
-            public String getProperty(String key) {
-                return bundle.getString(key);
-            }
-        };
+        Properties properties = startApplication();
 
         XULLoader first = ShitHeadApplication.openNewGameScreen(properties, false, loader -> { });
         first.find("players").setValue(4);
@@ -83,6 +74,48 @@ class NewGameSettingsTest {
         singlePlayer.find("players").setValue(5);
         ShitHeadApplication.saveSettings(singlePlayer, ShitHeadApplication.SINGLE_PLAYER_SETTINGS);
         assertEquals(5, ShitHeadApplication.openNewGameScreen(properties, true, loader -> { }).find("players").getValue());
+    }
+
+    @Test
+    void goLowAndInvisibleCanNotBeTheSameCard() {
+        Properties properties = startApplication();
+
+        XULLoader loader = ShitHeadApplication.openNewGameScreen(properties, true, l -> { });
+        ComboBox goLow = (ComboBox) loader.find("goLow");
+        ComboBox invisible = (ComboBox) loader.find("invisibleRank");
+
+        chooseKey(goLow, "8");
+        assertEquals("8", ((Option) goLow.getSelectedItem()).getKey());
+        assertEquals("none", ((Option) invisible.getSelectedItem()).getKey());
+
+        chooseKey(invisible, "5");
+        assertEquals("8", ((Option) goLow.getSelectedItem()).getKey());
+
+        chooseKey(invisible, "8");
+        assertEquals("8", ((Option) invisible.getSelectedItem()).getKey());
+        assertEquals("none", ((Option) goLow.getSelectedItem()).getKey());
+    }
+
+    private static Properties startApplication() {
+        HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
+        await().atMost(5, TimeUnit.SECONDS).until(() -> !DesktopPane.getDesktopPane().getAllFrames().isEmpty());
+
+        ResourceBundle bundle = ResourceBundle.getBundle("game_text");
+        return new Properties() {
+            @Override
+            public String getProperty(String key) {
+                return bundle.getString(key);
+            }
+        };
+    }
+
+    /**
+     * open the dropdown and pick an option, same as the user would, so the action is fired
+     */
+    private static void chooseKey(ComboBox comboBox, String key) {
+        comboBox.fireActionPerformed();
+        selectKey(comboBox, key);
+        comboBox.getList().fireActionPerformed();
     }
 
     private static void selectKey(ComboBox comboBox, String key) {
