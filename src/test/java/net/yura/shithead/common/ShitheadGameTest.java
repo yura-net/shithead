@@ -369,7 +369,7 @@ class ShitheadGameTest {
 
     @Test
     void testSevenGoLow_lowCardIsAccepted() {
-        game.setSevenGoLow(true);
+        game.setGoLowRank(Rank.SEVEN);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -381,13 +381,13 @@ class ShitheadGameTest {
         p1.getHand().add(five);
         p1.getUpcards().add(Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS));
 
-        assertTrue(game.playCards(Collections.singletonList(five)), "A Five should be playable on a Seven when sevenGoLow is enabled");
+        assertTrue(game.playCards(Collections.singletonList(five)), "A Five should be playable on a Seven when Seven is the go low card");
         assertEquals(2, game.getWastePile().size());
     }
 
     @Test
     void testSevenGoLow_equalCardIsAccepted() {
-        game.setSevenGoLow(true);
+        game.setGoLowRank(Rank.SEVEN);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -397,12 +397,12 @@ class ShitheadGameTest {
         p1.getHand().add(seven);
         p1.getUpcards().add(Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS));
 
-        assertTrue(game.playCards(Collections.singletonList(seven)), "A Seven should be playable on a Seven when sevenGoLow is enabled");
+        assertTrue(game.playCards(Collections.singletonList(seven)), "A Seven should be playable on a Seven when Seven is the go low card");
     }
 
     @Test
     void testSevenGoLow_higherCardIsRejected() {
-        game.setSevenGoLow(true);
+        game.setGoLowRank(Rank.SEVEN);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -412,7 +412,7 @@ class ShitheadGameTest {
         Card nine = Card.getCardByRankSuit(Rank.NINE, Suit.DIAMONDS);
         p1.getHand().add(nine);
 
-        assertFalse(game.playCards(Collections.singletonList(nine)), "A Nine should NOT be playable on a Seven when sevenGoLow is enabled");
+        assertFalse(game.playCards(Collections.singletonList(nine)), "A Nine should NOT be playable on a Seven when Seven is the go low card");
         // Waste pile unchanged
         assertEquals(1, game.getWastePile().size());
         assertEquals(Rank.SEVEN, game.getWastePile().get(0).getRank());
@@ -420,7 +420,7 @@ class ShitheadGameTest {
 
     @Test
     void testSevenGoLow_aceIsRejected() {
-        game.setSevenGoLow(true);
+        game.setGoLowRank(Rank.SEVEN);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -430,12 +430,12 @@ class ShitheadGameTest {
         Card ace = Card.getCardByRankSuit(Rank.ACE, Suit.SPADES);
         p1.getHand().add(ace);
 
-        assertFalse(game.playCards(Collections.singletonList(ace)), "An Ace should NOT be playable on a Seven when sevenGoLow is enabled");
+        assertFalse(game.playCards(Collections.singletonList(ace)), "An Ace should NOT be playable on a Seven when Seven is the go low card");
     }
 
     @Test
     void testSevenGoLow_twoIsAlwaysPlayable() {
-        game.setSevenGoLow(true);
+        game.setGoLowRank(Rank.SEVEN);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -445,12 +445,12 @@ class ShitheadGameTest {
         p1.getHand().add(two);
         p1.getUpcards().add(Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS));
 
-        assertTrue(game.playCards(Collections.singletonList(two)), "A Two should always be playable, even on a Seven with sevenGoLow enabled");
+        assertTrue(game.playCards(Collections.singletonList(two)), "A Two should always be playable, even on a Seven when Seven is the go low card");
     }
 
     @Test
     void testSevenGoLow_tenIsAlwaysPlayable() {
-        game.setSevenGoLow(true);
+        game.setGoLowRank(Rank.SEVEN);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -460,13 +460,13 @@ class ShitheadGameTest {
         p1.getHand().add(ten);
         p1.getUpcards().add(Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS));
 
-        assertTrue(game.playCards(Collections.singletonList(ten)), "A Ten should always be playable (burns the pile), even on a Seven with sevenGoLow enabled");
+        assertTrue(game.playCards(Collections.singletonList(ten)), "A Ten should always be playable (burns the pile), even on a Seven when Seven is the go low card");
         assertEquals(0, game.getWastePile().size(), "Pile should be burned after playing Ten");
     }
 
     @Test
     void testSevenGoLow_ruleDoesNotApplyWhenDisabled() {
-        // sevenGoLow defaults to false – high card on 7 must be accepted normally
+        // goLowRank defaults to null – high card on 7 must be accepted normally
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -476,7 +476,32 @@ class ShitheadGameTest {
         p1.getHand().add(king);
         p1.getUpcards().add(Card.getCardByRankSuit(Rank.ACE, Suit.CLUBS));
 
-        assertTrue(game.playCards(Collections.singletonList(king)), "A King should be playable on a Seven when sevenGoLow is disabled");
+        assertTrue(game.playCards(Collections.singletonList(king)), "A King should be playable on a Seven when there is no go low card");
+    }
+
+    @Test
+    void testFiveGoLow() {
+        game.setGoLowRank(Rank.FIVE);
+
+        Card five = Card.getCardByRankSuit(Rank.FIVE, Suit.SPADES);
+        assertTrue(game.isPlayable(Rank.FOUR, five));
+        assertTrue(game.isPlayable(Rank.FIVE, five));
+        assertFalse(game.isPlayable(Rank.SIX, five));
+    }
+
+    @Test
+    void testEightGoLow() {
+        game.setGoLowRank(Rank.EIGHT);
+
+        Card eight = Card.getCardByRankSuit(Rank.EIGHT, Suit.SPADES);
+        assertTrue(game.isPlayable(Rank.THREE, eight));
+        assertTrue(game.isPlayable(Rank.EIGHT, eight));
+        assertFalse(game.isPlayable(Rank.NINE, eight));
+
+        // Seven is now a normal card
+        Card seven = Card.getCardByRankSuit(Rank.SEVEN, Suit.SPADES);
+        assertFalse(game.isPlayable(Rank.THREE, seven));
+        assertTrue(game.isPlayable(Rank.NINE, seven));
     }
 
     @Test
@@ -535,7 +560,7 @@ class ShitheadGameTest {
     @Test
     void testInvisibleThree_sevenGoLowStillAppliesUnderThree() {
         game.setInvisibleRank(Rank.THREE);
-        game.setSevenGoLow(true);
+        game.setGoLowRank(Rank.SEVEN);
         game.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.SEVEN, Suit.SPADES), Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS))));
 
         assertTrue(game.isPlayable(Rank.FIVE, game.getTopCard()));

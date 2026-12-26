@@ -57,7 +57,7 @@ public class UICard {
 
     /**
      * @return the text to draw on this card for the special rules of the game, or null for none,
-     * if a card is both the reverse and the invisible card then reverse is shown
+     * if a card has more than one rule then only the first of reverse, invisible, go low is shown
      */
     static String getLabel(Card card, ShitheadGame game) {
         Rank rank = card.getRank();
@@ -67,15 +67,15 @@ public class UICard {
         if (Rank.TWO.equals(rank)) {
             return "Reset";
         }
-        if (game.isSevenGoLow() && Rank.SEVEN.equals(rank)) {
-            return "Go Low";
-        }
         // jokers have no rank and always reverse
         if (game.isReverse(rank)) {
             return "Reverse";
         }
         if (rank.equals(game.getInvisibleRank())) {
             return "Invisible";
+        }
+        if (rank.equals(game.getGoLowRank())) {
+            return "Go Low";
         }
         return null;
     }

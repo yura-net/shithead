@@ -43,7 +43,7 @@ public class GameDeserializer extends StdDeserializer<ShitheadGame> {
         List<Player> players = null;
         List<Card> deckCards = null;
         List<Card> wastePile = null;
-        boolean sevenGoLow = false;
+        Rank goLowRank = null;
         Rank invisibleRank = null;
         Rank reverseRank = null;
         boolean reversed = false;
@@ -62,8 +62,8 @@ public class GameDeserializer extends StdDeserializer<ShitheadGame> {
                 deckCards = readCardsOrCount(jp);
             } else if ("wastePile".equals(fieldName)) {
                 wastePile = readCardsOrCount(jp);
-            } else if ("sevenGoLow".equals(fieldName)) {
-                sevenGoLow = jp.getBooleanValue();
+            } else if ("goLowRank".equals(fieldName)) {
+                goLowRank = SerializerUtil.rankFromString(jp.getText());
             } else if ("invisibleRank".equals(fieldName)) {
                 invisibleRank = SerializerUtil.rankFromString(jp.getText());
             } else if ("reverseRank".equals(fieldName)) {
@@ -94,7 +94,7 @@ public class GameDeserializer extends StdDeserializer<ShitheadGame> {
         game.setPlayersReady(playersReadySet);
         game.setPlayers(players);
         game.setWastePile(wastePile);
-        game.setSevenGoLow(sevenGoLow);
+        game.setGoLowRank(goLowRank);
         game.setInvisibleRank(invisibleRank);
         game.setReverseRank(reverseRank);
         game.setReversed(reversed);

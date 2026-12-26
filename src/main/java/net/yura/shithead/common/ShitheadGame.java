@@ -45,7 +45,7 @@ public class ShitheadGame {
     private List<Card> wastePile = new ArrayList<>();
 
     private int currentPlayer = -1;
-    private boolean sevenGoLow = false;
+    private Rank goLowRank;
     private Rank invisibleRank;
     private Rank reverseRank;
     private boolean reversed = false;
@@ -390,18 +390,22 @@ public class ShitheadGame {
         if (rank == null || rank == Rank.TWO || rank == Rank.TEN || rank.equals(invisibleRank) || top == null) {
             return true;
         }
-        if (sevenGoLow && top.getRank() == Rank.SEVEN) {
-            return AcesHighCardComparator.getRankValue(rank) <= AcesHighCardComparator.getRankValue(Rank.SEVEN);
+        if (top.getRank().equals(goLowRank)) {
+            return AcesHighCardComparator.getRankValue(rank) <= AcesHighCardComparator.getRankValue(goLowRank);
         }
         return AcesHighCardComparator.getRankValue(rank) >= AcesHighCardComparator.getRankValue(top.getRank());
     }
 
-    public boolean isSevenGoLow() {
-        return sevenGoLow;
+    /**
+     * @return the rank that the next player must play equal to or lower than, or null if there is no such rank,
+     * if this is also the invisible rank then it has no effect, as invisible cards are never the top card
+     */
+    public Rank getGoLowRank() {
+        return goLowRank;
     }
 
-    public void setSevenGoLow(boolean sevenGoLow) {
-        this.sevenGoLow = sevenGoLow;
+    public void setGoLowRank(Rank goLowRank) {
+        this.goLowRank = goLowRank;
     }
 
     /**
