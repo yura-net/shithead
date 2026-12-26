@@ -203,10 +203,14 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
         }
     }
 
+    /**
+     * 1.0.0 does not know about any start game options, support for them was added in 1.1.0
+     * the client version is the app name and the version, e.g. "AndroidShithead 1.0.0"
+     */
     @Override
     public boolean isSupportedClient(LobbySession lobbySession) {
         // TODO if new options are added, make sure client supports them before returning true
-        return true;
+        return !lobbySession.getClientVersion().endsWith(" 1.0.0") || SerializerUtil.optionsFromJson(startGameOptions).isEmpty();
     }
 
     // old method
