@@ -13,7 +13,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import java.io.File;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.ResourceBundle;
@@ -114,7 +113,7 @@ class NewGameSettingsTest {
         selectKey((ComboBox) loader.find("goLow"), "none");
         selectKey((ComboBox) loader.find("invisible"), "none");
         selectKey((ComboBox) loader.find("reverse"), "none");
-        assertEquals(Collections.singletonMap("numDecks", "1"), SerializerUtil.optionsFromJson(MiniLobbyShithead.getStartGameOptions(loader)));
+        assertEquals("{\"numDecks\":1}", MiniLobbyShithead.getStartGameOptions(loader));
     }
 
     private static Properties startApplication() {

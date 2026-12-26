@@ -161,6 +161,24 @@ public class ShitHeadServerTest {
         }
     }
 
+    /**
+     * 1 deck and no special rules is the only game 1.0.0 knows how to play, so it can join even if a newer client created it
+     */
+    @Test
+    public void testOldClientCanJoinGameWithDefaultOptions() {
+        // this is what 1.1.0 sends for 1 deck and all the rules set to none, see NewGameSettingsTest
+        assertTrue(isSupportedClient("AndroidShithead", "1.0.0", "{\"numDecks\":1}"));
+
+        for (String options : Arrays.asList(
+                "{\"numDecks\":2}",
+                "{\"numDecks\":1,\"goLow\":\"7\"}",
+                "{\"numDecks\":1,\"invisible\":\"8\"}",
+                "{\"numDecks\":1,\"reverse\":\"K\"}",
+                "{\"numDecks\":1,\"reverse\":\"joker\"}")) {
+            assertFalse(isSupportedClient("AndroidShithead", "1.0.0", options), options);
+        }
+    }
+
     @Test
     public void testUnsupportedStartGameOptionsAreRejected() {
         for (String options : Arrays.asList(
