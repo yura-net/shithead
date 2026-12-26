@@ -54,7 +54,7 @@ class NewGameSettingsTest {
         first.find("players").setValue(4);
         first.find("numDecks").setValue(3);
         selectKey((ComboBox) first.find("TimeoutValue"), "300"); // 5 min
-        selectKey((ComboBox) first.find("goLow"), "9");
+        selectKey((ComboBox) first.find("goLow"), "none");
         selectKey((ComboBox) first.find("invisibleRank"), "none");
         selectKey((ComboBox) first.find("reverse"), "joker");
         ((TextComponent) first.find("gamename")).setText("my game");
@@ -67,7 +67,7 @@ class NewGameSettingsTest {
         assertEquals(4, second.find("players").getValue());
         assertEquals(3, second.find("numDecks").getValue());
         assertEquals("300", ((Option) ((ComboBox) second.find("TimeoutValue")).getSelectedItem()).getKey());
-        assertEquals("9", ((Option) ((ComboBox) second.find("goLow")).getSelectedItem()).getKey());
+        assertEquals("none", ((Option) ((ComboBox) second.find("goLow")).getSelectedItem()).getKey());
         assertEquals("none", ((Option) ((ComboBox) second.find("invisibleRank")).getSelectedItem()).getKey());
         assertEquals("joker", ((Option) ((ComboBox) second.find("reverse")).getSelectedItem()).getKey());
         assertEquals("my game", ((TextComponent) second.find("gamename")).getText());
