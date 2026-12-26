@@ -115,6 +115,7 @@ class NewGameSettingsTest {
     private static void selectKey(ComboBox comboBox, String key) {
         for (Object item : comboBox.getItems()) {
             if (key.equals(((Option) item).getKey())) {
+                // TODO in Swing setSelectedItem fires the action, if SwingME did the same then only that line would be needed
                 comboBox.fireActionPerformed();
                 comboBox.setSelectedItem(item);
                 comboBox.getList().fireActionPerformed();
