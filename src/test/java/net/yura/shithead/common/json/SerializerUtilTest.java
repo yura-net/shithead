@@ -92,25 +92,25 @@ public class SerializerUtilTest {
     }
 
     @Test
-    public void testSevenGoLowSerializedWhenTrue() throws Exception {
-        game.setSevenGoLow(true);
+    public void testGoLowSerializedWhenSet() throws Exception {
+        game.setGoLow(Rank.EIGHT);
         String json = SerializerUtil.toJSON(game, null);
-        assertTrue(json.contains("\"sevenGoLow\" : true"), "Expected sevenGoLow to be true in serialized JSON");
+        assertTrue(json.contains("\"goLow\" : \"8\""), "Expected goLow to be 8 in serialized JSON");
     }
 
     @Test
-    public void testSevenGoLowDeserializationRoundtrip() throws Exception {
-        game.setSevenGoLow(true);
+    public void testGoLowDeserializationRoundtrip() throws Exception {
+        game.setGoLow(Rank.EIGHT);
         String json = SerializerUtil.toJSON(game, null);
         ShitheadGame deserialized = SerializerUtil.fromJSON(json);
-        assertTrue(deserialized.isSevenGoLow());
+        assertEquals(Rank.EIGHT, deserialized.getGoLow());
     }
 
     @Test
-    public void testSevenGoLowDefaultIsFalseAfterDeserialization() throws IOException {
+    public void testGoLowDefaultIsNullAfterDeserialization() throws IOException {
         String jsonSnapshot = loadResourceAsString("/testgame.json");
         ShitheadGame deserialized = SerializerUtil.fromJSON(jsonSnapshot);
-        assertFalse(deserialized.isSevenGoLow());
+        assertNull(deserialized.getGoLow());
     }
 
     @Test

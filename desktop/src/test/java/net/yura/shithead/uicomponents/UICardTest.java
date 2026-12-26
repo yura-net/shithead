@@ -11,9 +11,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class UICardTest {
 
-    private static ShitheadGame newGame(boolean sevenGoLow, Rank invisibleRank, String reverse) {
+    private static ShitheadGame newGame(Rank goLow, Rank invisibleRank, String reverse) {
         ShitheadGame game = new ShitheadGame(2, ShitheadGame.newDeck(1, reverse));
-        game.setSevenGoLow(sevenGoLow);
+        game.setGoLow(goLow);
         game.setInvisibleRank(invisibleRank);
         game.setReverseRank(reverse == null ? null : Rank.THIRTEEN_RANKS[Integer.parseInt(reverse) - 1]);
         return game;
@@ -25,7 +25,7 @@ class UICardTest {
 
     @Test
     void testReverseRankIsLabelled() {
-        ShitheadGame game = newGame(false, null, "8");
+        ShitheadGame game = newGame(null, null, "8");
         assertEquals("Reverse", label(Rank.EIGHT, game));
         assertNull(label(Rank.THREE, game));
     }
@@ -39,7 +39,7 @@ class UICardTest {
 
     @Test
     void testNoNormalCardIsLabelledReverseWithoutAReverseRank() {
-        ShitheadGame game = newGame(false, null, null);
+        ShitheadGame game = newGame(null, null, null);
         for (Rank rank : Rank.THIRTEEN_RANKS) {
             if (rank != Rank.TWO && rank != Rank.TEN) {
                 assertNull(label(rank, game), rank.toString());
@@ -49,18 +49,18 @@ class UICardTest {
 
     @Test
     void testReverseTrumpsInvisibleForTheSameRank() {
-        ShitheadGame game = newGame(false, Rank.EIGHT, "8");
+        ShitheadGame game = newGame(null, Rank.EIGHT, "8");
         assertEquals("Reverse", label(Rank.EIGHT, game));
     }
 
     @Test
     void testOtherRuleLabels() {
-        ShitheadGame game = newGame(true, Rank.THREE, "8");
+        ShitheadGame game = newGame(Rank.SEVEN, Rank.THREE, "8");
         assertEquals("Burn", label(Rank.TEN, game));
         assertEquals("Reset", label(Rank.TWO, game));
         assertEquals("Go Low", label(Rank.SEVEN, game));
         assertEquals("Invisible", label(Rank.THREE, game));
         assertEquals("Reverse", label(Rank.EIGHT, game));
-        assertNull(label(Rank.SEVEN, newGame(false, null, null)));
+        assertNull(label(Rank.SEVEN, newGame(null, null, null)));
     }
 }

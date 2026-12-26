@@ -2,7 +2,7 @@
 ## [1.1.0]
 
 - use more than 1 deck of cards
-- 7 go low
+- 5, 7, 8 or 9 go low
 - transparent 8 (only burn when They must be all together without 'Invisible' cards)
 - King can reverse order
 - share username with domination game, so users can use same name on both

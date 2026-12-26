@@ -138,19 +138,19 @@ public class ShitHeadServerTest {
     }
 
     /**
-     * the new game screen sends numbers and booleans in the options, not only strings
+     * the new game screen sends numbers in the options, not only strings
      */
     @Test
     public void testStartGameWithTypedOptions() {
-        ShitHeadServer server = assertStartGameDeck("{\"numDecks\":2,\"sevenGoLow\":true,\"invisibleRank\":\"8\",\"reverse\":\"K\"}", 104, 0);
-        assertTrue(server.game.isSevenGoLow());
+        ShitHeadServer server = assertStartGameDeck("{\"numDecks\":2,\"goLow\":\"7\",\"invisibleRank\":\"8\",\"reverse\":\"K\"}", 104, 0);
+        assertEquals(Rank.SEVEN, server.game.getGoLow());
         assertEquals(Rank.EIGHT, server.game.getInvisibleRank());
         assertEquals(Rank.KING, server.game.getReverseRank());
     }
 
     @Test
     public void testOldClientIsOnlySupportedWithoutStartGameOptions() {
-        String options = "{\"numDecks\":1,\"sevenGoLow\":true,\"invisibleRank\":\"8\",\"reverse\":\"K\"}";
+        String options = "{\"numDecks\":1,\"goLow\":\"7\",\"invisibleRank\":\"8\",\"reverse\":\"K\"}";
         for (String app : Arrays.asList("AndroidShithead", "iOSShithead", "DesktopShithead")) {
             assertTrue(isSupportedClient(app, "1.0.0", null));
             assertTrue(isSupportedClient(app, "1.0.0", "blank")); // this is what 1.0.0 creates games with

@@ -45,7 +45,7 @@ public class ShitheadGame {
     private List<Card> wastePile = new ArrayList<>();
 
     private int currentPlayer = -1;
-    private boolean sevenGoLow = false;
+    private Rank goLow;
     private Rank invisibleRank;
     private Rank reverseRank;
     private boolean reversed = false;
@@ -390,18 +390,27 @@ public class ShitheadGame {
         if (rank == null || rank == Rank.TWO || rank == Rank.TEN || rank.equals(invisibleRank) || top == null) {
             return true;
         }
-        if (sevenGoLow && top.getRank() == Rank.SEVEN) {
-            return AcesHighCardComparator.getRankValue(rank) <= AcesHighCardComparator.getRankValue(Rank.SEVEN);
+        if (top.getRank().equals(goLow)) {
+            return AcesHighCardComparator.getRankValue(rank) <= AcesHighCardComparator.getRankValue(goLow);
         }
         return AcesHighCardComparator.getRankValue(rank) >= AcesHighCardComparator.getRankValue(top.getRank());
     }
 
-    public boolean isSevenGoLow() {
-        return sevenGoLow;
+    /**
+     * @return the rank that the next player must play equal to or lower than, or null if there is no such rank
+     */
+    public Rank getGoLow() {
+        return goLow;
     }
 
-    public void setSevenGoLow(boolean sevenGoLow) {
-        this.sevenGoLow = sevenGoLow;
+    /**
+     * @throws IllegalArgumentException if this is the invisible rank, as invisible cards are never the top card
+     */
+    public void setGoLow(Rank goLow) {
+        if (goLow != null && goLow.equals(invisibleRank)) {
+            throw new IllegalArgumentException("go low and invisible can not both be " + goLow);
+        }
+        this.goLow = goLow;
     }
 
     /**
@@ -411,7 +420,13 @@ public class ShitheadGame {
         return invisibleRank;
     }
 
+    /**
+     * @throws IllegalArgumentException if this is the go low rank, as invisible cards are never the top card
+     */
     public void setInvisibleRank(Rank invisibleRank) {
+        if (invisibleRank != null && invisibleRank.equals(goLow)) {
+            throw new IllegalArgumentException("go low and invisible can not both be " + invisibleRank);
+        }
         this.invisibleRank = invisibleRank;
     }
 

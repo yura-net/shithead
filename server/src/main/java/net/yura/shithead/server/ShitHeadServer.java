@@ -35,7 +35,7 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
         int numDecks = options.containsKey("numDecks") ? Integer.parseInt(options.get("numDecks")) : 1;
         String reverse = options.get("reverse");
         game = new ShitheadGame(Arrays.asList(players), ShitheadGame.newDeck(numDecks, reverse));
-        game.setSevenGoLow("true".equals(options.get("sevenGoLow")));
+        game.setGoLow(SerializerUtil.rankFromString(options.get("goLow")));
         game.setInvisibleRank(SerializerUtil.rankFromString(options.get("invisibleRank")));
         game.setReverseRank(SerializerUtil.rankFromString(reverse));
         game.deal();

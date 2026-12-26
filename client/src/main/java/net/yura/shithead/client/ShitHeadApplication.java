@@ -173,10 +173,10 @@ public class ShitHeadApplication extends Application implements ActionListener {
                 Spinner players = (Spinner)loader.find("players");
                 int numPlayers = (Integer)players.getValue();
                 int numDecks = (Integer)((Spinner)loader.find("numDecks")).getValue();
-                boolean sevenGoLow = ((Button)loader.find("sevenGoLow")).isSelected();
+                Rank goLow = SerializerUtil.rankFromString(((Option)((ComboBox)loader.find("goLow")).getSelectedItem()).getKey());
                 Rank invisibleRank = SerializerUtil.rankFromString(((Option)((ComboBox)loader.find("invisibleRank")).getSelectedItem()).getKey());
                 String reverse = ((Option)((ComboBox)loader.find("reverse")).getSelectedItem()).getKey();
-                createNewSinglePlayerGame(numPlayers, numDecks, sevenGoLow, invisibleRank, reverse);
+                createNewSinglePlayerGame(numPlayers, numDecks, goLow, invisibleRank, reverse);
             });
         }
         else if ("about".equals(actionCommand)) {
@@ -248,10 +248,10 @@ public class ShitHeadApplication extends Application implements ActionListener {
     /**
      * @param reverse the reverse card option, "joker", a rank e.g. "8", or "none"
      */
-    private void createNewSinglePlayerGame(int numPlayers, int numDecks, boolean sevenGoLow, Rank invisibleRank, String reverse) {
+    private void createNewSinglePlayerGame(int numPlayers, int numDecks, Rank goLow, Rank invisibleRank, String reverse) {
 
         ShitheadGame singlePlayerGame = new ShitheadGame(numPlayers, ShitheadGame.newDeck(numDecks, reverse));
-        singlePlayerGame.setSevenGoLow(sevenGoLow);
+        singlePlayerGame.setGoLow(goLow);
         singlePlayerGame.setInvisibleRank(invisibleRank);
         singlePlayerGame.setReverseRank(SerializerUtil.rankFromString(reverse));
         singlePlayerGame.deal();

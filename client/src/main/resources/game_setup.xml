@@ -10,7 +10,7 @@
     <spinbox maximum="4" minimum="1" name="numDecks" text="1"/>
 
     <label alignment="right" i18n="true" text="newgame.label.timeout" weightx="1" name="timeoutLabel"/>
-    <combobox editable="false" name="TimeoutValue" selected="3" text="newgame.timeout.1min">
+    <combobox editable="false" name="TimeoutValue" selected="3">
         <choice i18n="true" name="10" text="newgame.timeout.10sec"/>
         <choice i18n="true" name="20" text="newgame.timeout.20sec"/>
         <choice i18n="true" name="30" text="newgame.timeout.30sec"/>
@@ -26,11 +26,18 @@
         <choice i18n="true" name="86400" text="newgame.timeout.24hours"/>
     </combobox>
 
-    <checkbox colspan="2" i18n="true" name="sevenGoLow" text="newgame.sevengolow" selected="true"/>
+    <label i18n="true" text="newgame.golow"/>
+    <combobox editable="false" name="goLow" selected="2">
+        <choice i18n="true" name="none" text="newgame.none"/>
+        <choice name="5" text="5"/>
+        <choice name="7" text="7"/>
+        <choice name="8" text="8"/>
+        <choice name="9" text="9"/>
+    </combobox>
 
     <label i18n="true" text="newgame.invisible"/>
-    <combobox editable="false" name="invisibleRank" selected="4" text="8">
-        <choice i18n="true" name="none" text="newgame.invisible.none"/>
+    <combobox editable="false" name="invisibleRank" selected="4">
+        <choice i18n="true" name="none" text="newgame.none"/>
         <choice name="3" text="3"/>
         <choice name="4" text="4"/>
         <choice name="5" text="5"/>
@@ -39,7 +46,7 @@
 
     <label i18n="true" text="newgame.reverse"/>
     <combobox editable="false" name="reverse" selected="1">
-        <choice i18n="true" name="none" text="newgame.reverse.none"/>
+        <choice i18n="true" name="none" text="newgame.none"/>
         <choice i18n="true" name="K" text="newgame.reverse.king"/>
         <choice i18n="true" name="joker" text="newgame.reverse.joker"/>
         <choice name="8" text="8"/>
