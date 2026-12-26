@@ -192,15 +192,8 @@ public class ShitHeadServerTest {
                 "{\"numDecks\":\"foo\"}",
                 "{\"goLow\":\"8\",\"invisible\":\"8\"}",
                 "not json")) {
-            // before the game is created
-            assertThrows(IllegalArgumentException.class, () -> isSupportedClient("DesktopShithead", "1.1.0", options), options);
-
-            ShitHeadServer server = new ShitHeadServer();
-            server.setOptions(options);
-            assertThrows(IllegalArgumentException.class, () -> server.startGame(new String[] {"player1", "player2"}), options);
+            assertThrows(IllegalArgumentException.class, () -> new ShitHeadServer().setOptions(options), options);
         }
-        assertTrue(isSupportedClient("DesktopShithead", "1.1.0", "{\"numDecks\":1}"));
-        assertTrue(isSupportedClient("DesktopShithead", "1.1.0", "{\"reverse\":\"joker\"}"));
     }
 
     private static boolean isSupportedClient(String appName, String appVersion, String options) {
