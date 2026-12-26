@@ -84,14 +84,14 @@ class NewGameSettingsTest {
         ComboBox goLow = (ComboBox) loader.find("goLow");
         ComboBox invisible = (ComboBox) loader.find("invisible");
 
-        chooseKey(goLow, "8");
+        selectKey(goLow, "8");
         assertEquals("8", ((Option) goLow.getSelectedItem()).getKey());
         assertEquals("none", ((Option) invisible.getSelectedItem()).getKey());
 
-        chooseKey(invisible, "5");
+        selectKey(invisible, "5");
         assertEquals("8", ((Option) goLow.getSelectedItem()).getKey());
 
-        chooseKey(invisible, "8");
+        selectKey(invisible, "8");
         assertEquals("8", ((Option) invisible.getSelectedItem()).getKey());
         assertEquals("none", ((Option) goLow.getSelectedItem()).getKey());
     }
@@ -112,16 +112,12 @@ class NewGameSettingsTest {
     /**
      * open the dropdown and pick an option, same as the user would, so the action is fired
      */
-    private static void chooseKey(ComboBox comboBox, String key) {
-        comboBox.fireActionPerformed();
-        selectKey(comboBox, key);
-        comboBox.getList().fireActionPerformed();
-    }
-
     private static void selectKey(ComboBox comboBox, String key) {
         for (Object item : comboBox.getItems()) {
             if (key.equals(((Option) item).getKey())) {
+                comboBox.fireActionPerformed();
                 comboBox.setSelectedItem(item);
+                comboBox.getList().fireActionPerformed();
                 return;
             }
         }
