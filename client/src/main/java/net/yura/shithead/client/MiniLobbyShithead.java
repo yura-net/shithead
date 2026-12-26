@@ -85,9 +85,9 @@ public class MiniLobbyShithead implements MiniLobbyGame {
         if (goLow != null) {
             rules.add(goLow.toChar() + " " + strings.getProperty("game.golow"));
         }
-        Rank invisibleRank = SerializerUtil.rankFromString(options.get("invisibleRank"));
-        if (invisibleRank != null) {
-            rules.add(invisibleRank.toChar() + " " + strings.getProperty("game.invisible"));
+        Rank invisible = SerializerUtil.rankFromString(options.get("invisible"));
+        if (invisible != null) {
+            rules.add(invisible.toChar() + " " + strings.getProperty("game.invisible"));
         }
         String reverse = options.get("reverse");
         Rank reverseRank = SerializerUtil.rankFromString(reverse);
@@ -111,7 +111,7 @@ public class MiniLobbyShithead implements MiniLobbyGame {
             int timeout = Integer.parseInt(((Option) ((ComboBox) loader.find("TimeoutValue")).getSelectedItem()).getKey());
 
             Hashtable formData = loader.getFormData();
-            formData.keySet().retainAll(Arrays.asList("goLow", "invisibleRank", "reverse", "numDecks"));
+            formData.keySet().retainAll(Arrays.asList("goLow", "invisible", "reverse", "numDecks"));
             Game newGame = new Game(gameName, SerializerUtil.optionsToJson(formData), numPlayers, timeout);
 
             if (((Button) loader.find("private")).isSelected()) {

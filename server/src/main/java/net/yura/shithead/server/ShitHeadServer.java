@@ -50,7 +50,7 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
      */
     private static ShitheadGame newGame(List<String> players, String startGameOptions) {
         Map<String, String> options = SerializerUtil.optionsFromJson(startGameOptions);
-        if (!Arrays.asList("numDecks", "goLow", "invisibleRank", "reverse").containsAll(options.keySet())) {
+        if (!Arrays.asList("numDecks", "goLow", "invisible", "reverse").containsAll(options.keySet())) {
             throw new IllegalArgumentException("unsupported option in " + startGameOptions);
         }
         int numDecks = options.containsKey("numDecks") ? Integer.parseInt(options.get("numDecks")) : 1;
@@ -60,7 +60,7 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
         String reverse = options.get("reverse");
         ShitheadGame game = new ShitheadGame(players, ShitheadGame.newDeck(numDecks, reverse));
         game.setGoLow(rankFromOption(options.get("goLow")));
-        game.setInvisibleRank(rankFromOption(options.get("invisibleRank")));
+        game.setInvisible(rankFromOption(options.get("invisible")));
         game.setReverseRank(ShitheadGame.REVERSE_JOKER.equals(reverse) ? null : rankFromOption(reverse));
         return game;
     }

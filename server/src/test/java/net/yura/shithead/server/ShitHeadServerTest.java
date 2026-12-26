@@ -142,15 +142,15 @@ public class ShitHeadServerTest {
      */
     @Test
     public void testStartGameWithTypedOptions() {
-        ShitHeadServer server = assertStartGameDeck("{\"numDecks\":2,\"goLow\":\"7\",\"invisibleRank\":\"8\",\"reverse\":\"K\"}", 104, 0);
+        ShitHeadServer server = assertStartGameDeck("{\"numDecks\":2,\"goLow\":\"7\",\"invisible\":\"8\",\"reverse\":\"K\"}", 104, 0);
         assertEquals(Rank.SEVEN, server.game.getGoLow());
-        assertEquals(Rank.EIGHT, server.game.getInvisibleRank());
+        assertEquals(Rank.EIGHT, server.game.getInvisible());
         assertEquals(Rank.KING, server.game.getReverseRank());
     }
 
     @Test
     public void testOldClientIsOnlySupportedWithoutStartGameOptions() {
-        String options = "{\"numDecks\":1,\"goLow\":\"7\",\"invisibleRank\":\"8\",\"reverse\":\"K\"}";
+        String options = "{\"numDecks\":1,\"goLow\":\"7\",\"invisible\":\"8\",\"reverse\":\"K\"}";
         for (String app : Arrays.asList("AndroidShithead", "iOSShithead", "DesktopShithead")) {
             assertTrue(isSupportedClient(app, "1.0.0", null));
             assertTrue(isSupportedClient(app, "1.0.0", "blank")); // this is what 1.0.0 creates games with
@@ -166,12 +166,12 @@ public class ShitHeadServerTest {
                 "{\"sevenGoLow\":true}",
                 "{\"goLow\":\"foo\"}",
                 "{\"goLow\":\"joker\"}",
-                "{\"invisibleRank\":\"10\"}",
+                "{\"invisible\":\"10\"}",
                 "{\"reverse\":\"foo\"}",
                 "{\"numDecks\":0}",
                 "{\"numDecks\":5}",
                 "{\"numDecks\":\"foo\"}",
-                "{\"goLow\":\"8\",\"invisibleRank\":\"8\"}",
+                "{\"goLow\":\"8\",\"invisible\":\"8\"}",
                 "not json")) {
             // before the game is created
             assertThrows(IllegalArgumentException.class, () -> isSupportedClient("DesktopShithead", "1.1.0", options), options);
@@ -180,7 +180,7 @@ public class ShitHeadServerTest {
             server.setOptions(options);
             assertThrows(IllegalArgumentException.class, () -> server.startGame(new String[] {"player1", "player2"}), options);
         }
-        assertTrue(isSupportedClient("DesktopShithead", "1.1.0", "{\"goLow\":\"none\",\"invisibleRank\":\"none\",\"reverse\":\"none\"}"));
+        assertTrue(isSupportedClient("DesktopShithead", "1.1.0", "{\"goLow\":\"none\",\"invisible\":\"none\",\"reverse\":\"none\"}"));
         assertTrue(isSupportedClient("DesktopShithead", "1.1.0", "{\"reverse\":\"joker\"}"));
     }
 

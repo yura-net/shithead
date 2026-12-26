@@ -153,9 +153,9 @@ class GameViewTest {
         assertWastePile(Rank.EIGHT, new String[] {"5S", "4H", "4C", "8D"}, new int[] {238, 239, 241, 249});
     }
 
-    private static void assertWastePile(Rank invisibleRank, String[] cards, int[] expectedYs) throws Exception {
+    private static void assertWastePile(Rank invisible, String[] cards, int[] expectedYs) throws Exception {
         ShitheadGame game = newGame(1);
-        game.setInvisibleRank(invisibleRank);
+        game.setInvisible(invisible);
         game.setWastePile(cards(cards));
 
         GameView view = new GameView();

@@ -174,9 +174,9 @@ public class ShitHeadApplication extends Application implements ActionListener {
                 int numPlayers = (Integer)players.getValue();
                 int numDecks = (Integer)((Spinner)loader.find("numDecks")).getValue();
                 Rank goLow = SerializerUtil.rankFromString(((Option)((ComboBox)loader.find("goLow")).getSelectedItem()).getKey());
-                Rank invisibleRank = SerializerUtil.rankFromString(((Option)((ComboBox)loader.find("invisibleRank")).getSelectedItem()).getKey());
+                Rank invisible = SerializerUtil.rankFromString(((Option)((ComboBox)loader.find("invisible")).getSelectedItem()).getKey());
                 String reverse = ((Option)((ComboBox)loader.find("reverse")).getSelectedItem()).getKey();
-                createNewSinglePlayerGame(numPlayers, numDecks, goLow, invisibleRank, reverse);
+                createNewSinglePlayerGame(numPlayers, numDecks, goLow, invisible, reverse);
             });
         }
         else if ("about".equals(actionCommand)) {
@@ -248,11 +248,11 @@ public class ShitHeadApplication extends Application implements ActionListener {
     /**
      * @param reverse the reverse card option, "joker", a rank e.g. "8", or "none"
      */
-    private void createNewSinglePlayerGame(int numPlayers, int numDecks, Rank goLow, Rank invisibleRank, String reverse) {
+    private void createNewSinglePlayerGame(int numPlayers, int numDecks, Rank goLow, Rank invisible, String reverse) {
 
         ShitheadGame singlePlayerGame = new ShitheadGame(numPlayers, ShitheadGame.newDeck(numDecks, reverse));
         singlePlayerGame.setGoLow(goLow);
-        singlePlayerGame.setInvisibleRank(invisibleRank);
+        singlePlayerGame.setInvisible(invisible);
         singlePlayerGame.setReverseRank(SerializerUtil.rankFromString(reverse));
         singlePlayerGame.deal();
 
@@ -335,10 +335,10 @@ public class ShitHeadApplication extends Application implements ActionListener {
                     }
                 }
                 else if ("goLow".equals(actionCommand)) {
-                    resetIfSame(gameSetupLoader, "goLow", "invisibleRank");
+                    resetIfSame(gameSetupLoader, "goLow", "invisible");
                 }
-                else if ("invisibleRank".equals(actionCommand)) {
-                    resetIfSame(gameSetupLoader, "invisibleRank", "goLow");
+                else if ("invisible".equals(actionCommand)) {
+                    resetIfSame(gameSetupLoader, "invisible", "goLow");
                 }
 
                 if ("create".equals(actionCommand) || "back".equals(actionCommand)) {

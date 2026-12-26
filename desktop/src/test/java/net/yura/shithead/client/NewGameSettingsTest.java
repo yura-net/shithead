@@ -46,7 +46,7 @@ class NewGameSettingsTest {
         first.find("numDecks").setValue(3);
         selectKey((ComboBox) first.find("TimeoutValue"), "300"); // 5 min
         selectKey((ComboBox) first.find("goLow"), "none");
-        selectKey((ComboBox) first.find("invisibleRank"), "none");
+        selectKey((ComboBox) first.find("invisible"), "none");
         selectKey((ComboBox) first.find("reverse"), "joker");
         ((TextComponent) first.find("gamename")).setText("my game");
         ((Button) first.find("private")).setSelected(true);
@@ -59,7 +59,7 @@ class NewGameSettingsTest {
         assertEquals(3, second.find("numDecks").getValue());
         assertEquals("300", ((Option) ((ComboBox) second.find("TimeoutValue")).getSelectedItem()).getKey());
         assertEquals("none", ((Option) ((ComboBox) second.find("goLow")).getSelectedItem()).getKey());
-        assertEquals("none", ((Option) ((ComboBox) second.find("invisibleRank")).getSelectedItem()).getKey());
+        assertEquals("none", ((Option) ((ComboBox) second.find("invisible")).getSelectedItem()).getKey());
         assertEquals("joker", ((Option) ((ComboBox) second.find("reverse")).getSelectedItem()).getKey());
         assertEquals("my game", ((TextComponent) second.find("gamename")).getText());
         assertFalse(((Button) second.find("private")).isSelected());
@@ -82,7 +82,7 @@ class NewGameSettingsTest {
 
         XULLoader loader = ShitHeadApplication.openNewGameScreen(properties, true, l -> { });
         ComboBox goLow = (ComboBox) loader.find("goLow");
-        ComboBox invisible = (ComboBox) loader.find("invisibleRank");
+        ComboBox invisible = (ComboBox) loader.find("invisible");
 
         chooseKey(goLow, "8");
         assertEquals("8", ((Option) goLow.getSelectedItem()).getKey());
