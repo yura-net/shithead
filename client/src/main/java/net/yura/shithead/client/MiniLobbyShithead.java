@@ -29,6 +29,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
@@ -107,7 +108,10 @@ public class MiniLobbyShithead implements MiniLobbyGame {
     static String getStartGameOptions(XULLoader loader) {
         Hashtable formData = loader.getFormData();
         formData.keySet().retainAll(Arrays.asList("goLow", "invisible", "reverse", "numDecks"));
-        formData.values().removeAll(Arrays.asList(1, "none"));
+        formData.values().removeAll(Collections.singleton("none"));
+        if (formData.get("numDecks").equals(1)) {
+            formData.remove("numDecks");
+        }
         return SerializerUtil.optionsToJson(formData);
     }
 
