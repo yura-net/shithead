@@ -1,5 +1,6 @@
 package net.yura.shithead.server;
 
+import net.yura.cardsengine.Rank;
 import net.yura.lobby.server.AbstractTurnBasedServerGame;
 import net.yura.lobby.server.LobbySession;
 import net.yura.shithead.common.AutoPlay;
@@ -31,13 +32,7 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
     @Override
     public void startGame(String[] players) {
         // TODO may need to shuffle the players
-        Map<String, String> options = SerializerUtil.optionsFromJson(startGameOptions);
-        int numDecks = options.containsKey("numDecks") ? Integer.parseInt(options.get("numDecks")) : 1;
-        String reverse = options.get("reverse");
-        game = new ShitheadGame(Arrays.asList(players), ShitheadGame.newDeck(numDecks, reverse));
-        game.setGoLow(SerializerUtil.rankFromString(options.get("goLow")));
-        game.setInvisibleRank(SerializerUtil.rankFromString(options.get("invisibleRank")));
-        game.setReverseRank(SerializerUtil.rankFromString(reverse));
+        game = newGame(Arrays.asList(players), startGameOptions);
         game.deal();
         // we are in re-arrange mode, anyone can go
 
@@ -48,6 +43,34 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
         for (Player player : game.getPlayers()) {
             listoner.needInputFrom(player.getName());
         }
+    }
+
+    /**
+     * @throws IllegalArgumentException if there is any option, or value of an option, that is not supported
+     */
+    private static ShitheadGame newGame(List<String> players, String startGameOptions) {
+        Map<String, String> options = SerializerUtil.optionsFromJson(startGameOptions);
+        if (!Arrays.asList("numDecks", "goLow", "invisibleRank", "reverse").containsAll(options.keySet())) {
+            throw new IllegalArgumentException("unsupported option in " + startGameOptions);
+        }
+        int numDecks = options.containsKey("numDecks") ? Integer.parseInt(options.get("numDecks")) : 1;
+        if (numDecks < 1 || numDecks > 4) {
+            throw new IllegalArgumentException("unsupported numDecks " + numDecks);
+        }
+        String reverse = options.get("reverse");
+        ShitheadGame game = new ShitheadGame(players, ShitheadGame.newDeck(numDecks, reverse));
+        game.setGoLow(rankFromOption(options.get("goLow")));
+        game.setInvisibleRank(rankFromOption(options.get("invisibleRank")));
+        game.setReverseRank(ShitheadGame.REVERSE_JOKER.equals(reverse) ? null : rankFromOption(reverse));
+        return game;
+    }
+
+    private static Rank rankFromOption(String value) {
+        Rank rank = SerializerUtil.rankFromString(value);
+        if (rank == null && value != null && !"none".equals(value)) {
+            throw new IllegalArgumentException("unsupported card " + value);
+        }
+        return rank;
     }
 
     @Override
@@ -206,9 +229,14 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
     /**
      * 1.0.0 does not know about any start game options, support for them was added in 1.1.0
      * the client version is the app name and the version, e.g. "AndroidShithead 1.0.0"
+     * @throws IllegalArgumentException if the game has not started and has unsupported options,
+     * the lobby calls this before creating a game, so this stops the game from being created
      */
     @Override
     public boolean isSupportedClient(LobbySession lobbySession) {
+        if (game == null) {
+            newGame(Arrays.asList("player1", "player2"), startGameOptions);
+        }
         // TODO if new options are added, make sure client supports them before returning true
         return !lobbySession.getClientVersion().endsWith(" 1.0.0") || SerializerUtil.optionsFromJson(startGameOptions).isEmpty();
     }

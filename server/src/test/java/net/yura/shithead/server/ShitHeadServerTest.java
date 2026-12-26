@@ -160,6 +160,36 @@ public class ShitHeadServerTest {
         }
     }
 
+    @Test
+    public void testUnsupportedStartGameOptionsAreRejected() {
+        for (String options : Arrays.asList(
+                "{\"sevenGoLow\":true}",
+                "{\"goLow\":\"foo\"}",
+                "{\"goLow\":\"joker\"}",
+                "{\"invisibleRank\":\"10\"}",
+                "{\"reverse\":\"foo\"}",
+                "{\"numDecks\":0}",
+                "{\"numDecks\":5}",
+                "{\"numDecks\":\"foo\"}",
+                "{\"goLow\":\"8\",\"invisibleRank\":\"8\"}",
+                "not json")) {
+            // before the game is created
+            assertThrows(IllegalArgumentException.class, () -> isSupportedClient("DesktopShithead", "1.1.0", options), options);
+
+            ShitHeadServer server = new ShitHeadServer();
+            server.setOptions(options);
+            assertThrows(IllegalArgumentException.class, () -> server.startGame(new String[] {"player1", "player2"}), options);
+
+            // a game that is already running can still be opened
+            server.game = new ShitheadGame(2);
+            LobbySession session = new LobbySession();
+            session.setClientInfo("DesktopShithead 1.1.0", null, null);
+            assertTrue(server.isSupportedClient(session));
+        }
+        assertTrue(isSupportedClient("DesktopShithead", "1.1.0", "{\"goLow\":\"none\",\"invisibleRank\":\"none\",\"reverse\":\"none\"}"));
+        assertTrue(isSupportedClient("DesktopShithead", "1.1.0", "{\"reverse\":\"joker\"}"));
+    }
+
     private static boolean isSupportedClient(String appName, String appVersion, String options) {
         ShitHeadServer server = new ShitHeadServer();
         server.setOptions(options);
