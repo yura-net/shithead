@@ -516,6 +516,18 @@ class ShitheadGameTest {
     }
 
     @Test
+    void testGoLowAndInvisibleCanNotBeTheSameRank() {
+        game.setGoLow(Rank.EIGHT);
+        assertThrows(IllegalArgumentException.class, () -> game.setInvisibleRank(Rank.EIGHT));
+        assertNull(game.getInvisibleRank());
+
+        game.setGoLow(null);
+        game.setInvisibleRank(Rank.EIGHT);
+        assertThrows(IllegalArgumentException.class, () -> game.setGoLow(Rank.EIGHT));
+        assertNull(game.getGoLow());
+    }
+
+    @Test
     void testInvisibleThree_threeIsPlayableOnAnything() {
         game.setInvisibleRank(Rank.THREE);
         game.playerReady(p1);

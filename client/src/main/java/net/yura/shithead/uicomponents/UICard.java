@@ -57,7 +57,7 @@ public class UICard {
 
     /**
      * @return the text to draw on this card for the special rules of the game, or null for none,
-     * if a card has more than one rule then only the first of reverse, invisible, go low is shown
+     * if the reverse card is also the invisible or go low card then reverse is shown
      */
     static String getLabel(Card card, ShitheadGame game) {
         Rank rank = card.getRank();

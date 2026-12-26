@@ -397,14 +397,19 @@ public class ShitheadGame {
     }
 
     /**
-     * @return the rank that the next player must play equal to or lower than, or null if there is no such rank,
-     * if this is also the invisible rank then it has no effect, as invisible cards are never the top card
+     * @return the rank that the next player must play equal to or lower than, or null if there is no such rank
      */
     public Rank getGoLow() {
         return goLow;
     }
 
+    /**
+     * @throws IllegalArgumentException if this is the invisible rank, as invisible cards are never the top card
+     */
     public void setGoLow(Rank goLow) {
+        if (goLow != null && goLow.equals(invisibleRank)) {
+            throw new IllegalArgumentException("go low and invisible can not both be " + goLow);
+        }
         this.goLow = goLow;
     }
 
@@ -415,7 +420,13 @@ public class ShitheadGame {
         return invisibleRank;
     }
 
+    /**
+     * @throws IllegalArgumentException if this is the go low rank, as invisible cards are never the top card
+     */
     public void setInvisibleRank(Rank invisibleRank) {
+        if (invisibleRank != null && invisibleRank.equals(goLow)) {
+            throw new IllegalArgumentException("go low and invisible can not both be " + invisibleRank);
+        }
         this.invisibleRank = invisibleRank;
     }
 

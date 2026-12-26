@@ -54,12 +54,6 @@ class UICardTest {
     }
 
     @Test
-    void testInvisibleTrumpsGoLowForTheSameRank() {
-        assertEquals("Invisible", label(Rank.EIGHT, newGame(Rank.EIGHT, Rank.EIGHT, null)));
-        assertEquals("Go Low", label(Rank.EIGHT, newGame(Rank.EIGHT, null, null)));
-    }
-
-    @Test
     void testOtherRuleLabels() {
         ShitheadGame game = newGame(Rank.SEVEN, Rank.THREE, "8");
         assertEquals("Burn", label(Rank.TEN, game));
