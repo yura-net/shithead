@@ -29,6 +29,7 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
         this.commandParser = new CommandParser();
     }
 
+    // TODO after the lobby upgrade this needs to be setGameDetails(Game), as setOptions is removed, same as ServerGameRisk in Domination
     @Override
     public void setOptions(String startGameOptions) {
         super.setOptions(startGameOptions);
