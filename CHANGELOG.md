@@ -7,6 +7,7 @@
 - King can reverse order
 - share username with domination game, so users can use same name on both
 - crash reports, using the grasshopper lib
+- fixed: on very large iPhone screen cards look too small
 
 ## [1.0.0]
 

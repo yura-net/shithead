@@ -26,7 +26,7 @@ public class CardImageManager {
             cardWidth = XULLoader.adjustSizeToDensity(65); // actual width of images
             cardHeight = XULLoader.adjustSizeToDensity(120); // actual height of images
         }
-        else if (smallestSize > XULLoader.adjustSizeToDensity(400)) {
+        else if (smallestSize >= XULLoader.adjustSizeToDensity(390)) {
             // large phones iPhone 16 Pro+
             cardWidth = XULLoader.adjustSizeToDensity(49); // 0.75 * 65 = 48.75
             cardHeight = XULLoader.adjustSizeToDensity(90); // 0.75 * 120 = 90
