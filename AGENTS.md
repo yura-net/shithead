@@ -21,6 +21,10 @@
 - Tests should be junit tests, use real objects for dependencies whenever possible, only mock if absolutely necessary.
 - when creating objects always try and use public constructors and setters, only use reflection when absolutely necessary.
 
+## Pull Requests
+
+- Always watch a PR after opening it, and fix CI failures and review comments
+
 ## Common Agent mistakes
 
 - When not sure about public methods of a class, do not guess, find that class online to see its public methods
