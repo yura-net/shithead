@@ -166,6 +166,7 @@ public class ShitHeadServerTest {
         for (String options : Arrays.asList(
                 "{\"sevenGoLow\":true}",
                 "{\"goLow\":\"foo\"}",
+                "{\"goLow\":\"none\"}",
                 "{\"goLow\":\"joker\"}",
                 "{\"invisible\":\"10\"}",
                 "{\"reverse\":\"foo\"}",
@@ -180,7 +181,7 @@ public class ShitHeadServerTest {
             server.setOptions(options);
             assertThrows(IllegalArgumentException.class, () -> server.startGame(new String[] {"player1", "player2"}), options);
         }
-        assertTrue(isSupportedClient("DesktopShithead", "1.1.0", "{\"goLow\":\"none\",\"invisible\":\"none\",\"reverse\":\"none\"}"));
+        assertTrue(isSupportedClient("DesktopShithead", "1.1.0", "{\"numDecks\":1}"));
         assertTrue(isSupportedClient("DesktopShithead", "1.1.0", "{\"reverse\":\"joker\"}"));
     }
 

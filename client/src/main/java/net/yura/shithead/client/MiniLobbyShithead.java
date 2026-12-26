@@ -29,6 +29,7 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
@@ -100,6 +101,16 @@ public class MiniLobbyShithead implements MiniLobbyGame {
         return String.join(", ", rules);
     }
 
+    /**
+     * @return the options json to send to the server, rules that are set to none are left out
+     */
+    static String getStartGameOptions(XULLoader loader) {
+        Hashtable formData = loader.getFormData();
+        formData.keySet().retainAll(Arrays.asList("goLow", "invisible", "reverse", "numDecks"));
+        formData.values().removeAll(Collections.singleton("none"));
+        return SerializerUtil.optionsToJson(formData);
+    }
+
     @Override
     public void openGameSetup(final GameType gameType) {
 
@@ -110,9 +121,7 @@ public class MiniLobbyShithead implements MiniLobbyGame {
             String gameName = gamename.getText();
             int timeout = Integer.parseInt(((Option) ((ComboBox) loader.find("TimeoutValue")).getSelectedItem()).getKey());
 
-            Hashtable formData = loader.getFormData();
-            formData.keySet().retainAll(Arrays.asList("goLow", "invisible", "reverse", "numDecks"));
-            Game newGame = new Game(gameName, SerializerUtil.optionsToJson(formData), numPlayers, timeout);
+            Game newGame = new Game(gameName, getStartGameOptions(loader), numPlayers, timeout);
 
             if (((Button) loader.find("private")).isSelected()) {
                 newGame.setMagicWord(((TextComponent) loader.find("password")).getText());

@@ -7,11 +7,15 @@ import net.yura.mobile.gui.components.TextComponent;
 import net.yura.mobile.gui.layout.XULLoader;
 import net.yura.mobile.util.Option;
 import net.yura.mobile.util.Properties;
+import net.yura.shithead.common.json.SerializerUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import java.io.File;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.concurrent.TimeUnit;
 
@@ -94,6 +98,23 @@ class NewGameSettingsTest {
         selectKey(invisible, "8");
         assertEquals("8", ((Option) invisible.getSelectedItem()).getKey());
         assertEquals("none", ((Option) goLow.getSelectedItem()).getKey());
+    }
+
+    @Test
+    void startGameOptionsDoNotIncludeNone() {
+        XULLoader loader = ShitHeadApplication.openNewGameScreen(startApplication(), false, l -> { });
+
+        Map<String, String> expected = new HashMap<>();
+        expected.put("numDecks", "1");
+        expected.put("goLow", "7");
+        expected.put("invisible", "8");
+        expected.put("reverse", "K");
+        assertEquals(expected, SerializerUtil.optionsFromJson(MiniLobbyShithead.getStartGameOptions(loader)));
+
+        selectKey((ComboBox) loader.find("goLow"), "none");
+        selectKey((ComboBox) loader.find("invisible"), "none");
+        selectKey((ComboBox) loader.find("reverse"), "none");
+        assertEquals(Collections.singletonMap("numDecks", "1"), SerializerUtil.optionsFromJson(MiniLobbyShithead.getStartGameOptions(loader)));
     }
 
     private static Properties startApplication() {

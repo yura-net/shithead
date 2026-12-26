@@ -64,7 +64,7 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
 
     private static Rank rankFromOption(String value) {
         Rank rank = SerializerUtil.rankFromString(value);
-        if (rank == null && value != null && !"none".equals(value)) {
+        if (rank == null && value != null) {
             throw new IllegalArgumentException("unsupported card " + value);
         }
         return rank;
