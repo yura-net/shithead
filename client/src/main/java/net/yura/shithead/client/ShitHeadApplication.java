@@ -185,7 +185,8 @@ public class ShitHeadApplication extends Application implements ActionListener {
                     "Version: " + getVersionString(),
                     "\u00a9 Copyright 2026 yura.net \ud83c\uddfa\ud83c\udde6",
                     "https://github.com/yura-net/shithead",
-                    "license: GNU General Public License 3.0"}, properties.getProperty("about.title"), OptionPane.INFORMATION_MESSAGE);
+                    "license: GNU General Public License 3.0",
+                    "Screen: " + System.getProperty("display.size")}, properties.getProperty("about.title"), OptionPane.INFORMATION_MESSAGE);
         }
         else if ("banner".equals(actionCommand)) {
             Application.openURL("https://silverstreetgames.co.uk");

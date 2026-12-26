@@ -4,14 +4,11 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 import net.yura.lobby.mini.GameRenderer;
+import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Icon;
 import net.yura.cardsengine.Card;
 import net.yura.mobile.gui.layout.XULLoader;
 import javax.microedition.lcdui.Image;
-import net.yura.mobile.gui.Application;
-
-
-
 
 public class CardImageManager {
 
@@ -22,11 +19,20 @@ public class CardImageManager {
 
     static {
         String size = System.getProperty("display.size");
+        int smallestSize = Math.min(DesktopPane.getDesktopPane().getWidth(), DesktopPane.getDesktopPane().getHeight());
+
         if ("large".equals(size) || "xlarge".equals(size)) {
-            cardWidth = XULLoader.adjustSizeToDensity(65);
-            cardHeight = XULLoader.adjustSizeToDensity(120);
+            // notes, tablets and laptops
+            cardWidth = XULLoader.adjustSizeToDensity(65); // actual width of images
+            cardHeight = XULLoader.adjustSizeToDensity(120); // actual height of images
+        }
+        else if (smallestSize > XULLoader.adjustSizeToDensity(400)) {
+            // large phones iPhone 16 Pro+
+            cardWidth = XULLoader.adjustSizeToDensity(49); // 0.75 * 65 = 48.75
+            cardHeight = XULLoader.adjustSizeToDensity(90); // 0.75 * 120 = 90
         }
         else {
+            // normal phones e.g. iPhone SE (1st gen)
             cardWidth = XULLoader.adjustSizeToDensity(44); // 44 is the SMALLEST to touch target according to apple
             cardHeight = XULLoader.adjustSizeToDensity(80); // 80
         }
