@@ -61,8 +61,10 @@ class ShitheadGameTest {
     }
 
     @Test
-    void testNewDeckNeedsAtLeastOneDeck() {
+    void testNewDeckNumberOfDecksLimits() {
         assertThrows(IllegalArgumentException.class, () -> ShitheadGame.newDeck(0, null));
+        assertEquals(5200, ShitheadGame.newDeck(100, null).getCards().size());
+        assertThrows(IllegalArgumentException.class, () -> ShitheadGame.newDeck(101, null));
     }
 
     @BeforeEach
