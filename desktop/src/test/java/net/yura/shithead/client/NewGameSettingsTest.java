@@ -100,20 +100,22 @@ class NewGameSettingsTest {
     }
 
     @Test
-    void startGameOptionsDoNotIncludeNone() {
+    void startGameOptionsDoNotIncludeDefaults() {
         XULLoader loader = ShitHeadApplication.openNewGameScreen(startApplication(), false, l -> { });
 
+        loader.find("numDecks").setValue(2);
         Map<String, String> expected = new HashMap<>();
-        expected.put("numDecks", "1");
+        expected.put("numDecks", "2");
         expected.put("goLow", "7");
         expected.put("invisible", "8");
         expected.put("reverse", "K");
         assertEquals(expected, SerializerUtil.optionsFromJson(MiniLobbyShithead.getStartGameOptions(loader)));
 
+        loader.find("numDecks").setValue(1);
         selectKey((ComboBox) loader.find("goLow"), "none");
         selectKey((ComboBox) loader.find("invisible"), "none");
         selectKey((ComboBox) loader.find("reverse"), "none");
-        assertEquals("{\"numDecks\":1}", MiniLobbyShithead.getStartGameOptions(loader));
+        assertEquals("{}", MiniLobbyShithead.getStartGameOptions(loader));
     }
 
     private static Properties startApplication() {

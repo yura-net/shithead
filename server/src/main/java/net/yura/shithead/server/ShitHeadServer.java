@@ -224,18 +224,16 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
     }
 
     /**
-     * 1.0.0 does not know about any start game options, support for them was added in 1.1.0,
-     * so it can only join games with 1 deck, no jokers and no special rules
+     * 1.0.0 does not know about any start game options, support for them was added in 1.1.0
      * the client version is the app name and the version, e.g. "AndroidShithead 1.0.0"
      * @throws IllegalArgumentException if there are unsupported options,
      * the lobby calls this before creating a game, so this stops the game from being created
      */
     @Override
     public boolean isSupportedClient(LobbySession lobbySession) {
-        ShitheadGame newGame = newGame(Arrays.asList("player1", "player2"), startGameOptions);
+        newGame(Arrays.asList("player1", "player2"), startGameOptions);
         // TODO if new options are added, make sure client supports them before returning true
-        return !lobbySession.getClientVersion().endsWith(" 1.0.0") ||
-                (newGame.getGoLow() == null && newGame.getInvisible() == null && newGame.getReverseRank() == null && newGame.getDeck().getCards().size() == 52);
+        return !lobbySession.getClientVersion().endsWith(" 1.0.0") || SerializerUtil.optionsFromJson(startGameOptions).isEmpty();
     }
 
     // old method

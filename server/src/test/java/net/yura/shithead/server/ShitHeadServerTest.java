@@ -167,14 +167,14 @@ public class ShitHeadServerTest {
     @Test
     public void testOldClientCanJoinGameWithDefaultOptions() {
         // this is what 1.1.0 sends for 1 deck and all the rules set to none, see NewGameSettingsTest
-        assertTrue(isSupportedClient("AndroidShithead", "1.0.0", "{\"numDecks\":1}"));
+        assertTrue(isSupportedClient("AndroidShithead", "1.0.0", "{}"));
 
         for (String options : Arrays.asList(
                 "{\"numDecks\":2}",
-                "{\"numDecks\":1,\"goLow\":\"7\"}",
-                "{\"numDecks\":1,\"invisible\":\"8\"}",
-                "{\"numDecks\":1,\"reverse\":\"K\"}",
-                "{\"numDecks\":1,\"reverse\":\"joker\"}")) {
+                "{\"goLow\":\"7\"}",
+                "{\"invisible\":\"8\"}",
+                "{\"reverse\":\"K\"}",
+                "{\"reverse\":\"joker\"}")) {
             assertFalse(isSupportedClient("AndroidShithead", "1.0.0", options), options);
         }
     }

@@ -29,7 +29,6 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Hashtable;
 import java.util.List;
 import java.util.Map;
@@ -102,12 +101,13 @@ public class MiniLobbyShithead implements MiniLobbyGame {
     }
 
     /**
-     * @return the options json to send to the server, rules that are set to none are left out
+     * @return the options json to send to the server, 1 deck and rules that are set to none are left out, as they are the default,
+     * so 1.0.0 clients, that do not support any options, can join a game with only default values
      */
     static String getStartGameOptions(XULLoader loader) {
         Hashtable formData = loader.getFormData();
         formData.keySet().retainAll(Arrays.asList("goLow", "invisible", "reverse", "numDecks"));
-        formData.values().removeAll(Collections.singleton("none"));
+        formData.values().removeAll(Arrays.asList(1, "none"));
         return SerializerUtil.optionsToJson(formData);
     }
 
