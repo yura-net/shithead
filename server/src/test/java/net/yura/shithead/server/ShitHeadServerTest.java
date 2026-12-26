@@ -1,5 +1,6 @@
 package net.yura.shithead.server;
 
+import net.yura.lobby.server.LobbySession;
 import net.yura.lobby.server.ServerGameListener;
 import net.yura.cardsengine.Card;
 import net.yura.cardsengine.Rank;
@@ -145,6 +146,26 @@ public class ShitHeadServerTest {
         assertTrue(server.game.isSevenGoLow());
         assertEquals(Rank.EIGHT, server.game.getInvisibleRank());
         assertEquals(Rank.KING, server.game.getReverseRank());
+    }
+
+    @Test
+    public void testOldClientIsOnlySupportedWithoutStartGameOptions() {
+        String options = "{\"numDecks\":1,\"sevenGoLow\":true,\"invisibleRank\":\"8\",\"reverse\":\"K\"}";
+        for (String app : Arrays.asList("AndroidShithead", "iOSShithead", "DesktopShithead")) {
+            assertTrue(isSupportedClient(app, "1.0.0", null));
+            assertTrue(isSupportedClient(app, "1.0.0", "blank")); // this is what 1.0.0 creates games with
+            assertFalse(isSupportedClient(app, "1.0.0", options));
+            assertTrue(isSupportedClient(app, "1.1.0", "blank"));
+            assertTrue(isSupportedClient(app, "1.1.0", options));
+        }
+    }
+
+    private static boolean isSupportedClient(String appName, String appVersion, String options) {
+        ShitHeadServer server = new ShitHeadServer();
+        server.setOptions(options);
+        LobbySession session = new LobbySession();
+        session.setClientInfo(appName + " " + appVersion, null, null);
+        return server.isSupportedClient(session);
     }
 
     /**
