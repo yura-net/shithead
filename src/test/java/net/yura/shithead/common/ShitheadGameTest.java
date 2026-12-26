@@ -60,6 +60,11 @@ class ShitheadGameTest {
         }
     }
 
+    @Test
+    void testNewDeckNeedsAtLeastOneDeck() {
+        assertThrows(IllegalArgumentException.class, () -> ShitheadGame.newDeck(0, null));
+    }
+
     @BeforeEach
     void setUp() {
         // an empty deck to prevent hand refilling, which would break the tests

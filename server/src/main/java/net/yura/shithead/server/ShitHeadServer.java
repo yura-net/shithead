@@ -54,9 +54,6 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
             throw new IllegalArgumentException("unsupported option in " + startGameOptions);
         }
         int numDecks = options.containsKey("numDecks") ? Integer.parseInt(options.get("numDecks")) : 1;
-        if (numDecks < 1 || numDecks > 4) {
-            throw new IllegalArgumentException("unsupported numDecks " + numDecks);
-        }
         String reverse = options.get("reverse");
         ShitheadGame game = new ShitheadGame(players, ShitheadGame.newDeck(numDecks, reverse));
         game.setGoLow(rankFromOption(options.get("goLow")));

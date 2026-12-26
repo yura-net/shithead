@@ -34,8 +34,12 @@ public class ShitheadGame {
      * @param reverse the reverse card option, {@link #REVERSE_JOKER}, a rank e.g. "8", or null or "none",
      * if it is {@link #REVERSE_JOKER} then {@link #JOKERS_PER_DECK} jokers are added to each deck
      * @return the deck for a new game, {@link #deal()} shuffles it
+     * @throws IllegalArgumentException if there is not at least 1 deck
      */
     public static Deck newDeck(int numDecks, String reverse) {
+        if (numDecks < 1) {
+            throw new IllegalArgumentException("can not play with " + numDecks + " decks");
+        }
         return new Deck(numDecks, REVERSE_JOKER.equals(reverse) ? JOKERS_PER_DECK : 0);
     }
 

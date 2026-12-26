@@ -132,6 +132,7 @@ public class ShitHeadServerTest {
     public void testStartGameUsesTheDeckFromTheOptions() {
         assertStartGameDeck("{}", 52, 0);
         assertStartGameDeck("{\"numDecks\":\"2\"}", 104, 0);
+        assertStartGameDeck("{\"numDecks\":\"5\"}", 260, 0);
         assertStartGameDeck("{\"numDecks\":\"2\",\"reverse\":\"8\"}", 104, 0);
         assertStartGameDeck("{\"reverse\":\"joker\"}", 54, 2);
         assertStartGameDeck("{\"numDecks\":\"3\",\"reverse\":\"joker\"}", 162, 6);
@@ -169,7 +170,6 @@ public class ShitHeadServerTest {
                 "{\"invisible\":\"10\"}",
                 "{\"reverse\":\"foo\"}",
                 "{\"numDecks\":0}",
-                "{\"numDecks\":5}",
                 "{\"numDecks\":\"foo\"}",
                 "{\"goLow\":\"8\",\"invisible\":\"8\"}",
                 "not json")) {
