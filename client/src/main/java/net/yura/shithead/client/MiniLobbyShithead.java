@@ -101,7 +101,8 @@ public class MiniLobbyShithead implements MiniLobbyGame {
      * so 1.0.0 clients, that do not support any options, can join a game with only default values
      */
     static String getStartGameOptions(Hashtable formData) {
-        formData.keySet().retainAll(Arrays.asList(SerializerUtil.OPTION_GO_LOW, SerializerUtil.OPTION_INVISIBLE, SerializerUtil.OPTION_REVERSE, SerializerUtil.OPTION_NUM_DECKS));
+        formData.keySet().retainAll(Arrays.asList(SerializerUtil.OPTION_GO_LOW, SerializerUtil.OPTION_INVISIBLE,
+                SerializerUtil.OPTION_REVERSE, SerializerUtil.OPTION_NUM_DECKS));
         formData.values().removeAll(Collections.singleton("none"));
         if (formData.get(SerializerUtil.OPTION_NUM_DECKS).equals(1)) {
             formData.remove(SerializerUtil.OPTION_NUM_DECKS);

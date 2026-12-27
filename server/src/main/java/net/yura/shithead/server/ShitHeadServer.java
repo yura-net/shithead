@@ -32,7 +32,8 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
     @Override
     public void startGame(String[] players) {
         Map<String, String> options = SerializerUtil.optionsFromJson(startGameOptions);
-        if (!Arrays.asList(SerializerUtil.OPTION_NUM_DECKS, SerializerUtil.OPTION_GO_LOW, SerializerUtil.OPTION_INVISIBLE, SerializerUtil.OPTION_REVERSE).containsAll(options.keySet())) {
+        if (!Arrays.asList(SerializerUtil.OPTION_NUM_DECKS, SerializerUtil.OPTION_GO_LOW,
+                SerializerUtil.OPTION_INVISIBLE, SerializerUtil.OPTION_REVERSE).containsAll(options.keySet())) {
             throw new IllegalArgumentException("unsupported option in " + startGameOptions);
         }
         int numDecks = options.containsKey(SerializerUtil.OPTION_NUM_DECKS) ? Integer.parseInt(options.get(SerializerUtil.OPTION_NUM_DECKS)) : 1;
