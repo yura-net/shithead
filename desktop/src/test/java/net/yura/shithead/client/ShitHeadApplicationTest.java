@@ -32,6 +32,9 @@ class ShitHeadApplicationTest {
 
     public static class TestApp extends ShitHeadApplication {
         @Override
+        protected void initGrasshopper() { }
+
+        @Override
         protected void setupTheme(DesktopPane dp) {
             try {
                 // font looks different on different OSs, we use a bitmap font so it looks the same everywhere
