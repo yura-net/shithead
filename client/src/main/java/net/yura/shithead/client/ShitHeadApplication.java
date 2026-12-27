@@ -69,6 +69,13 @@ public class ShitHeadApplication extends Application implements ActionListener {
     Game pendingOpenGame;
 
     public ShitHeadApplication() {
+        initGrasshopper();
+    }
+
+    /**
+     * takes over the logging of the whole JVM, so should only be called once, the tests override this as they start the app many times
+     */
+    protected void initGrasshopper() {
         try {
             String product;
             if (Application.getPlatform() == Application.PLATFORM_IOS) {
