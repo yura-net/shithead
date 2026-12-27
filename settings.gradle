@@ -1,4 +1,8 @@
 rootProject.name = "shithead"
 
-include ':server', ':client', ':desktop', ':ios', ':android'
+include ':server', ':client', ':desktop'
 
+// the android gradle plugin needs java 17, and the ios one 11, but the lobby server box builds with java 1.8
+if (JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_17)) {
+    include ':ios', ':android'
+}
