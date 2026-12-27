@@ -41,13 +41,10 @@ public class AutoPlay {
         if (rank == Rank.ACE) {
             return 16;
         }
-        if (rank == Rank.TWO) {
-            return 15;
-        }
         // do not start a pile with the go low card (e.g. 7) if we have another normal card to play.
         // starting with it is a slightly better move, as the next player often has to pick it up, but then they start a pile with it too,
         // so if everyone does this the same few cards go around forever, not doing it halves the number of games that never end
-        if (rank.equals(game.getGoLow()) && game.getTopCard() == null) {
+        if (rank == Rank.TWO || (rank.equals(game.getGoLow()) && game.getTopCard() == null)) {
             return 15;
         }
         return AcesHighCardComparator.getRankValue(rank);
