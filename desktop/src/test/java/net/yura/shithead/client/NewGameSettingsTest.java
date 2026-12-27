@@ -113,8 +113,8 @@ class NewGameSettingsTest {
         MiniLobbyShithead lobbyGame = new MiniLobbyShithead(startApplication());
 
         assertEquals("", lobbyGame.getGameDescription(new Game("test game", "{}", 2, 60)));
-        assertEquals("7 Go Low, 8 Invisible, K Reverse", lobbyGame.getGameDescription(
-                new Game("test game", "{\"goLow\":\"7\",\"invisible\":\"8\",\"reverse\":\"K\"}", 2, 60)));
+        assertEquals("2 Decks, 7 Go Low, 8 Invisible, K Reverse", lobbyGame.getGameDescription(
+                new Game("test game", "{\"numDecks\":2,\"goLow\":\"7\",\"invisible\":\"8\",\"reverse\":\"K\"}", 2, 60)));
         assertEquals("Joker Go Low, Joker Invisible", lobbyGame.getGameDescription(
                 new Game("test game", "{\"goLow\":\"joker\",\"invisible\":\"joker\"}", 2, 60)));
         assertEquals("7 Go Low, Joker Reverse, wildThing=K, invisible=ghost", lobbyGame.getGameDescription(
