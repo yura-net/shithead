@@ -351,6 +351,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
             if (singlePlayer) {
                 gameSetupLoader.find("gamenameLabel").setVisible(false);
                 gameSetupLoader.find("gamename").setVisible(false);
+                gameSetupLoader.find("onlineSeparator").setVisible(false);
                 gameSetupLoader.find("timeoutLabel").setVisible(false);
                 gameSetupLoader.find("TimeoutValue").setVisible(false);
                 gameSetupLoader.find("private").setVisible(false);
@@ -361,7 +362,6 @@ public class ShitHeadApplication extends Application implements ActionListener {
             loadSettings(gameSetupLoader, settingsName);
 
             Frame dialog = (Frame)gameSetupLoader.getRoot();
-            dialog.pack();
             dialog.setLocationRelativeTo(null);
             dialog.setVisible(true);
         }
