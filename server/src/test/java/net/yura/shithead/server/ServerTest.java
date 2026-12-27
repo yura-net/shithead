@@ -142,6 +142,7 @@ public class ServerTest {
         assertEquals(clients.length, game.getMaxPlayers());
         gameId = game.getId();
 
+        // the creator (client 0) is already in the game, so only the other clients need to join
         for (int i = 1; i < clients.length; i++) {
             LobbyClient clientMock = clients[i].clientMock;
 
