@@ -42,19 +42,19 @@ public class ShitheadGameIntegrationTest {
             int initialWastePileSize = game.getWastePile().size();
 
             // --- Player Logic: Find a valid card to play ---
-            // The AI finds the best card from hand or up-cards.
-            Card cardToPlay = AutoPlay.findBestVisibleCard(game);
+            // The AI finds the best cards from hand or up-cards.
+            List<Card> cardsToPlay = AutoPlay.findBestVisibleCards(game);
 
-            if (cardToPlay != null) {
+            if (!cardsToPlay.isEmpty()) {
                 // --- Action: Play a valid card ---
-                game.playCards(Collections.singletonList(cardToPlay));
+                game.playCards(cardsToPlay);
 
                 // --- Verification: Check game state after playing ---
                 if (game.getWastePile().isEmpty()) { // Pile was burned
                     assertEquals(0, game.getWastePile().size(), "Waste pile should be burned.");
                     assertEquals(currentPlayer, game.getCurrentPlayer(), "Player should get another turn after a burn.");
                 } else {
-                    assertEquals(initialWastePileSize + 1, game.getWastePile().size(), "Waste pile should increase by one.");
+                    assertEquals(initialWastePileSize + cardsToPlay.size(), game.getWastePile().size(), "Waste pile should increase by the cards played.");
                     assertEquals(otherPlayer, game.getCurrentPlayer(), "Turn should advance to the next player.");
                 }
             } else {

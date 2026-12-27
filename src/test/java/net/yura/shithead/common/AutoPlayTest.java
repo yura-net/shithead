@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -212,5 +213,66 @@ public class AutoPlayTest {
         // nothing else left to keep, so play both, holding one back can make players pass them back and forth forever
         player.getHand().remove(four);
         assertEquals(Arrays.asList(aceOfSpades, aceOfClubs), AutoPlay.findBestVisibleCards(game));
+    }
+
+    @Test
+    public void testFindBestVisibleCardsKeepsBestCardsForLast() {
+        ShitheadGame game = newGame("KH");
+        game.setInvisible(Rank.EIGHT);
+        List<Card> hand = game.getCurrentPlayer().getHand();
+        hand.addAll(cards("XC", "8C", "AC", "2C", "KC"));
+
+        for (String expected : Arrays.asList("KC", "2C", "AC", "8C", "XC")) {
+            assertEquals(cards(expected), AutoPlay.findBestVisibleCards(game));
+            hand.removeAll(cards(expected));
+        }
+    }
+
+    @Test
+    public void testFindBestVisibleCardsBurnsPileWithFourOfAKind() {
+        ShitheadGame game = newGame("3H", "QH", "QS");
+        game.getCurrentPlayer().getHand().addAll(cards("QC", "KC", "QD"));
+        assertEquals(cards("QC", "QD"), AutoPlay.findBestVisibleCards(game));
+
+        // even with cards we would normally keep
+        game = newGame("2H", "2S", "2D");
+        game.getCurrentPlayer().getHand().addAll(cards("3C", "2C"));
+        assertEquals(cards("2C"), AutoPlay.findBestVisibleCards(game));
+
+        // not enough to burn
+        game = newGame("2S", "2D");
+        game.getCurrentPlayer().getHand().addAll(cards("3C", "2C"));
+        assertEquals(cards("3C"), AutoPlay.findBestVisibleCards(game));
+    }
+
+    @Test
+    public void testFindBestVisibleCardsDoesNotStartPileWithGoLow() {
+        ShitheadGame game = newGame();
+        game.setGoLow(Rank.SEVEN);
+        game.getCurrentPlayer().getHand().addAll(cards("7C", "KC"));
+        assertEquals(cards("KC"), AutoPlay.findBestVisibleCards(game));
+
+        game.setWastePile(new ArrayList<>(cards("4H")));
+        assertEquals(cards("7C"), AutoPlay.findBestVisibleCards(game));
+    }
+
+    @Test
+    public void testFindBestVisibleCardsPlaysAllAcesOnAnAce() {
+        ShitheadGame game = newGame("AH");
+        game.getCurrentPlayer().getHand().addAll(cards("AS", "AC", "4C"));
+        assertEquals(cards("AS", "AC"), AutoPlay.findBestVisibleCards(game));
+    }
+
+    private static ShitheadGame newGame(String... wastePile) {
+        ShitheadGame game = new ShitheadGame(Arrays.asList("player1", "player2"));
+        game.playerReady(game.getPlayers().get(0));
+        game.playerReady(game.getPlayers().get(1));
+        game.setCurrentPlayer(0);
+        game.setWastePile(new ArrayList<>(cards(wastePile)));
+        return game;
+    }
+
+    private static List<Card> cards(String... cards) {
+        return Arrays.stream(cards).map(Card::valueOf).collect(Collectors.toList());
     }
 }

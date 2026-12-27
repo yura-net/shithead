@@ -15,23 +15,48 @@ import net.yura.shithead.uicomponents.CardImageManager;
 import net.yura.shithead.uicomponents.CardLocation;
 import net.yura.shithead.uicomponents.GameView;
 import net.yura.shithead.uicomponents.UICard;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import java.awt.EventQueue;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.Collections;
 import java.util.List;
 import java.util.Vector;
 import java.util.logging.Handler;
 import java.util.logging.Level;
 import java.util.logging.LogRecord;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GameUIPlayTest {
+
+    /**
+     * the app keeps the last used game settings in the home dir, so without this the test would overwrite your own settings
+     */
+    @TempDir
+    File tempHome;
+
+    String userHome;
+
+    @BeforeEach
+    void setUserHome() {
+        userHome = System.getProperty("user.home");
+        System.setProperty("user.home", tempHome.getPath());
+    }
+
+    @AfterEach
+    void restoreUserHome() {
+        System.setProperty("user.home", userHome);
+    }
 
     /**
      * if this fails, the game at the start, every mutation command and the game at the end are in the failure message
@@ -39,12 +64,20 @@ class GameUIPlayTest {
      */
     @Test
     public void playGameToEnd() throws Exception {
+        // without special cards the AI does not get stuck playing the same cards forever
+        File gameDir = new File(tempHome, ".shithead");
+        gameDir.mkdir();
+        Files.write(new File(gameDir, ShitHeadApplication.SINGLE_PLAYER_SETTINGS).toPath(),
+                "{\"goLow\":\"none\",\"invisible\":\"none\",\"reverse\":\"none\"}".getBytes(StandardCharsets.UTF_8));
         HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
         await().until(() -> RemoteTest.clickText("Single Player"));
         ShitHeadApplication app = (ShitHeadApplication) Application.getInstance();
         app.aiTurnDelay = 0;
         assertTrue(RemoteTest.clickText("Create"));
         ShitheadGame game = app.singlePlayerGame;
+        assertNull(game.getGoLow());
+        assertNull(game.getInvisible());
+        assertNull(game.getReverseRank());
         Player me = game.getPlayer(ShitHeadApplication.SINGLE_PLAYER_NAME);
         GameView gameView = findGameView(DesktopPane.getDesktopPane().getSelectedFrame());
         String startState = SerializerUtil.toJSON(game, null);
@@ -76,8 +109,9 @@ class GameUIPlayTest {
                 for (int i = 0; i < 200; i++) {
                     gameView.animate();
                 }
-                UICard card = cardToClick(game, gameView, me);
-                gameView.processMouseEvent(DesktopPane.RELEASED, card.getX() + CardImageManager.cardWidth / 2, card.getY() + 1, null);
+                for (UICard card : cardsToClick(game, gameView, me)) {
+                    gameView.processMouseEvent(DesktopPane.RELEASED, card.getX() + CardImageManager.cardWidth / 2, card.getY() + 1, null);
+                }
                 if (!gameView.getSelectedCards().isEmpty()) {
                     assertTrue(RemoteTest.clickText("Play"));
                 }
@@ -121,16 +155,16 @@ class GameUIPlayTest {
         return null;
     }
 
-    private static UICard cardToClick(ShitheadGame game, GameView gameView, Player me) {
+    private static List<UICard> cardsToClick(ShitheadGame game, GameView gameView, Player me) {
         List<UICard> myCards = gameView.getPlayerHand(me.getName()).getUiCards();
         if (me.getHand().isEmpty() && me.getUpcards().isEmpty()) {
-            return myCards.get(0);
+            return myCards.subList(0, 1);
         }
         List<Card> best = AutoPlay.findBestVisibleCards(game);
         if (!best.isEmpty()) {
-            return myCards.stream().filter(c -> best.get(0).equals(c.getCard())).findFirst().get();
+            return myCards.stream().filter(c -> best.contains(c.getCard())).collect(Collectors.toList());
         }
         CardLocation pile = game.getDeck().getCards().isEmpty() ? CardLocation.WASTE : CardLocation.DECK;
-        return gameView.getDeckAndWasteCards().stream().filter(c -> c.getLocation() == pile).reduce((a, b) -> b).get();
+        return Collections.singletonList(gameView.getDeckAndWasteCards().stream().filter(c -> c.getLocation() == pile).reduce((a, b) -> b).get());
     }
 }
