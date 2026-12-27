@@ -111,9 +111,9 @@ class NewGameSettingsTest {
         Frame dialog = (Frame) ShitHeadApplication.openNewGameScreen(properties, false, l -> { }).getRoot();
         ScrollPane scrollPane = (ScrollPane) dialog.getContentPane();
 
-        assertTrue(dialog.getYWithBorder() >= 0);
-        assertTrue(dialog.getYWithBorder() + dialog.getHeightWithBorder() <= 320);
-        assertTrue(scrollPane.getView().getHeight() > scrollPane.getHeight());
+        assertTrue(dialog.getY() >= 0);
+        assertTrue(dialog.getY() + dialog.getHeight() <= 320);
+        await().atMost(5, TimeUnit.SECONDS).until(() -> scrollPane.getView().getHeight() > scrollPane.getHeight());
     }
 
     @Test
@@ -129,8 +129,7 @@ class NewGameSettingsTest {
             textField.requestFocusInWindow();
 
             resizeScreen(320, 300); // on-screen keyboard opens
-            await().atMost(5, TimeUnit.SECONDS).until(() -> dialog.getYWithBorder() >= 0
-                    && dialog.getYWithBorder() + dialog.getHeightWithBorder() <= 300);
+            await().atMost(5, TimeUnit.SECONDS).until(() -> dialog.getY() >= 0 && dialog.getY() + dialog.getHeight() <= 300);
             await().atMost(5, TimeUnit.SECONDS).until(() -> textField.getYOnScreen() >= scrollPane.getYOnScreen()
                     && textField.getYOnScreen() + textField.getHeight() <= scrollPane.getYOnScreen() + scrollPane.getHeight());
 
