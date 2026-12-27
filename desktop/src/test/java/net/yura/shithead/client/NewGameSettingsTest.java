@@ -106,16 +106,34 @@ class NewGameSettingsTest {
     @Test
     void newGameScreenScrollsWhenScreenIsHorizontal() {
         Properties properties = startApplication();
-        screen.setSize(560, 320);
-        screen.repaint();
-        await().atMost(5, TimeUnit.SECONDS).until(() -> DesktopPane.getDesktopPane().getHeight() == 320);
+        resizeScreen(560, 320);
 
         Frame dialog = (Frame) ShitHeadApplication.openNewGameScreen(properties, false, l -> { }).getRoot();
         ScrollPane scrollPane = (ScrollPane) dialog.getContentPane();
 
-        assertTrue(dialog.getYWithBorder() >= 0);
-        assertTrue(dialog.getYWithBorder() + dialog.getHeightWithBorder() <= 320);
-        assertTrue(scrollPane.getView().getHeight() > scrollPane.getHeight());
+        await().atMost(5, TimeUnit.SECONDS).until(() -> isInside(scrollPane, 0, 320)
+                && scrollPane.getView().getHeight() > scrollPane.getHeight());
+    }
+
+    @Test
+    void newGameScreenShrinksWhenKeyboardOpens() {
+        XULLoader loader = ShitHeadApplication.openNewGameScreen(startApplication(), false, l -> { });
+        Frame dialog = (Frame) loader.getRoot();
+        ScrollPane scrollPane = (ScrollPane) dialog.getContentPane();
+        int fullHeight = dialog.getHeight();
+
+        for (String name : new String[] {"gamename", "password"}) {
+            TextComponent textField = (TextComponent) loader.find(name);
+            textField.setFocusable(true);
+            textField.requestFocusInWindow();
+
+            resizeScreen(320, 300); // on-screen keyboard opens
+            await().atMost(5, TimeUnit.SECONDS).until(() -> isInside(scrollPane, 0, 300)
+                    && isInside(textField, scrollPane.getYOnScreen(), scrollPane.getHeight()));
+
+            resizeScreen(320, 560); // on-screen keyboard closes
+            await().atMost(5, TimeUnit.SECONDS).until(() -> dialog.getHeight() == fullHeight);
+        }
     }
 
     @Test
@@ -156,6 +174,16 @@ class NewGameSettingsTest {
         formData.put("private", false);
         formData.put("password", "");
         return MiniLobbyShithead.getStartGameOptions(formData);
+    }
+
+    private static boolean isInside(net.yura.mobile.gui.components.Component component, int y, int height) {
+        return component.getHeight() > 0 && component.getYOnScreen() >= y && component.getYOnScreen() + component.getHeight() <= y + height;
+    }
+
+    private void resizeScreen(int width, int height) {
+        screen.setSize(width, height);
+        screen.repaint();
+        await().atMost(5, TimeUnit.SECONDS).until(() -> DesktopPane.getDesktopPane().getHeight() == height);
     }
 
     private Properties startApplication() {
