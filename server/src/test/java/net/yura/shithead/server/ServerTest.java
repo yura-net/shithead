@@ -21,8 +21,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.mockito.verification.VerificationWithTimeout;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -108,17 +108,15 @@ public class ServerTest {
     }
 
     private int gameId;
-    private List<MockClient> gameClients;
 
     @AfterEach
     public void deleteGame() {
         // delete the game so games do not pile up between tests and hit the lobby max games per player limit
         // a moderator deletes it as players leaving at the same time can corrupt messages, as MemoryDatabase shares one Game object between threads
         moderator.connection.delGame(gameId);
-        for (MockClient client : gameClients) {
-            verify(client.clientMock, TIMEOUT).removeGame(gameId);
-        }
-        clearInvocations(mockClient1.clientMock, mockClient2.clientMock, moderator.clientMock);
+        verify(mockClient1.clientMock, TIMEOUT).removeGame(gameId);
+        verify(mockClient2.clientMock, TIMEOUT).removeGame(gameId);
+        clearInvocations(mockClient1.clientMock, mockClient2.clientMock);
     }
 
     public int bothPlayersJoinGame() {
@@ -126,7 +124,6 @@ public class ServerTest {
     }
 
     private int playersJoinGame(String options, MockClient... clients) {
-        gameClients = Arrays.asList(clients);
         MockClient creator = clients[0];
 
         // player 1 register for updates
@@ -175,23 +172,27 @@ public class ServerTest {
     @Test
     public void test3PlayersPlayGameWithDefaultRules() {
         // the reverse rule only makes a difference with more than 2 players
-        int id = playersJoinGame("{\"numDecks\":1,\"goLow\":\"7\",\"invisible\":\"8\",\"reverse\":\"K\"}", mockClient1, mockClient2, moderator);
+        MockClient mockClient3 = moderator;
+        MockClient[] clients = {mockClient1, mockClient2, mockClient3};
+        int id = playersJoinGame("{\"numDecks\":1,\"goLow\":\"7\",\"invisible\":\"8\",\"reverse\":\"K\"}", clients);
         assertEquals(Rank.SEVEN, mockClient1.game.getGoLow());
         assertEquals(Rank.EIGHT, mockClient1.game.getInvisible());
         assertEquals(Rank.KING, mockClient1.game.getReverseRank());
 
-        for (MockClient client : gameClients) {
-            sendGameMessage(client, id, "ready " + CommandParser.encodePlayerName(client.username));
+        for (MockClient client : clients) {
+            sendGameMessage(client, id, "ready " + CommandParser.encodePlayerName(client.username)); // this only updates client 1 and 2
+            mockClient3.mutateGame(messageForGame(mockClient3.clientMock, id));
         }
 
         // enough turns to use up the deck, but not enough to finish the game
         for (int turn = 0; turn < 40; turn++) {
             String whosTurn = mockClient1.game.getCurrentPlayer().getName();
-            MockClient client = gameClients.stream().filter(c -> c.username.equals(whosTurn)).findFirst().get();
+            MockClient client = Stream.of(clients).filter(c -> c.username.equals(whosTurn)).findFirst().get();
             sendGameMessage(client, id, AutoPlay.getValidGameCommand(client.game));
+            mockClient3.mutateGame(messageForGame(mockClient3.clientMock, id));
         }
 
-        for (MockClient client : gameClients) {
+        for (MockClient client : clients) {
             String clientGame = SerializerUtil.toJSON(client.game, client.username);
             // opening the game again gets a new copy from the server
             client.connection.closeGame(id);
@@ -387,10 +388,12 @@ public class ServerTest {
     }
 
     private void applyGameMessages(int id, int expectedCount) {
-        for (MockClient client : gameClients) {
-            for (Object mutation : messageForGame(client.clientMock, id, expectedCount)) {
-                client.mutateGame(mutation);
-            }
+        List<Object> mutations1 = messageForGame(mockClient1.clientMock, id, expectedCount);
+        List<Object> mutations2 = messageForGame(mockClient2.clientMock, id, expectedCount);
+
+        for (int i = 0; i < expectedCount; i++) {
+            mockClient1.mutateGame(mutations1.get(i));
+            mockClient2.mutateGame(mutations2.get(i));
         }
     }
 
