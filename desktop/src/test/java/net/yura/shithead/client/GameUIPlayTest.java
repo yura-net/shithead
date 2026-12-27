@@ -105,16 +105,7 @@ class GameUIPlayTest {
                 if (game.isFinished()) {
                     break;
                 }
-                EventQueue.invokeAndWait(gameView::doLayout); // the UI thread can be doing a layout at the same time
-                for (int i = 0; i < 200; i++) {
-                    gameView.animate();
-                }
-                for (UICard card : cardsToClick(game, gameView, me)) {
-                    gameView.processMouseEvent(DesktopPane.RELEASED, card.getX() + CardImageManager.cardWidth / 2, card.getY() + 1, null);
-                }
-                if (!gameView.getSelectedCards().isEmpty()) {
-                    assertTrue(RemoteTest.clickText("Play"));
-                }
+                playMyTurn(game, gameView, me);
             }
             assertTrue(game.isFinished(), "game not finished after 200 turns");
         }
@@ -140,7 +131,23 @@ class GameUIPlayTest {
         assertEquals(SerializerUtil.toJSON(game, null), SerializerUtil.toJSON(replay, null));
     }
 
-    private static GameView findGameView(Component comp) {
+    /**
+     * clicks on the cards on screen, the same as a real player would
+     */
+    static void playMyTurn(ShitheadGame game, GameView gameView, Player me) throws Exception {
+        EventQueue.invokeAndWait(gameView::doLayout); // the UI thread can be doing a layout at the same time
+        for (int i = 0; i < 200; i++) {
+            gameView.animate();
+        }
+        for (UICard card : cardsToClick(game, gameView, me)) {
+            gameView.processMouseEvent(DesktopPane.RELEASED, card.getX() + CardImageManager.cardWidth / 2, card.getY() + 1, null);
+        }
+        if (!gameView.getSelectedCards().isEmpty()) {
+            assertTrue(RemoteTest.clickText("Play"));
+        }
+    }
+
+    static GameView findGameView(Component comp) {
         if (comp instanceof GameView) {
             return (GameView) comp;
         }
