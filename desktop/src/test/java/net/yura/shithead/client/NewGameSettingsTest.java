@@ -1,5 +1,6 @@
 package net.yura.shithead.client;
 
+import net.yura.lobby.model.Game;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.components.Button;
 import net.yura.mobile.gui.components.ComboBox;
@@ -105,6 +106,17 @@ class NewGameSettingsTest {
         assertEquals("{\"goLow\":\"7\"}", getStartGameOptions(1, "7", "none", "none"));
         assertEquals("{\"invisible\":\"8\"}", getStartGameOptions(1, "none", "8", "none"));
         assertEquals("{\"reverse\":\"joker\"}", getStartGameOptions(1, "none", "none", "joker"));
+    }
+
+    @Test
+    void gameDescriptionIncludesUnrecognisedOptionsAsIs() {
+        MiniLobbyShithead lobbyGame = new MiniLobbyShithead(startApplication());
+
+        assertEquals("", lobbyGame.getGameDescription(new Game("test game", "{}", 2, 60)));
+        assertEquals("7 Go Low, 8 Invisible, K Reverse", lobbyGame.getGameDescription(
+                new Game("test game", "{\"goLow\":\"7\",\"invisible\":\"8\",\"reverse\":\"K\"}", 2, 60)));
+        assertEquals("7 Go Low, Joker Reverse, wildThing=K, invisible=joker", lobbyGame.getGameDescription(
+                new Game("test game", "{\"wildThing\":\"K\",\"goLow\":\"7\",\"invisible\":\"joker\",\"reverse\":\"joker\"}", 2, 60)));
     }
 
     /**

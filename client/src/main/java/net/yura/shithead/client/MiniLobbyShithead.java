@@ -85,19 +85,25 @@ public class MiniLobbyShithead implements MiniLobbyGame {
         Rank goLow = SerializerUtil.rankFromString(options.get("goLow"));
         if (goLow != null) {
             rules.add(goLow.toChar() + " " + strings.getProperty("game.golow"));
+            options.remove("goLow");
         }
         Rank invisible = SerializerUtil.rankFromString(options.get("invisible"));
         if (invisible != null) {
             rules.add(invisible.toChar() + " " + strings.getProperty("game.invisible"));
+            options.remove("invisible");
         }
         String reverse = options.get("reverse");
         Rank reverseRank = SerializerUtil.rankFromString(reverse);
         if (reverseRank != null) {
             rules.add(reverseRank.toChar() + " " + strings.getProperty("game.reverse"));
+            options.remove("reverse");
         }
         else if (ShitheadGame.REVERSE_JOKER.equals(reverse)) {
             rules.add(strings.getProperty("game.joker") + " " + strings.getProperty("game.reverse"));
+            options.remove("reverse");
         }
+        // anything we do not recognise, e.g. options from a newer version, is shown as is
+        options.forEach((key, value) -> rules.add(key + "=" + value));
         return String.join(", ", rules);
     }
 
