@@ -17,6 +17,14 @@ import java.util.Map;
 
 public class SerializerUtil {
 
+    /**
+     * names of the multiplayer game options, also used as the component names in game_setup.xml
+     */
+    public static final String OPTION_NUM_DECKS = "numDecks";
+    public static final String OPTION_GO_LOW = "goLow";
+    public static final String OPTION_INVISIBLE = "invisible";
+    public static final String OPTION_REVERSE = "reverse";
+
     private static final ObjectMapper mapper = new ObjectMapper();
 
     static {

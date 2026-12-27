@@ -82,22 +82,20 @@ public class MiniLobbyShithead implements MiniLobbyGame {
     public String getGameDescription(Game game) {
         Map<String, String> options = SerializerUtil.optionsFromJson(game.getOptions());
         List<String> rules = new ArrayList<>();
-        Rank goLow = SerializerUtil.rankFromString(options.get("goLow"));
-        if (goLow != null) {
-            rules.add(goLow.toChar() + " " + strings.getProperty("game.golow"));
+        String numDecks = options.remove(SerializerUtil.OPTION_NUM_DECKS);
+        if (numDecks != null) {
+            rules.add(numDecks + " " + strings.getProperty("newgame.decks"));
         }
-        Rank invisible = SerializerUtil.rankFromString(options.get("invisible"));
-        if (invisible != null) {
-            rules.add(invisible.toChar() + " " + strings.getProperty("game.invisible"));
+        for (String rule : Arrays.asList(SerializerUtil.OPTION_GO_LOW, SerializerUtil.OPTION_INVISIBLE, SerializerUtil.OPTION_REVERSE)) {
+            String card = options.get(rule);
+            boolean joker = ShitheadGame.REVERSE_JOKER.equals(card);
+            if (joker || SerializerUtil.rankFromString(card) != null) {
+                rules.add((joker ? strings.getProperty("game.joker") : card) + " " + strings.getProperty("game." + rule.toLowerCase()));
+                options.remove(rule);
+            }
         }
-        String reverse = options.get("reverse");
-        Rank reverseRank = SerializerUtil.rankFromString(reverse);
-        if (reverseRank != null) {
-            rules.add(reverseRank.toChar() + " " + strings.getProperty("game.reverse"));
-        }
-        else if (ShitheadGame.REVERSE_JOKER.equals(reverse)) {
-            rules.add(strings.getProperty("game.joker") + " " + strings.getProperty("game.reverse"));
-        }
+        // anything we do not recognise, e.g. options from a newer version, is shown as is
+        options.forEach((key, value) -> rules.add(key + "=" + value));
         return String.join(", ", rules);
     }
 
@@ -107,10 +105,11 @@ public class MiniLobbyShithead implements MiniLobbyGame {
      * so 1.0.0 clients, that do not support any options, can join a game with only default values
      */
     static String getStartGameOptions(Hashtable formData) {
-        formData.keySet().retainAll(Arrays.asList("goLow", "invisible", "reverse", "numDecks"));
+        formData.keySet().retainAll(Arrays.asList(SerializerUtil.OPTION_GO_LOW, SerializerUtil.OPTION_INVISIBLE,
+                SerializerUtil.OPTION_REVERSE, SerializerUtil.OPTION_NUM_DECKS));
         formData.values().removeAll(Collections.singleton("none"));
-        if (formData.get("numDecks").equals(1)) {
-            formData.remove("numDecks");
+        if (formData.get(SerializerUtil.OPTION_NUM_DECKS).equals(1)) {
+            formData.remove(SerializerUtil.OPTION_NUM_DECKS);
         }
         return SerializerUtil.optionsToJson(formData);
     }
