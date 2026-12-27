@@ -4,7 +4,7 @@ import net.yura.cardsengine.Deck;
 import net.yura.shithead.common.json.SerializerUtil;
 import org.junit.jupiter.api.Test;
 import java.nio.file.Files;
-import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Random;
 
@@ -22,7 +22,7 @@ public class CommandParserIntegrationTest {
         deck.setRandom(new Random(123)); // Fixed seed for predictable game
         game.deal();
 
-        List<String> commands = Files.readAllLines(Path.of(getClass().getResource("/hardcoded-game-sequence.txt").toURI()));
+        List<String> commands = Files.readAllLines(Paths.get(getClass().getResource("/hardcoded-game-sequence.txt").toURI()));
 
         for (String command : commands) {
             if (game.isFinished()) {
@@ -48,7 +48,7 @@ public class CommandParserIntegrationTest {
         deck.setRandom(new Random(123)); // Fixed seed for predictable game
         game.deal();
 
-        List<String> commands = Files.readAllLines(Path.of(getClass().getResource("/2decks-game-sequence.txt").toURI()));
+        List<String> commands = Files.readAllLines(Paths.get(getClass().getResource("/2decks-game-sequence.txt").toURI()));
 
         for (String command : commands) {
             if (game.isFinished()) {

@@ -1,4 +1,8 @@
 rootProject.name = "shithead"
 
-include ':server', ':client', ':desktop', ':ios', ':android'
+include ':server', ':client', ':desktop'
 
+// the android and ios gradle plugins can not build on java 1.8, but the lobby server box needs to
+if (JavaVersion.current().isCompatibleWith(JavaVersion.VERSION_17)) {
+    include ':ios', ':android'
+}

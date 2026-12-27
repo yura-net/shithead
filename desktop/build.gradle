@@ -48,6 +48,6 @@ run {
 }
 
 test {
-    // Allow access to internal package
-    jvmArgs += [ "--add-exports=java.desktop/sun.awt=ALL-UNNAMED" ]
+    // Allow access to internal package (java 1.8 does not know this option, so needs to ignore it)
+    jvmArgs += [ "-XX:+IgnoreUnrecognizedVMOptions", "--add-exports=java.desktop/sun.awt=ALL-UNNAMED" ]
 }

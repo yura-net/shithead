@@ -284,12 +284,12 @@ class ShitheadGameTest {
         Card h1 = Card.getCardByRankSuit(Rank.ACE, Suit.SPADES);
         Card h2 = Card.getCardByRankSuit(Rank.TWO, Suit.SPADES);
         Card h3 = Card.getCardByRankSuit(Rank.THREE, Suit.SPADES);
-        p1.getHand().addAll(List.of(h1, h2, h3));
+        p1.getHand().addAll(Arrays.asList(h1, h2, h3));
 
         Card u1 = Card.getCardByRankSuit(Rank.FOUR, Suit.CLUBS);
         Card u2 = Card.getCardByRankSuit(Rank.FIVE, Suit.CLUBS);
         Card u3 = Card.getCardByRankSuit(Rank.SIX, Suit.CLUBS);
-        p1.getUpcards().addAll(List.of(u1, u2, u3));
+        p1.getUpcards().addAll(Arrays.asList(u1, u2, u3));
 
         // when
         game.rearrangeCards(p1, h2, u3); // Swap 2nd hand card with 3rd up card
@@ -315,12 +315,12 @@ class ShitheadGameTest {
         Card h1 = Card.getCardByRankSuit(Rank.ACE, Suit.DIAMONDS);
         Card h2 = Card.getCardByRankSuit(Rank.TWO, Suit.DIAMONDS);
         Card h3 = Card.getCardByRankSuit(Rank.THREE, Suit.DIAMONDS);
-        p1.getHand().addAll(List.of(h1, h2, h3));
+        p1.getHand().addAll(Arrays.asList(h1, h2, h3));
 
         Card u1 = Card.getCardByRankSuit(Rank.SEVEN, Suit.HEARTS);
         Card u2 = Card.getCardByRankSuit(Rank.EIGHT, Suit.HEARTS);
         Card u3 = Card.getCardByRankSuit(Rank.NINE, Suit.HEARTS);
-        p1.getUpcards().addAll(List.of(u1, u2, u3));
+        p1.getUpcards().addAll(Arrays.asList(u1, u2, u3));
 
         // when
         game.rearrangeCards(p1, u2, h1); // Swap 2nd up card with 1st hand card (arguments reversed)
