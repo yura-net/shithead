@@ -1,7 +1,6 @@
 package net.yura.shithead.server;
 
 import net.yura.cardsengine.Rank;
-import net.yura.lobby.model.Game;
 import net.yura.lobby.server.AbstractTurnBasedServerGame;
 import net.yura.lobby.server.LobbySession;
 import net.yura.shithead.common.AutoPlay;
@@ -30,23 +29,20 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
         this.commandParser = new CommandParser();
     }
 
-    /**
-     * the live lobby server calls this instead of setId, setTimeout and setOptions, but it is not in the version we import
-     */
-    // TODO after the lobby upgrade add @Override and call super.setGameDetails(game) instead of setting id, startGameOptions and timeout
-    public void setGameDetails(Game game) {
-        id = game.getId();
-        startGameOptions = game.getOptions();
-        timeout = game.getTimeout() <= 0 ? 60 : game.getTimeout();
-
-        // check game is valid at earliest possible time (before it is created), and throw error if not
-        newGame(Arrays.asList("player1", "player2"), startGameOptions);
-    }
-
     @Override
     public void startGame(String[] players) {
+        Map<String, String> options = SerializerUtil.optionsFromJson(startGameOptions);
+        if (!Arrays.asList("numDecks", "goLow", "invisible", "reverse").containsAll(options.keySet())) {
+            throw new IllegalArgumentException("unsupported option in " + startGameOptions);
+        }
+        int numDecks = options.containsKey("numDecks") ? Integer.parseInt(options.get("numDecks")) : 1;
+        String reverse = options.get("reverse");
+
         // TODO may need to shuffle the players
-        game = newGame(Arrays.asList(players), startGameOptions);
+        game = new ShitheadGame(Arrays.asList(players), ShitheadGame.newDeck(numDecks, reverse));
+        game.setGoLow(rankFromOption(options.get("goLow")));
+        game.setInvisible(rankFromOption(options.get("invisible")));
+        game.setReverseRank(ShitheadGame.REVERSE_JOKER.equals(reverse) ? null : rankFromOption(reverse));
         game.deal();
         // we are in re-arrange mode, anyone can go
 
@@ -57,23 +53,6 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
         for (Player player : game.getPlayers()) {
             listoner.needInputFrom(player.getName());
         }
-    }
-
-    /**
-     * @throws IllegalArgumentException if there is any option, or value of an option, that is not supported
-     */
-    private static ShitheadGame newGame(List<String> players, String startGameOptions) {
-        Map<String, String> options = SerializerUtil.optionsFromJson(startGameOptions);
-        if (!Arrays.asList("numDecks", "goLow", "invisible", "reverse").containsAll(options.keySet())) {
-            throw new IllegalArgumentException("unsupported option in " + startGameOptions);
-        }
-        int numDecks = options.containsKey("numDecks") ? Integer.parseInt(options.get("numDecks")) : 1;
-        String reverse = options.get("reverse");
-        ShitheadGame game = new ShitheadGame(players, ShitheadGame.newDeck(numDecks, reverse));
-        game.setGoLow(rankFromOption(options.get("goLow")));
-        game.setInvisible(rankFromOption(options.get("invisible")));
-        game.setReverseRank(ShitheadGame.REVERSE_JOKER.equals(reverse) ? null : rankFromOption(reverse));
-        return game;
     }
 
     private static Rank rankFromOption(String value) {

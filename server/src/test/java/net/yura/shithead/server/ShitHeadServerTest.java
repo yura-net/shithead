@@ -1,6 +1,5 @@
 package net.yura.shithead.server;
 
-import net.yura.lobby.model.Game;
 import net.yura.lobby.server.LobbySession;
 import net.yura.lobby.server.ServerGameListener;
 import net.yura.cardsengine.Card;
@@ -193,13 +192,13 @@ public class ShitHeadServerTest {
                 "{\"numDecks\":\"foo\"}",
                 "{\"goLow\":\"8\",\"invisible\":\"8\"}",
                 "not json")) {
-            assertThrows(IllegalArgumentException.class, () -> newServer(options), options);
+            assertThrows(IllegalArgumentException.class, () -> newServer(options).startGame(new String[] {"player1", "player2"}), options);
         }
     }
 
     private static ShitHeadServer newServer(String options) {
         ShitHeadServer server = new ShitHeadServer();
-        server.setGameDetails(new Game("test game", options, 3, 60));
+        server.setOptions(options);
         return server;
     }
 
