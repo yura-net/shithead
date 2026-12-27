@@ -4,7 +4,9 @@ import net.yura.cardsengine.Card;
 import net.yura.cardsengine.Rank;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public class AutoPlay {
@@ -125,11 +127,16 @@ public class AutoPlay {
         return "swap " + playerName + " " + newHand.get(0) + " " + newUpcards.get(0);
     }
 
-    /**
-     * this should only be called once for each turn, as the game remembers the position,
-     * so that if we ever get back to the same position we try a different move
-     */
     public static String getValidGameCommand(ShitheadGame game) {
+        return getValidGameCommand(game, new HashMap<>());
+    }
+
+    /**
+     * always making the best move can make players pass the same cards back and forth forever,
+     * so each time we are back in the same position, this tries the next move
+     * @param positions how many times we have been in each position, use the same map for every turn
+     */
+    public static String getValidGameCommand(ShitheadGame game, Map<String, Integer> positions) {
         Player player = game.getCurrentPlayer();
         if (player.getHand().isEmpty() && player.getUpcards().isEmpty()) {
             return "play down 0";
@@ -138,8 +145,6 @@ public class AutoPlay {
         List<Card> cards = AutoPlay.findBestVisibleCards(game);
 
         if (!cards.isEmpty()) {
-            // always making the best move can make players pass the same cards back and forth forever,
-            // so each time we are back in the same position, try the next move
             List<List<Card>> moves = new ArrayList<>();
             moves.add(cards);
             (!player.getHand().isEmpty() ? player.getHand() : player.getUpcards()).stream()
@@ -148,7 +153,8 @@ public class AutoPlay {
             if (!game.getWastePile().isEmpty()) {
                 moves.add(Collections.emptyList()); // pick up, or try the deck
             }
-            cards = moves.get(game.countAutoPlayPosition() % moves.size());
+            String position = player.getName() + player.getHand() + player.getUpcards() + game.getTopCard();
+            cards = moves.get((positions.merge(position, 1, Integer::sum) - 1) % moves.size());
         }
 
         if (!cards.isEmpty()) {

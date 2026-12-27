@@ -5,6 +5,7 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.Locale;
 import java.util.Map;
@@ -308,13 +309,14 @@ public class ShitHeadApplication extends Application implements ActionListener {
         new Thread() {
             @Override
             public void run() {
+                Map<String, Integer> positions = new HashMap<>();
                 while (singlePlayerGame != null && !game.isFinished() && game.isPlaying() && game.getCurrentPlayer() != me) {
                     try {
                         Thread.sleep(aiTurnDelay);
                     } catch (InterruptedException e) {
                         break;
                     }
-                    parser.parse(game, AutoPlay.getValidGameCommand(game));
+                    parser.parse(game, AutoPlay.getValidGameCommand(game, positions));
                     DesktopPane.getDesktopPane().getSelectedFrame().revalidate();
                     DesktopPane.getDesktopPane().getSelectedFrame().repaint();
                 }

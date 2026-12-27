@@ -9,7 +9,9 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.stream.Collectors;
 
@@ -282,8 +284,9 @@ public class AutoPlayTest {
         }
 
         CommandParser parser = new CommandParser();
+        Map<String, Integer> positions = new HashMap<>();
         for (int turn = 0; turn < 2000 && !game.isFinished(); turn++) {
-            parser.parse(game, AutoPlay.getValidGameCommand(game));
+            parser.parse(game, AutoPlay.getValidGameCommand(game, positions));
         }
         assertTrue(game.isFinished(), "game not finished after 2000 turns");
     }
