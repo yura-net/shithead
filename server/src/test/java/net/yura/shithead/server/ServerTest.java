@@ -304,7 +304,7 @@ public class ServerTest {
 
         mockClient1.resignGame(id);
 
-        applyGameMessages(id, 2);
+        applyGameMessages(id, 2, Arrays.asList(mockClient1, mockClient2));
 
         String resignedName = PLAYER_1_NAME + "-Resigned";
         assertNotNull(mockClient1.game.getPlayer(resignedName));
@@ -381,27 +381,23 @@ public class ServerTest {
         sendGameMessage(mockClient, id, command, Arrays.asList(mockClient1, mockClient2));
     }
 
-    /**
-     * @param clientsToUpdate all the clients in the game, they each apply the move the server sends back to their own copy of the game
-     */
-    private static void sendGameMessage(MockClient sender, int id, String command, Collection<MockClient> clientsToUpdate) {
+    private static void sendGameMessage(MockClient sender, int id, String command, Collection<MockClient> clients) {
         sender.connection.sendGameMessage(id, command);
-        for (MockClient client : clientsToUpdate) {
-            client.mutateGame(messageForGame(client.clientMock, id));
-        }
+        applyGameMessages(id, 1, clients);
     }
 
     private void applyNextGameMessage(int id) {
-        applyGameMessages(id, 1);
+        applyGameMessages(id, 1, Arrays.asList(mockClient1, mockClient2));
     }
 
-    private void applyGameMessages(int id, int expectedCount) {
-        List<Object> mutations1 = messageForGame(mockClient1.clientMock, id, expectedCount);
-        List<Object> mutations2 = messageForGame(mockClient2.clientMock, id, expectedCount);
-
-        for (int i = 0; i < expectedCount; i++) {
-            mockClient1.mutateGame(mutations1.get(i));
-            mockClient2.mutateGame(mutations2.get(i));
+    /**
+     * each client applies the moves the server has sent it to its own copy of the game
+     */
+    private static void applyGameMessages(int id, int expectedCount, Collection<MockClient> clients) {
+        for (MockClient client : clients) {
+            for (Object mutation : messageForGame(client.clientMock, id, expectedCount)) {
+                client.mutateGame(mutation);
+            }
         }
     }
 
