@@ -4,6 +4,8 @@ import net.yura.lobby.model.Game;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.components.Button;
 import net.yura.mobile.gui.components.ComboBox;
+import net.yura.mobile.gui.components.Frame;
+import net.yura.mobile.gui.components.ScrollPane;
 import net.yura.mobile.gui.components.TextComponent;
 import net.yura.mobile.gui.layout.XULLoader;
 import net.yura.mobile.util.Option;
@@ -12,6 +14,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import java.awt.Component;
 import java.io.File;
 import java.util.Hashtable;
 import java.util.ResourceBundle;
@@ -20,6 +23,7 @@ import java.util.concurrent.TimeUnit;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NewGameSettingsTest {
 
@@ -27,6 +31,7 @@ class NewGameSettingsTest {
     File tempHome;
 
     String userHome;
+    Component screen;
 
     @BeforeEach
     void setUserHome() {
@@ -99,6 +104,21 @@ class NewGameSettingsTest {
     }
 
     @Test
+    void newGameScreenScrollsWhenScreenIsHorizontal() {
+        Properties properties = startApplication();
+        screen.setSize(560, 320);
+        screen.repaint();
+        await().atMost(5, TimeUnit.SECONDS).until(() -> DesktopPane.getDesktopPane().getHeight() == 320);
+
+        Frame dialog = (Frame) ShitHeadApplication.openNewGameScreen(properties, false, l -> { }).getRoot();
+        ScrollPane scrollPane = (ScrollPane) dialog.getContentPane();
+
+        assertTrue(dialog.getYWithBorder() >= 0);
+        assertTrue(dialog.getYWithBorder() + dialog.getHeightWithBorder() <= 320);
+        assertTrue(scrollPane.getView().getHeight() > scrollPane.getHeight());
+    }
+
+    @Test
     void startGameOptionsDoNotIncludeDefaults() {
         assertEquals("{}", getStartGameOptions(1, "none", "none", "none"));
 
@@ -138,8 +158,8 @@ class NewGameSettingsTest {
         return MiniLobbyShithead.getStartGameOptions(formData);
     }
 
-    private static Properties startApplication() {
-        HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
+    private Properties startApplication() {
+        screen = HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
         await().atMost(5, TimeUnit.SECONDS).until(() -> !DesktopPane.getDesktopPane().getAllFrames().isEmpty());
 
         ResourceBundle bundle = ResourceBundle.getBundle("game_text");

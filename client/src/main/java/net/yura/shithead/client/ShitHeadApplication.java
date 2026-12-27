@@ -33,6 +33,7 @@ import net.yura.mobile.gui.border.EdgeToEdgeBorder;
 import net.yura.mobile.gui.components.Button;
 import net.yura.mobile.gui.components.ComboBox;
 import net.yura.mobile.gui.components.Frame;
+import net.yura.mobile.gui.components.Menu;
 import net.yura.mobile.gui.components.OptionPane;
 import net.yura.mobile.gui.components.Panel;
 import net.yura.mobile.gui.components.Spinner;
@@ -351,6 +352,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
             if (singlePlayer) {
                 gameSetupLoader.find("gamenameLabel").setVisible(false);
                 gameSetupLoader.find("gamename").setVisible(false);
+                gameSetupLoader.find("onlineSeparator").setVisible(false);
                 gameSetupLoader.find("timeoutLabel").setVisible(false);
                 gameSetupLoader.find("TimeoutValue").setVisible(false);
                 gameSetupLoader.find("private").setVisible(false);
@@ -361,7 +363,10 @@ public class ShitHeadApplication extends Application implements ActionListener {
             loadSettings(gameSetupLoader, settingsName);
 
             Frame dialog = (Frame)gameSetupLoader.getRoot();
-            dialog.pack();
+            // do not use pack() here, it makes the dialog as tall as its content, even if that is taller than the screen,
+            // so when the phone is horizontal the top and bottom are cut off and there is nothing to scroll.
+            // setupSize does a pack() and then shrinks the dialog to fit the screen, so the content can scroll
+            Menu.setupSize(dialog);
             dialog.setLocationRelativeTo(null);
             dialog.setVisible(true);
         }
