@@ -77,10 +77,11 @@ public class AutoPlay {
         Card topCard = game.getTopCard();
 
         // two/ten/ace (and invisible card and joker) are the best cards that go on all cards, we don't want to give them away if we have 2
-        // unless there is nothing else left to keep, or it is an ace on an ace, then holding one back only wastes a turn
-        // and can make players pass them back and forth forever
         if ((bestRank != Rank.TWO && bestRank != Rank.TEN && bestRank != Rank.ACE && !game.isTransparent(bestCard)) ||
+                // there is nothing else left to keep, so holding one back only wastes a turn
                 cardsToPlay.size() == source.size() ||
+                // if players answer an ace with 1 ace at a time, whoever runs out first picks them all up and it starts again,
+                // so the same aces can go around forever, playing them all at once makes this happen a lot less
                 (bestRank == Rank.ACE && topCard != null && topCard.getRank() == Rank.ACE)) {
             return cardsToPlay;
         }
