@@ -94,7 +94,7 @@ public class CommandParserTest {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> parser.parse(game, "play hand 6H"));
 
-        assertEquals("invalid move", exception.getMessage());
+        assertEquals("invalid move: hand [6H]", exception.getMessage());
         assertEquals(before, SerializerUtil.toJSON(game, null));
     }
 
@@ -107,7 +107,7 @@ public class CommandParserTest {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> parser.parse(game, "play hand QH"));
 
-        assertEquals("invalid move", exception.getMessage());
+        assertEquals("invalid move: hand [QH]", exception.getMessage());
         assertEquals(before, SerializerUtil.toJSON(game, null));
     }
 
