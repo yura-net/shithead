@@ -104,10 +104,3 @@ if (System.getenv('PLATFORM_NAME') != null) {
     moeXcodeInternal.dependsOn copyiOSresources, updateInfoPlist
 }
 
-// the moe plugin always sets these to 11, which java 1.8 can not compile
-if (!JavaVersion.current().isJava11Compatible()) {
-    compileJava {
-        sourceCompatibility = "1.8"
-        targetCompatibility = "1.8"
-    }
-}
