@@ -58,10 +58,11 @@ public class AutoPlay {
         if (!wastePile.isEmpty()) {
             Rank rank = wastePile.get(wastePile.size() - 1).getRank();
             List<Card> burnCards = getCardsWithRank(source, rank);
-            List<Card> newPile = new ArrayList<>(wastePile);
-            newPile.addAll(burnCards);
-            if (!burnCards.isEmpty() && newPile.size() >= 4 &&
-                    getCardsWithRank(newPile.subList(newPile.size() - 4, newPile.size()), rank).size() == 4) {
+            int count = burnCards.size();
+            for (int i = wastePile.size() - 1; i >= 0 && wastePile.get(i).getRank() == rank; i--) {
+                count++;
+            }
+            if (!burnCards.isEmpty() && count >= 4) {
                 return burnCards;
             }
         }
