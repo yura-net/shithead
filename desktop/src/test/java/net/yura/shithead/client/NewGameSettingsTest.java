@@ -115,8 +115,8 @@ class NewGameSettingsTest {
         assertEquals("", lobbyGame.getGameDescription(new Game("test game", "{}", 2, 60)));
         assertEquals("7 Go Low, 8 Invisible, K Reverse", lobbyGame.getGameDescription(
                 new Game("test game", "{\"goLow\":\"7\",\"invisible\":\"8\",\"reverse\":\"K\"}", 2, 60)));
-        assertEquals("7 Go Low, Joker Reverse, wildThing=K, invisible=joker", lobbyGame.getGameDescription(
-                new Game("test game", "{\"wildThing\":\"K\",\"goLow\":\"7\",\"invisible\":\"joker\",\"reverse\":\"joker\"}", 2, 60)));
+        assertEquals("7 Go Low, Joker Reverse, wildThing=K, invisible=ghost", lobbyGame.getGameDescription(
+                new Game("test game", "{\"wildThing\":\"K\",\"goLow\":\"7\",\"invisible\":\"ghost\",\"reverse\":\"joker\"}", 2, 60)));
     }
 
     /**

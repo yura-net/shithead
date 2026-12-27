@@ -82,25 +82,13 @@ public class MiniLobbyShithead implements MiniLobbyGame {
     public String getGameDescription(Game game) {
         Map<String, String> options = SerializerUtil.optionsFromJson(game.getOptions());
         List<String> rules = new ArrayList<>();
-        Rank goLow = SerializerUtil.rankFromString(options.get("goLow"));
-        if (goLow != null) {
-            rules.add(goLow.toChar() + " " + strings.getProperty("game.golow"));
-            options.remove("goLow");
-        }
-        Rank invisible = SerializerUtil.rankFromString(options.get("invisible"));
-        if (invisible != null) {
-            rules.add(invisible.toChar() + " " + strings.getProperty("game.invisible"));
-            options.remove("invisible");
-        }
-        String reverse = options.get("reverse");
-        Rank reverseRank = SerializerUtil.rankFromString(reverse);
-        if (reverseRank != null) {
-            rules.add(reverseRank.toChar() + " " + strings.getProperty("game.reverse"));
-            options.remove("reverse");
-        }
-        else if (ShitheadGame.REVERSE_JOKER.equals(reverse)) {
-            rules.add(strings.getProperty("game.joker") + " " + strings.getProperty("game.reverse"));
-            options.remove("reverse");
+        for (String rule : Arrays.asList("goLow", "invisible", "reverse")) {
+            String card = options.get(rule);
+            boolean joker = ShitheadGame.REVERSE_JOKER.equals(card);
+            if (joker || SerializerUtil.rankFromString(card) != null) {
+                rules.add((joker ? strings.getProperty("game.joker") : card) + " " + strings.getProperty("game." + rule.toLowerCase()));
+                options.remove(rule);
+            }
         }
         // anything we do not recognise, e.g. options from a newer version, is shown as is
         options.forEach((key, value) -> rules.add(key + "=" + value));
