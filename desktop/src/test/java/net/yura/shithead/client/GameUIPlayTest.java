@@ -39,6 +39,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class GameUIPlayTest {
 
+    /**
+     * the app keeps the last used game settings in the home dir, so without this the test would overwrite your own settings
+     */
     @TempDir
     File tempHome;
 
