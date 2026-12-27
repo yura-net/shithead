@@ -4,7 +4,9 @@ import net.yura.cardsengine.Card;
 import net.yura.cardsengine.Rank;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 public class AutoPlay {
@@ -126,12 +128,34 @@ public class AutoPlay {
     }
 
     public static String getValidGameCommand(ShitheadGame game) {
+        return getValidGameCommand(game, new HashMap<>());
+    }
+
+    /**
+     * always making the best move can make players pass the same cards back and forth forever,
+     * so each time we are back in the same position, this tries the next move
+     * @param positions how many times we have been in each position, use the same map for every turn
+     */
+    public static String getValidGameCommand(ShitheadGame game, Map<String, Integer> positions) {
         Player player = game.getCurrentPlayer();
         if (player.getHand().isEmpty() && player.getUpcards().isEmpty()) {
             return "play down 0";
         }
 
         List<Card> cards = AutoPlay.findBestVisibleCards(game);
+
+        if (!cards.isEmpty()) {
+            List<List<Card>> moves = new ArrayList<>();
+            moves.add(cards);
+            (!player.getHand().isEmpty() ? player.getHand() : player.getUpcards()).stream()
+                    .filter(card -> game.isPlayable(card.getRank(), game.getTopCard()))
+                    .sorted(new AcesHighCardComparator()).map(Collections::singletonList).forEach(moves::add);
+            if (!game.getWastePile().isEmpty()) {
+                moves.add(Collections.emptyList()); // pick up, or try the deck
+            }
+            String position = player.getName() + player.getHand() + player.getUpcards() + game.getTopCard();
+            cards = moves.get((positions.merge(position, 1, Integer::sum) - 1) % moves.size());
+        }
 
         if (!cards.isEmpty()) {
             return "play " + (game.getCurrentPlayer().getHand().contains(cards.get(0)) ? "hand " : "up ") +
