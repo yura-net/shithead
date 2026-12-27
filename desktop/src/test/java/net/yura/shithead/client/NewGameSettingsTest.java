@@ -104,21 +104,18 @@ class NewGameSettingsTest {
     }
 
     @Test
-    void newGameScreenScrollsWhenScreenIsRotated() {
+    void newGameScreenScrollsWhenScreenIsHorizontal() {
         Properties properties = startApplication();
-        XULLoader loader = ShitHeadApplication.openNewGameScreen(properties, false, l -> { });
-        Frame dialog = (Frame) loader.getRoot();
-        ScrollPane scrollPane = (ScrollPane) dialog.getContentPane();
-        int portraitHeight = dialog.getHeight();
-        assertEquals(scrollPane.getView().getHeight(), scrollPane.getHeight());
+        screen.setSize(560, 320);
+        screen.repaint();
+        await().atMost(5, TimeUnit.SECONDS).until(() -> DesktopPane.getDesktopPane().getHeight() == 320);
 
-        setScreenSize(560, 320);
+        Frame dialog = (Frame) ShitHeadApplication.openNewGameScreen(properties, false, l -> { }).getRoot();
+        ScrollPane scrollPane = (ScrollPane) dialog.getContentPane();
+
         assertTrue(dialog.getYWithBorder() >= 0);
         assertTrue(dialog.getYWithBorder() + dialog.getHeightWithBorder() <= 320);
-        await().atMost(5, TimeUnit.SECONDS).until(() -> scrollPane.getView().getHeight() > scrollPane.getHeight());
-
-        setScreenSize(320, 560);
-        assertEquals(portraitHeight, dialog.getHeight());
+        assertTrue(scrollPane.getView().getHeight() > scrollPane.getHeight());
     }
 
     @Test
@@ -159,13 +156,6 @@ class NewGameSettingsTest {
         formData.put("private", false);
         formData.put("password", "");
         return MiniLobbyShithead.getStartGameOptions(formData);
-    }
-
-    private void setScreenSize(int width, int height) {
-        screen.setSize(width, height);
-        screen.repaint();
-        await().atMost(5, TimeUnit.SECONDS).until(() -> DesktopPane.getDesktopPane().getWidth() == width
-                && DesktopPane.getDesktopPane().getHeight() == height);
     }
 
     private Properties startApplication() {

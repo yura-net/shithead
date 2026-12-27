@@ -33,6 +33,7 @@ import net.yura.mobile.gui.border.EdgeToEdgeBorder;
 import net.yura.mobile.gui.components.Button;
 import net.yura.mobile.gui.components.ComboBox;
 import net.yura.mobile.gui.components.Frame;
+import net.yura.mobile.gui.components.Menu;
 import net.yura.mobile.gui.components.OptionPane;
 import net.yura.mobile.gui.components.Panel;
 import net.yura.mobile.gui.components.Spinner;
@@ -362,6 +363,8 @@ public class ShitHeadApplication extends Application implements ActionListener {
             loadSettings(gameSetupLoader, settingsName);
 
             Frame dialog = (Frame)gameSetupLoader.getRoot();
+            // same as pack, but never bigger than the screen, so the dialog scrolls when the phone is horizontal
+            Menu.setupSize(dialog);
             dialog.setLocationRelativeTo(null);
             dialog.setVisible(true);
         }
