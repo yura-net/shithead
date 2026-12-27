@@ -125,6 +125,10 @@ public class AutoPlay {
         return "swap " + playerName + " " + newHand.get(0) + " " + newUpcards.get(0);
     }
 
+    /**
+     * this should only be called once for each turn, as the game remembers the position,
+     * so that if we ever get back to the same position we try a different move
+     */
     public static String getValidGameCommand(ShitheadGame game) {
         Player player = game.getCurrentPlayer();
         if (player.getHand().isEmpty() && player.getUpcards().isEmpty()) {
@@ -132,6 +136,20 @@ public class AutoPlay {
         }
 
         List<Card> cards = AutoPlay.findBestVisibleCards(game);
+
+        if (!cards.isEmpty()) {
+            // always making the best move can make players pass the same cards back and forth forever,
+            // so each time we are back in the same position, try the next move
+            List<List<Card>> moves = new ArrayList<>();
+            moves.add(cards);
+            (!player.getHand().isEmpty() ? player.getHand() : player.getUpcards()).stream()
+                    .filter(card -> game.isPlayable(card.getRank(), game.getTopCard()))
+                    .sorted(new AcesHighCardComparator()).map(Collections::singletonList).forEach(moves::add);
+            if (!game.getWastePile().isEmpty()) {
+                moves.add(Collections.emptyList()); // pick up, or try the deck
+            }
+            cards = moves.get(game.countAutoPlayPosition() % moves.size());
+        }
 
         if (!cards.isEmpty()) {
             return "play " + (game.getCurrentPlayer().getHand().contains(cards.get(0)) ? "hand " : "up ") +
