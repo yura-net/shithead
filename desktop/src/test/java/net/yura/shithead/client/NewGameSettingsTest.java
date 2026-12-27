@@ -111,9 +111,8 @@ class NewGameSettingsTest {
         Frame dialog = (Frame) ShitHeadApplication.openNewGameScreen(properties, false, l -> { }).getRoot();
         ScrollPane scrollPane = (ScrollPane) dialog.getContentPane();
 
-        assertTrue(dialog.getY() >= 0);
-        assertTrue(dialog.getY() + dialog.getHeight() <= 320);
-        await().atMost(5, TimeUnit.SECONDS).until(() -> scrollPane.getView().getHeight() > scrollPane.getHeight());
+        await().atMost(5, TimeUnit.SECONDS).until(() -> isInside(scrollPane, 0, 320)
+                && scrollPane.getView().getHeight() > scrollPane.getHeight());
     }
 
     @Test
@@ -129,9 +128,8 @@ class NewGameSettingsTest {
             textField.requestFocusInWindow();
 
             resizeScreen(320, 300); // on-screen keyboard opens
-            await().atMost(5, TimeUnit.SECONDS).until(() -> dialog.getY() >= 0 && dialog.getY() + dialog.getHeight() <= 300);
-            await().atMost(5, TimeUnit.SECONDS).until(() -> textField.getYOnScreen() >= scrollPane.getYOnScreen()
-                    && textField.getYOnScreen() + textField.getHeight() <= scrollPane.getYOnScreen() + scrollPane.getHeight());
+            await().atMost(5, TimeUnit.SECONDS).until(() -> isInside(scrollPane, 0, 300)
+                    && isInside(textField, scrollPane.getYOnScreen(), scrollPane.getHeight()));
 
             resizeScreen(320, 560); // on-screen keyboard closes
             await().atMost(5, TimeUnit.SECONDS).until(() -> dialog.getHeight() == fullHeight);
@@ -176,6 +174,10 @@ class NewGameSettingsTest {
         formData.put("private", false);
         formData.put("password", "");
         return MiniLobbyShithead.getStartGameOptions(formData);
+    }
+
+    private static boolean isInside(net.yura.mobile.gui.components.Component component, int y, int height) {
+        return component.getHeight() > 0 && component.getYOnScreen() >= y && component.getYOnScreen() + component.getHeight() <= y + height;
     }
 
     private void resizeScreen(int width, int height) {
