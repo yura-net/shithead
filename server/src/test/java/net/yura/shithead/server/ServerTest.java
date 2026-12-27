@@ -167,10 +167,6 @@ public class ServerTest {
         return gameId;
     }
 
-    /**
-     * each client keeps its own copy of the game, and only updates it with the moves the server sends,
-     * so after playing for a while every client should still have the same game as the server
-     */
     @Test
     public void test3PlayersPlayGameWithDefaultRules() {
         // the reverse rule only makes a difference with more than 2 players
@@ -191,13 +187,13 @@ public class ServerTest {
             sendGameMessage(client, id, AutoPlay.getValidGameCommand(client.game), clients);
         }
 
+        // each client has its own copy of the game, that it updated with every move the server sent,
+        // check that after all those moves it is still the same as the game on the server
         for (MockClient client : clients) {
-            String clientGame = SerializerUtil.toJSON(client.game, client.username);
-            // opening the game again gets a new copy from the server
             client.connection.closeGame(id);
-            client.connection.openGame(id);
-            client.setGame(messageForGame(client.clientMock, id));
-            assertEquals(SerializerUtil.toJSON(client.game, client.username), clientGame);
+            client.connection.openGame(id); // makes the server send the whole game again
+            Object serverGame = messageForGame(client.clientMock, id);
+            assertEquals(serverGame, SerializerUtil.toJSON(client.game, client.username));
         }
     }
 
