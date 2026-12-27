@@ -733,6 +733,24 @@ class ShitheadGameTest {
     }
 
     @Test
+    void testPlayDeckCardAppliesSpecialRules() {
+        ShitheadGame game = createStartedGame(3);
+        game.setReverseRank(Rank.EIGHT);
+        Player lastPlayer = game.getPlayers().get(2);
+
+        game.getDeck().getCards().add(Card.valueOf("8H"));
+        game.playCardFromDeck();
+        assertTrue(game.isReversed());
+        assertSame(lastPlayer, game.getCurrentPlayer());
+
+        game.setWastePile(new ArrayList<>(Arrays.asList(Card.valueOf("9H"), Card.valueOf("9C"), Card.valueOf("9D"))));
+        game.getDeck().getCards().add(Card.valueOf("9S"));
+        game.playCardFromDeck();
+        assertTrue(game.getWastePile().isEmpty(), "four of a kind should burn the pile");
+        assertSame(lastPlayer, game.getCurrentPlayer(), "the player who burns the pile plays again");
+    }
+
+    @Test
     void testReverse_pickUpUsesReversedDirection() {
         ShitheadGame game = createStartedGame(3);
         game.setReversed(true);
