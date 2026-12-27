@@ -84,7 +84,7 @@ public class MiniLobbyShithead implements MiniLobbyGame {
         List<String> rules = new ArrayList<>();
         String numDecks = options.remove(SerializerUtil.OPTION_NUM_DECKS);
         if (numDecks != null) {
-            rules.add(numDecks + " " + strings.getProperty("game.decks"));
+            rules.add(numDecks + " " + strings.getProperty("newgame.decks"));
         }
         for (String rule : Arrays.asList(SerializerUtil.OPTION_GO_LOW, SerializerUtil.OPTION_INVISIBLE, SerializerUtil.OPTION_REVERSE)) {
             String card = options.get(rule);
