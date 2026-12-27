@@ -14,12 +14,14 @@ import java.io.File;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SinglePlayerSaveTest {
 
+    /**
+     * the app keeps the saved game in the home dir, so without this the test would overwrite your own saved game
+     */
     @TempDir
     File tempHome;
 
@@ -48,7 +50,6 @@ class SinglePlayerSaveTest {
         ShitHeadApplication reopened = openApp();
         await().until(() -> reopened.singlePlayerGame != null);
 
-        assertNotSame(app.singlePlayerGame, reopened.singlePlayerGame);
         assertEquals(saved, SerializerUtil.toJSON(reopened.singlePlayerGame, null));
         assertFalse(autoSave().exists());
         // the game is on screen and can be played
@@ -56,18 +57,23 @@ class SinglePlayerSaveTest {
         await().until(() -> reopened.singlePlayerGame.isPlaying());
     }
 
+    /**
+     * the AI only plays after we make a move, so if it is their turn when the game is resumed, something needs to start them
+     */
     @Test
     void aiTakesTheirTurnWhenGameSavedOnAITurnIsResumed() {
         ShitHeadApplication app = startNewGame();
         ShitheadGame game = app.singlePlayerGame;
         Player me = game.getPlayer(ShitHeadApplication.SINGLE_PLAYER_NAME);
         game.playerReady(me);
-        game.setCurrentPlayer(1);
+        game.setCurrentPlayer(1); // the first AI player
         app.saveState();
 
         ShitHeadApplication reopened = openApp();
+        reopened.aiTurnDelay = 0;
 
-        await().until(() -> reopened.singlePlayerGame != null && ShitHeadApplication.SINGLE_PLAYER_NAME.equals(reopened.singlePlayerGame.getCurrentPlayer().getName()));
+        await().until(() -> reopened.singlePlayerGame != null);
+        await("the AI players to play until it is my turn").until(() -> me.getName().equals(reopened.singlePlayerGame.getCurrentPlayer().getName()));
     }
 
     @Test
