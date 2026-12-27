@@ -1,14 +1,18 @@
 package net.yura.shithead.client;
 
+import net.yura.cardsengine.Card;
 import net.yura.mobile.gui.Application;
+import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.util.RemoteTest;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import net.yura.shithead.common.json.SerializerUtil;
+import net.yura.shithead.uicomponents.GameView;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import java.awt.EventQueue;
 import java.io.File;
 
 import static org.awaitility.Awaitility.await;
@@ -86,6 +90,52 @@ class SinglePlayerSaveTest {
         assertNull(app.singlePlayerGame);
         app.saveState();
         assertFalse(autoSave().exists());
+    }
+
+    /**
+     * once we have played all our cards we are no longer in the game, but the AI players carry on until there is a loser
+     */
+    @Test
+    void aiPlayersFinishTheGameWithoutUsAndItIsNotSaved() throws Exception {
+        ShitHeadApplication app = startNewGame();
+        app.aiTurnDelay = 200; // slow enough that we can save before the AI players finish
+        ShitheadGame game = app.singlePlayerGame;
+        Player me = game.getPlayer(ShitHeadApplication.SINGLE_PLAYER_NAME);
+
+        // the end of a game, we have 1 card left, and the AI players have 2 each
+        game.getDeck().getCards().clear();
+        setCards(me, "5C");
+        setCards(game.getPlayers().get(1), "6C", "JC");
+        setCards(game.getPlayers().get(2), "9C", "QC");
+        game.playerReady(me);
+        game.setCurrentPlayer(0);
+        app.saveState();
+        assertTrue(autoSave().exists());
+
+        GameView gameView = GameUIPlayTest.findGameView(DesktopPane.getDesktopPane().getSelectedFrame());
+        GameUIPlayTest.playMyTurn(game, gameView, me);
+
+        // only the AI players are left, saving now removes the old save from when we were still playing
+        assertFalse(game.getPlayers().contains(me));
+        app.saveState();
+        assertFalse(game.isFinished());
+        assertFalse(autoSave().exists());
+
+        // the screen still works without us in the game, and the AI players play to the end
+        EventQueue.invokeAndWait(gameView::doLayout);
+        await().until(game::isFinished);
+        EventQueue.invokeAndWait(gameView::doLayout);
+        assertTrue(RemoteTest.clickText("Back"));
+        assertNull(app.singlePlayerGame);
+    }
+
+    private static void setCards(Player player, String... cards) {
+        player.getDowncards().clear();
+        player.getUpcards().clear();
+        player.getHand().clear();
+        for (String card : cards) {
+            player.getHand().add(Card.valueOf(card));
+        }
     }
 
     private File autoSave() {
