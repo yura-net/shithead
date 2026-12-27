@@ -1,5 +1,6 @@
 package net.yura.shithead.server;
 
+import net.yura.cardsengine.Rank;
 import net.yura.lobby.client.Connection;
 import net.yura.lobby.client.LobbyClient;
 import net.yura.lobby.client.LobbyCom;
@@ -20,6 +21,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Mockito;
 import org.mockito.verification.VerificationWithTimeout;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -118,44 +121,80 @@ public class ServerTest {
     }
 
     public int bothPlayersJoinGame() {
+        return playersJoinGame(null, Arrays.asList(mockClient1, mockClient2));
+    }
+
+    private int playersJoinGame(String options, List<MockClient> clients) {
+        MockClient creator = clients.get(0);
 
         // player 1 register for updates
-        mockClient1.connection.getGameTypes();
-        GameType shithead = getGameTypeFromServer(mockClient1.clientMock, TestServer.GAME_TYPE_NAME);
-        mockClient1.connection.getGames(shithead);
+        creator.connection.getGameTypes();
+        GameType shithead = getGameTypeFromServer(creator.clientMock, TestServer.GAME_TYPE_NAME);
+        creator.connection.getGames(shithead);
 
         // player 1 create new game
-        Game newGame = new Game("test game", null, 2, 100);
+        Game newGame = new Game("test game", options, clients.size(), 100);
         newGame.setType(shithead);
-        mockClient1.connection.createNewGame(newGame);
+        creator.connection.createNewGame(newGame);
 
-        Game game = getGameFromServer(mockClient1.clientMock);
+        Game game = getGameFromServer(creator.clientMock);
         System.out.println("Game: " + game);
         assertEquals(1, game.getNumOfPlayers());
-        assertEquals(2, game.getMaxPlayers());
-
-        // player 2 register for updates
-        mockClient2.connection.getGameTypes();
-        mockClient2.connection.getGames(getGameTypeFromServer(mockClient2.clientMock, TestServer.GAME_TYPE_NAME));
-        getGameFromServer(mockClient2.clientMock);
-
-        // player 2 joins the game
-        mockClient2.connection.joinGame(game.getId(), null);
-        game = getGameFromServer(mockClient2.clientMock); // this will actually get called twice, once for joining, once for game asking for input
-        System.out.println("Game started: " + game +" " + game.getNumOfPlayers() + "/" + game.getMaxPlayers());
-        assertEquals(2, game.getNumOfPlayers());
-        assertEquals(2, game.getMaxPlayers());
-
-        mockClient1.connection.openGame(game.getId());
-        Object gameObj1 = messageForGame(mockClient1.clientMock, game.getId());
-        mockClient1.setGame(gameObj1);
-
-        mockClient2.connection.openGame(game.getId());
-        Object gameObj2 = messageForGame(mockClient2.clientMock, game.getId());
-        mockClient2.setGame(gameObj2);
-
+        assertEquals(clients.size(), game.getMaxPlayers());
         gameId = game.getId();
+
+        // the creator (client 0) is already in the game, so only the other clients need to join
+        for (int i = 1; i < clients.size(); i++) {
+            LobbyClient clientMock = clients.get(i).clientMock;
+
+            // register for updates
+            clients.get(i).connection.getGameTypes();
+            clients.get(i).connection.getGames(getGameTypeFromServer(clientMock, TestServer.GAME_TYPE_NAME));
+            getGameFromServer(clientMock);
+
+            // join the game
+            clients.get(i).connection.joinGame(gameId, null);
+            game = getGameFromServer(clientMock); // this will actually get called twice, once for joining, once for game asking for input
+            System.out.println("Game joined: " + game +" " + game.getNumOfPlayers() + "/" + game.getMaxPlayers());
+            assertEquals(i + 1, game.getNumOfPlayers());
+            assertEquals(clients.size(), game.getMaxPlayers());
+        }
+
+        for (MockClient client : clients) {
+            client.connection.openGame(gameId);
+            client.setGame(messageForGame(client.clientMock, gameId));
+        }
         return gameId;
+    }
+
+    @Test
+    public void test3PlayersPlayGameWithDefaultRules() {
+        // the reverse rule only makes a difference with more than 2 players
+        List<MockClient> clients = Arrays.asList(mockClient1, mockClient2, moderator);
+        int id = playersJoinGame("{\"numDecks\":1,\"goLow\":\"7\",\"invisible\":\"8\",\"reverse\":\"K\"}", clients);
+        assertEquals(Rank.SEVEN, mockClient1.game.getGoLow());
+        assertEquals(Rank.EIGHT, mockClient1.game.getInvisible());
+        assertEquals(Rank.KING, mockClient1.game.getReverseRank());
+
+        for (MockClient client : clients) {
+            sendGameMessage(client, id, "ready " + CommandParser.encodePlayerName(client.username), clients);
+        }
+
+        // enough turns to use up the deck, but not enough to finish the game
+        for (int turn = 0; turn < 40; turn++) {
+            String whosTurn = mockClient1.game.getCurrentPlayer().getName();
+            MockClient client = clients.stream().filter(c -> c.username.equals(whosTurn)).findFirst().get();
+            sendGameMessage(client, id, AutoPlay.getValidGameCommand(client.game), clients);
+        }
+
+        // each client has its own copy of the game, that it updated with every move the server sent,
+        // check that after all those moves it is still the same as the game on the server
+        for (MockClient client : clients) {
+            client.connection.closeGame(id);
+            client.connection.openGame(id); // makes the server send the whole game again
+            Object serverGame = messageForGame(client.clientMock, id);
+            assertEquals(serverGame, SerializerUtil.toJSON(client.game, client.username));
+        }
     }
 
     @Test
@@ -261,7 +300,7 @@ public class ServerTest {
 
         mockClient1.resignGame(id);
 
-        applyGameMessages(id, 2);
+        applyGameMessages(id, 2, Arrays.asList(mockClient1, mockClient2));
 
         String resignedName = PLAYER_1_NAME + "-Resigned";
         assertNotNull(mockClient1.game.getPlayer(resignedName));
@@ -335,21 +374,26 @@ public class ServerTest {
     }
 
     private void sendGameMessage(MockClient mockClient, int id, String command) {
-        mockClient.connection.sendGameMessage(id, command);
-        applyNextGameMessage(id);
+        sendGameMessage(mockClient, id, command, Arrays.asList(mockClient1, mockClient2));
+    }
+
+    private static void sendGameMessage(MockClient sender, int id, String command, Collection<MockClient> clients) {
+        sender.connection.sendGameMessage(id, command);
+        applyGameMessages(id, 1, clients);
     }
 
     private void applyNextGameMessage(int id) {
-        applyGameMessages(id, 1);
+        applyGameMessages(id, 1, Arrays.asList(mockClient1, mockClient2));
     }
 
-    private void applyGameMessages(int id, int expectedCount) {
-        List<Object> mutations1 = messageForGame(mockClient1.clientMock, id, expectedCount);
-        List<Object> mutations2 = messageForGame(mockClient2.clientMock, id, expectedCount);
-
-        for (int i = 0; i < expectedCount; i++) {
-            mockClient1.mutateGame(mutations1.get(i));
-            mockClient2.mutateGame(mutations2.get(i));
+    /**
+     * each client applies the moves the server has sent it to its own copy of the game
+     */
+    private static void applyGameMessages(int id, int expectedCount, Collection<MockClient> clients) {
+        for (MockClient client : clients) {
+            for (Object mutation : messageForGame(client.clientMock, id, expectedCount)) {
+                client.mutateGame(mutation);
+            }
         }
     }
 
