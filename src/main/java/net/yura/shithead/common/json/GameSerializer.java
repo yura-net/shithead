@@ -36,8 +36,8 @@ public class GameSerializer extends JsonSerializer<ShitheadGame> {
         if (game.getGoLow() != null) {
             gen.writeStringField("goLow", String.valueOf(game.getGoLow().toChar()));
         }
-        if (game.getInvisibleRank() != null) {
-            gen.writeStringField("invisibleRank", String.valueOf(game.getInvisibleRank().toChar()));
+        if (game.getInvisible() != null) {
+            gen.writeStringField("invisible", String.valueOf(game.getInvisible().toChar()));
         }
         if (game.getReverseRank() != null) {
             gen.writeStringField("reverseRank", String.valueOf(game.getReverseRank().toChar()));

@@ -60,6 +60,13 @@ class ShitheadGameTest {
         }
     }
 
+    @Test
+    void testNewDeckNumberOfDecksLimits() {
+        assertThrows(IllegalArgumentException.class, () -> ShitheadGame.newDeck(0, null));
+        assertEquals(5200, ShitheadGame.newDeck(100, null).getCards().size());
+        assertThrows(IllegalArgumentException.class, () -> ShitheadGame.newDeck(101, null));
+    }
+
     @BeforeEach
     void setUp() {
         // an empty deck to prevent hand refilling, which would break the tests
@@ -518,18 +525,18 @@ class ShitheadGameTest {
     @Test
     void testGoLowAndInvisibleCanNotBeTheSameRank() {
         game.setGoLow(Rank.EIGHT);
-        assertThrows(IllegalArgumentException.class, () -> game.setInvisibleRank(Rank.EIGHT));
-        assertNull(game.getInvisibleRank());
+        assertThrows(IllegalArgumentException.class, () -> game.setInvisible(Rank.EIGHT));
+        assertNull(game.getInvisible());
 
         game.setGoLow(null);
-        game.setInvisibleRank(Rank.EIGHT);
+        game.setInvisible(Rank.EIGHT);
         assertThrows(IllegalArgumentException.class, () -> game.setGoLow(Rank.EIGHT));
         assertNull(game.getGoLow());
     }
 
     @Test
     void testInvisibleThree_threeIsPlayableOnAnything() {
-        game.setInvisibleRank(Rank.THREE);
+        game.setInvisible(Rank.THREE);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -546,7 +553,7 @@ class ShitheadGameTest {
 
     @Test
     void testInvisibleThree_nextPlayerMustBeatCardUnderneath() {
-        game.setInvisibleRank(Rank.THREE);
+        game.setInvisible(Rank.THREE);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -563,7 +570,7 @@ class ShitheadGameTest {
 
     @Test
     void testInvisibleThree_multipleThreesAreAllSkipped() {
-        game.setInvisibleRank(Rank.THREE);
+        game.setInvisible(Rank.THREE);
 
         game.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.SEVEN, Suit.SPADES),
                 Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS), Card.getCardByRankSuit(Rank.THREE, Suit.CLUBS))));
@@ -573,7 +580,7 @@ class ShitheadGameTest {
 
     @Test
     void testInvisibleThree_onlyThreesMeansAnyCardIsPlayable() {
-        game.setInvisibleRank(Rank.THREE);
+        game.setInvisible(Rank.THREE);
         game.setWastePile(new ArrayList<>(Collections.singletonList(Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS))));
 
         assertNull(game.getTopCard());
@@ -582,7 +589,7 @@ class ShitheadGameTest {
 
     @Test
     void testInvisibleThree_sevenGoLowStillAppliesUnderThree() {
-        game.setInvisibleRank(Rank.THREE);
+        game.setInvisible(Rank.THREE);
         game.setGoLow(Rank.SEVEN);
         game.setWastePile(new ArrayList<>(Arrays.asList(Card.getCardByRankSuit(Rank.SEVEN, Suit.SPADES), Card.getCardByRankSuit(Rank.THREE, Suit.HEARTS))));
 
@@ -592,7 +599,7 @@ class ShitheadGameTest {
 
     @Test
     void testInvisibleThree_fourThreesBurnThePile() {
-        game.setInvisibleRank(Rank.THREE);
+        game.setInvisible(Rank.THREE);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -618,7 +625,7 @@ class ShitheadGameTest {
 
     @Test
     void testInvisibleEight_nextPlayerMustBeatCardUnderneath() {
-        game.setInvisibleRank(Rank.EIGHT);
+        game.setInvisible(Rank.EIGHT);
         game.playerReady(p1);
         game.playerReady(p2);
 
@@ -635,7 +642,7 @@ class ShitheadGameTest {
 
     @Test
     void testInvisibleEight_eightIsPlayableOnAnythingAndThreeIsNormal() {
-        game.setInvisibleRank(Rank.EIGHT);
+        game.setInvisible(Rank.EIGHT);
         Card ace = Card.getCardByRankSuit(Rank.ACE, Suit.SPADES);
 
         assertTrue(game.isPlayable(Rank.EIGHT, ace));

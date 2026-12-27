@@ -114,19 +114,19 @@ public class SerializerUtilTest {
     }
 
     @Test
-    public void testInvisibleRankDeserializationRoundtrip() throws Exception {
-        game.setInvisibleRank(Rank.EIGHT);
+    public void testInvisibleDeserializationRoundtrip() throws Exception {
+        game.setInvisible(Rank.EIGHT);
         String json = SerializerUtil.toJSON(game, null);
-        assertTrue(json.contains("\"invisibleRank\" : \"8\""), "Expected invisibleRank to be 8 in serialized JSON");
+        assertTrue(json.contains("\"invisible\" : \"8\""), "Expected invisible to be 8 in serialized JSON");
         ShitheadGame deserialized = SerializerUtil.fromJSON(json);
-        assertEquals(Rank.EIGHT, deserialized.getInvisibleRank());
+        assertEquals(Rank.EIGHT, deserialized.getInvisible());
     }
 
     @Test
-    public void testInvisibleRankDefaultIsNullAfterDeserialization() throws IOException {
+    public void testInvisibleDefaultIsNullAfterDeserialization() throws IOException {
         String jsonSnapshot = loadResourceAsString("/testgame.json");
         ShitheadGame deserialized = SerializerUtil.fromJSON(jsonSnapshot);
-        assertNull(deserialized.getInvisibleRank());
+        assertNull(deserialized.getInvisible());
     }
 
     @Test

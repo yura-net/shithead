@@ -7,11 +7,14 @@ import net.yura.mobile.gui.components.TextComponent;
 import net.yura.mobile.gui.layout.XULLoader;
 import net.yura.mobile.util.Option;
 import net.yura.mobile.util.Properties;
+import net.yura.shithead.common.json.SerializerUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import java.io.File;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.concurrent.TimeUnit;
 
@@ -39,23 +42,14 @@ class NewGameSettingsTest {
 
     @Test
     void savedSettingsAreLoadedIntoNextNewGameScreen() throws Exception {
-        HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
-        await().atMost(5, TimeUnit.SECONDS).until(() -> !DesktopPane.getDesktopPane().getAllFrames().isEmpty());
-
-        ResourceBundle bundle = ResourceBundle.getBundle("game_text");
-        Properties properties = new Properties() {
-            @Override
-            public String getProperty(String key) {
-                return bundle.getString(key);
-            }
-        };
+        Properties properties = startApplication();
 
         XULLoader first = ShitHeadApplication.openNewGameScreen(properties, false, loader -> { });
         first.find("players").setValue(4);
         first.find("numDecks").setValue(3);
         selectKey((ComboBox) first.find("TimeoutValue"), "300"); // 5 min
         selectKey((ComboBox) first.find("goLow"), "none");
-        selectKey((ComboBox) first.find("invisibleRank"), "none");
+        selectKey((ComboBox) first.find("invisible"), "none");
         selectKey((ComboBox) first.find("reverse"), "joker");
         ((TextComponent) first.find("gamename")).setText("my game");
         ((Button) first.find("private")).setSelected(true);
@@ -68,7 +62,7 @@ class NewGameSettingsTest {
         assertEquals(3, second.find("numDecks").getValue());
         assertEquals("300", ((Option) ((ComboBox) second.find("TimeoutValue")).getSelectedItem()).getKey());
         assertEquals("none", ((Option) ((ComboBox) second.find("goLow")).getSelectedItem()).getKey());
-        assertEquals("none", ((Option) ((ComboBox) second.find("invisibleRank")).getSelectedItem()).getKey());
+        assertEquals("none", ((Option) ((ComboBox) second.find("invisible")).getSelectedItem()).getKey());
         assertEquals("joker", ((Option) ((ComboBox) second.find("reverse")).getSelectedItem()).getKey());
         assertEquals("my game", ((TextComponent) second.find("gamename")).getText());
         assertFalse(((Button) second.find("private")).isSelected());
@@ -85,10 +79,68 @@ class NewGameSettingsTest {
         assertEquals(5, ShitHeadApplication.openNewGameScreen(properties, true, loader -> { }).find("players").getValue());
     }
 
+    @Test
+    void goLowAndInvisibleCanNotBeTheSameCard() {
+        Properties properties = startApplication();
+
+        XULLoader loader = ShitHeadApplication.openNewGameScreen(properties, true, l -> { });
+        ComboBox goLow = (ComboBox) loader.find("goLow");
+        ComboBox invisible = (ComboBox) loader.find("invisible");
+
+        selectKey(goLow, "8");
+        assertEquals("8", ((Option) goLow.getSelectedItem()).getKey());
+        assertEquals("none", ((Option) invisible.getSelectedItem()).getKey());
+
+        selectKey(invisible, "5");
+        assertEquals("8", ((Option) goLow.getSelectedItem()).getKey());
+
+        selectKey(invisible, "8");
+        assertEquals("8", ((Option) invisible.getSelectedItem()).getKey());
+        assertEquals("none", ((Option) goLow.getSelectedItem()).getKey());
+    }
+
+    @Test
+    void startGameOptionsDoNotIncludeDefaults() {
+        XULLoader loader = ShitHeadApplication.openNewGameScreen(startApplication(), false, l -> { });
+
+        loader.find("numDecks").setValue(2);
+        Map<String, String> expected = new HashMap<>();
+        expected.put("numDecks", "2");
+        expected.put("goLow", "7");
+        expected.put("invisible", "8");
+        expected.put("reverse", "K");
+        assertEquals(expected, SerializerUtil.optionsFromJson(MiniLobbyShithead.getStartGameOptions(loader)));
+
+        loader.find("numDecks").setValue(1);
+        selectKey((ComboBox) loader.find("goLow"), "none");
+        selectKey((ComboBox) loader.find("invisible"), "none");
+        selectKey((ComboBox) loader.find("reverse"), "none");
+        assertEquals("{}", MiniLobbyShithead.getStartGameOptions(loader));
+    }
+
+    private static Properties startApplication() {
+        HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
+        await().atMost(5, TimeUnit.SECONDS).until(() -> !DesktopPane.getDesktopPane().getAllFrames().isEmpty());
+
+        ResourceBundle bundle = ResourceBundle.getBundle("game_text");
+        return new Properties() {
+            @Override
+            public String getProperty(String key) {
+                return bundle.getString(key);
+            }
+        };
+    }
+
+    /**
+     * open the dropdown and pick an option, same as the user would, so the action is fired
+     */
     private static void selectKey(ComboBox comboBox, String key) {
         for (Object item : comboBox.getItems()) {
             if (key.equals(((Option) item).getKey())) {
+                // TODO in Swing setSelectedItem fires the action, if SwingME did the same then only that line would be needed
+                comboBox.fireActionPerformed();
                 comboBox.setSelectedItem(item);
+                comboBox.getList().fireActionPerformed();
                 return;
             }
         }

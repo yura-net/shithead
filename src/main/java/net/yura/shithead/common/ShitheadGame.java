@@ -34,8 +34,12 @@ public class ShitheadGame {
      * @param reverse the reverse card option, {@link #REVERSE_JOKER}, a rank e.g. "8", or null or "none",
      * if it is {@link #REVERSE_JOKER} then {@link #JOKERS_PER_DECK} jokers are added to each deck
      * @return the deck for a new game, {@link #deal()} shuffles it
+     * @throws IllegalArgumentException if there are less than 1 or more than 100 decks, as a huge deck can use up all the memory
      */
     public static Deck newDeck(int numDecks, String reverse) {
+        if (numDecks < 1 || numDecks > 100) {
+            throw new IllegalArgumentException("can not play with " + numDecks + " decks");
+        }
         return new Deck(numDecks, REVERSE_JOKER.equals(reverse) ? JOKERS_PER_DECK : 0);
     }
 
@@ -46,7 +50,7 @@ public class ShitheadGame {
 
     private int currentPlayer = -1;
     private Rank goLow;
-    private Rank invisibleRank;
+    private Rank invisible;
     private Rank reverseRank;
     private boolean reversed = false;
 
@@ -387,7 +391,7 @@ public class ShitheadGame {
      * @param rank the rank of the card to play, or null for a joker
      */
     public boolean isPlayable(Rank rank, Card top) {
-        if (rank == null || rank == Rank.TWO || rank == Rank.TEN || rank.equals(invisibleRank) || top == null) {
+        if (rank == null || rank == Rank.TWO || rank == Rank.TEN || rank.equals(invisible) || top == null) {
             return true;
         }
         if (top.getRank().equals(goLow)) {
@@ -407,7 +411,7 @@ public class ShitheadGame {
      * @throws IllegalArgumentException if this is the invisible rank, as invisible cards are never the top card
      */
     public void setGoLow(Rank goLow) {
-        if (goLow != null && goLow.equals(invisibleRank)) {
+        if (goLow != null && goLow.equals(invisible)) {
             throw new IllegalArgumentException("go low and invisible can not both be " + goLow);
         }
         this.goLow = goLow;
@@ -416,18 +420,18 @@ public class ShitheadGame {
     /**
      * @return the rank that is invisible (also known as transparent or glass), or null if no rank is invisible
      */
-    public Rank getInvisibleRank() {
-        return invisibleRank;
+    public Rank getInvisible() {
+        return invisible;
     }
 
     /**
      * @throws IllegalArgumentException if this is the go low rank, as invisible cards are never the top card
      */
-    public void setInvisibleRank(Rank invisibleRank) {
-        if (invisibleRank != null && invisibleRank.equals(goLow)) {
-            throw new IllegalArgumentException("go low and invisible can not both be " + invisibleRank);
+    public void setInvisible(Rank invisible) {
+        if (invisible != null && invisible.equals(goLow)) {
+            throw new IllegalArgumentException("go low and invisible can not both be " + invisible);
         }
-        this.invisibleRank = invisibleRank;
+        this.invisible = invisible;
     }
 
     /**
@@ -480,7 +484,7 @@ public class ShitheadGame {
      * @return true if the card can be seen through, so the next player has to beat the card under it
      */
     public boolean isTransparent(Card card) {
-        return card.isJoker() || card.getRank().equals(invisibleRank);
+        return card.isJoker() || card.getRank().equals(invisible);
     }
 
     private void advanceTurn() {

@@ -71,7 +71,7 @@ public class UICard {
         if (game.isReverse(rank)) {
             return "Reverse";
         }
-        if (rank.equals(game.getInvisibleRank())) {
+        if (rank.equals(game.getInvisible())) {
             return "Invisible";
         }
         if (rank.equals(game.getGoLow())) {

@@ -1,5 +1,6 @@
 package net.yura.shithead.server;
 
+import net.yura.cardsengine.Rank;
 import net.yura.lobby.server.AbstractTurnBasedServerGame;
 import net.yura.lobby.server.LobbySession;
 import net.yura.shithead.common.AutoPlay;
@@ -30,14 +31,18 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
 
     @Override
     public void startGame(String[] players) {
-        // TODO may need to shuffle the players
         Map<String, String> options = SerializerUtil.optionsFromJson(startGameOptions);
+        if (!Arrays.asList("numDecks", "goLow", "invisible", "reverse").containsAll(options.keySet())) {
+            throw new IllegalArgumentException("unsupported option in " + startGameOptions);
+        }
         int numDecks = options.containsKey("numDecks") ? Integer.parseInt(options.get("numDecks")) : 1;
         String reverse = options.get("reverse");
+
+        // TODO may need to shuffle the players
         game = new ShitheadGame(Arrays.asList(players), ShitheadGame.newDeck(numDecks, reverse));
-        game.setGoLow(SerializerUtil.rankFromString(options.get("goLow")));
-        game.setInvisibleRank(SerializerUtil.rankFromString(options.get("invisibleRank")));
-        game.setReverseRank(SerializerUtil.rankFromString(reverse));
+        game.setGoLow(rankFromOption(options.get("goLow")));
+        game.setInvisible(rankFromOption(options.get("invisible")));
+        game.setReverseRank(ShitheadGame.REVERSE_JOKER.equals(reverse) ? null : rankFromOption(reverse));
         game.deal();
         // we are in re-arrange mode, anyone can go
 
@@ -48,6 +53,14 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
         for (Player player : game.getPlayers()) {
             listoner.needInputFrom(player.getName());
         }
+    }
+
+    private static Rank rankFromOption(String value) {
+        Rank rank = SerializerUtil.rankFromString(value);
+        if (rank == null && value != null) {
+            throw new IllegalArgumentException("unsupported card " + value);
+        }
+        return rank;
     }
 
     @Override

@@ -132,6 +132,7 @@ public class ShitHeadServerTest {
     public void testStartGameUsesTheDeckFromTheOptions() {
         assertStartGameDeck("{}", 52, 0);
         assertStartGameDeck("{\"numDecks\":\"2\"}", 104, 0);
+        assertStartGameDeck("{\"numDecks\":\"5\"}", 260, 0);
         assertStartGameDeck("{\"numDecks\":\"2\",\"reverse\":\"8\"}", 104, 0);
         assertStartGameDeck("{\"reverse\":\"joker\"}", 54, 2);
         assertStartGameDeck("{\"numDecks\":\"3\",\"reverse\":\"joker\"}", 162, 6);
@@ -142,15 +143,15 @@ public class ShitHeadServerTest {
      */
     @Test
     public void testStartGameWithTypedOptions() {
-        ShitHeadServer server = assertStartGameDeck("{\"numDecks\":2,\"goLow\":\"7\",\"invisibleRank\":\"8\",\"reverse\":\"K\"}", 104, 0);
+        ShitHeadServer server = assertStartGameDeck("{\"numDecks\":2,\"goLow\":\"7\",\"invisible\":\"8\",\"reverse\":\"K\"}", 104, 0);
         assertEquals(Rank.SEVEN, server.game.getGoLow());
-        assertEquals(Rank.EIGHT, server.game.getInvisibleRank());
+        assertEquals(Rank.EIGHT, server.game.getInvisible());
         assertEquals(Rank.KING, server.game.getReverseRank());
     }
 
     @Test
     public void testOldClientIsOnlySupportedWithoutStartGameOptions() {
-        String options = "{\"numDecks\":1,\"goLow\":\"7\",\"invisibleRank\":\"8\",\"reverse\":\"K\"}";
+        String options = "{\"numDecks\":1,\"goLow\":\"7\",\"invisible\":\"8\",\"reverse\":\"K\"}";
         for (String app : Arrays.asList("AndroidShithead", "iOSShithead", "DesktopShithead")) {
             assertTrue(isSupportedClient(app, "1.0.0", null));
             assertTrue(isSupportedClient(app, "1.0.0", "blank")); // this is what 1.0.0 creates games with
@@ -160,9 +161,49 @@ public class ShitHeadServerTest {
         }
     }
 
-    private static boolean isSupportedClient(String appName, String appVersion, String options) {
+    /**
+     * 1 deck and no special rules is the only game 1.0.0 knows how to play, so it can join even if a newer client created it
+     */
+    @Test
+    public void testOldClientCanJoinGameWithDefaultOptions() {
+        // this is what 1.1.0 sends for 1 deck and all the rules set to none, see NewGameSettingsTest
+        assertTrue(isSupportedClient("AndroidShithead", "1.0.0", "{}"));
+
+        for (String options : Arrays.asList(
+                "{\"numDecks\":2}",
+                "{\"goLow\":\"7\"}",
+                "{\"invisible\":\"8\"}",
+                "{\"reverse\":\"K\"}",
+                "{\"reverse\":\"joker\"}")) {
+            assertFalse(isSupportedClient("AndroidShithead", "1.0.0", options), options);
+        }
+    }
+
+    @Test
+    public void testUnsupportedStartGameOptionsAreRejected() {
+        for (String options : Arrays.asList(
+                "{\"sevenGoLow\":true}",
+                "{\"goLow\":\"foo\"}",
+                "{\"goLow\":\"none\"}",
+                "{\"goLow\":\"joker\"}",
+                "{\"invisible\":\"10\"}",
+                "{\"reverse\":\"foo\"}",
+                "{\"numDecks\":0}",
+                "{\"numDecks\":\"foo\"}",
+                "{\"goLow\":\"8\",\"invisible\":\"8\"}",
+                "not json")) {
+            assertThrows(IllegalArgumentException.class, () -> newServer(options).startGame(new String[] {"player1", "player2"}), options);
+        }
+    }
+
+    private static ShitHeadServer newServer(String options) {
         ShitHeadServer server = new ShitHeadServer();
         server.setOptions(options);
+        return server;
+    }
+
+    private static boolean isSupportedClient(String appName, String appVersion, String options) {
+        ShitHeadServer server = newServer(options);
         LobbySession session = new LobbySession();
         session.setClientInfo(appName + " " + appVersion, null, null);
         return server.isSupportedClient(session);
@@ -174,9 +215,8 @@ public class ShitHeadServerTest {
      * @return the server, with the game started
      */
     private static ShitHeadServer assertStartGameDeck(String options, int totalCards, int jokers) {
-        ShitHeadServer server = new ShitHeadServer();
+        ShitHeadServer server = newServer(options);
         server.addServerGameListener(mock(ServerGameListener.class));
-        server.setOptions(options);
         server.startGame(new String[] {"player1", "player2", "player3"});
 
         List<Card> cards = new ArrayList<>(server.game.getDeck().getCards());

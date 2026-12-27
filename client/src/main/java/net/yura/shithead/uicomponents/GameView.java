@@ -226,7 +226,7 @@ public class GameView extends Panel {
             int stackHeightWaste = CardImageManager.cardHeight + (Math.min(wastePileSize, 3) - 1) * padding;
             int yStartWaste = Math.min(lowestY - stackHeightWaste, centerY - stackHeightWaste / 2);
             List<UICard> existingWasteUiCards = deckAndWasteUICards.stream().filter(c -> c.getLocation() == CardLocation.WASTE).collect(Collectors.toList());
-            int cardsToShow = getNumberOfWasteCardsToShow(wastePile, game.getInvisibleRank());
+            int cardsToShow = getNumberOfWasteCardsToShow(wastePile, game.getInvisible());
             for (int i = 0; i < wastePileSize; i++) {
                 Card card = wastePile.get(i);
 
@@ -276,10 +276,10 @@ public class GameView extends Panel {
      * (a burn can not happen with an invisible card in the sequence, so any more cards of that rank do not matter),
      * otherwise this is the top card and any other cards of that same rank under it, so you can see how many there are.
      */
-    static int getNumberOfWasteCardsToShow(List<Card> wastePile, Rank invisibleRank) {
+    static int getNumberOfWasteCardsToShow(List<Card> wastePile, Rank invisible) {
         int size = wastePile.size();
         int count = 1;
-        while (count < size && (wastePile.get(size - count).isJoker() || wastePile.get(size - count).getRank().equals(invisibleRank))) {
+        while (count < size && (wastePile.get(size - count).isJoker() || wastePile.get(size - count).getRank().equals(invisible))) {
             count++;
         }
         if (count > 1) {

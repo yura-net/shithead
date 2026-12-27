@@ -11,10 +11,10 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 class UICardTest {
 
-    private static ShitheadGame newGame(Rank goLow, Rank invisibleRank, String reverse) {
+    private static ShitheadGame newGame(Rank goLow, Rank invisible, String reverse) {
         ShitheadGame game = new ShitheadGame(2, ShitheadGame.newDeck(1, reverse));
         game.setGoLow(goLow);
-        game.setInvisibleRank(invisibleRank);
+        game.setInvisible(invisible);
         game.setReverseRank(reverse == null ? null : Rank.THIRTEEN_RANKS[Integer.parseInt(reverse) - 1]);
         return game;
     }
