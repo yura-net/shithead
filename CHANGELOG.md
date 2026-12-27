@@ -8,6 +8,7 @@
 - share username with domination game, so users can use same name on both
 - crash reports, using the grasshopper lib
 - fixed: on very large iPhone screen cards look too small
+- fixed: new game screen went off the top and bottom of the screen when the on-screen keyboard opened
 
 ## [1.0.0]
 

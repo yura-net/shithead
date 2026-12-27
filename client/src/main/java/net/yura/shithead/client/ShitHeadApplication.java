@@ -36,6 +36,7 @@ import net.yura.mobile.gui.components.Frame;
 import net.yura.mobile.gui.components.Menu;
 import net.yura.mobile.gui.components.OptionPane;
 import net.yura.mobile.gui.components.Panel;
+import net.yura.mobile.gui.components.ScrollPane;
 import net.yura.mobile.gui.components.Spinner;
 import net.yura.mobile.gui.components.TextComponent;
 import net.yura.mobile.gui.components.Window;
@@ -102,7 +103,19 @@ public class ShitHeadApplication extends Application implements ActionListener {
     @Override
     protected DesktopPane makeNewRootPane() {
         // app splash screen, same as back of card
-        return new DesktopPane(this, 0xFFc1c1c1, "/back.png");
+        return new DesktopPane(this, 0xFFc1c1c1, "/back.png") {
+            @Override
+            protected void sizeChanged(int w, int h) {
+                super.sizeChanged(w, h);
+                // SwingME only shrinks maximized frames and popup menus to fit the screen, centered dialogs are just moved,
+                // so when the on-screen keyboard opens the top and bottom of a tall dialog go off the screen
+                for (Object window : getAllFrames()) {
+                    if (window instanceof Frame && !((Frame) window).isMaximum() && ((Frame) window).getContentPane() instanceof ScrollPane) {
+                        fitToScreen((Frame) window);
+                    }
+                }
+            }
+        };
     }
 
     protected void initialize(DesktopPane dp) {
@@ -363,17 +376,21 @@ public class ShitHeadApplication extends Application implements ActionListener {
             loadSettings(gameSetupLoader, settingsName);
 
             Frame dialog = (Frame)gameSetupLoader.getRoot();
-            // do not use pack() here, it makes the dialog as tall as its content, even if that is taller than the screen,
-            // so when the phone is horizontal the top and bottom are cut off and there is nothing to scroll.
-            // setupSize does a pack() and then shrinks the dialog to fit the screen, so the content can scroll
-            Menu.setupSize(dialog);
-            dialog.setLocationRelativeTo(null);
+            fitToScreen(dialog);
             dialog.setVisible(true);
         }
         catch (Exception ex) {
             throw new RuntimeException(ex);
         }
         return gameSetupLoader;
+    }
+
+    private static void fitToScreen(Frame dialog) {
+        // do not use pack() here, it makes the dialog as tall as its content, even if that is taller than the screen,
+        // so when the phone is horizontal the top and bottom are cut off and there is nothing to scroll.
+        // setupSize does a pack() and then shrinks the dialog to fit the screen, so the content can scroll
+        Menu.setupSize(dialog);
+        dialog.setLocationRelativeTo(null);
     }
 
     /**
