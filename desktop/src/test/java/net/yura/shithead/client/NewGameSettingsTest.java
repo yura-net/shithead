@@ -7,14 +7,12 @@ import net.yura.mobile.gui.components.TextComponent;
 import net.yura.mobile.gui.layout.XULLoader;
 import net.yura.mobile.util.Option;
 import net.yura.mobile.util.Properties;
-import net.yura.shithead.common.json.SerializerUtil;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import java.io.File;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.Hashtable;
 import java.util.ResourceBundle;
 import java.util.concurrent.TimeUnit;
 
@@ -101,21 +99,29 @@ class NewGameSettingsTest {
 
     @Test
     void startGameOptionsDoNotIncludeDefaults() {
-        XULLoader loader = ShitHeadApplication.openNewGameScreen(startApplication(), false, l -> { });
+        assertEquals("{}", getStartGameOptions(1, "none", "none", "none"));
 
-        loader.find("numDecks").setValue(2);
-        Map<String, String> expected = new HashMap<>();
-        expected.put("numDecks", "2");
-        expected.put("goLow", "7");
-        expected.put("invisible", "8");
-        expected.put("reverse", "K");
-        assertEquals(expected, SerializerUtil.optionsFromJson(MiniLobbyShithead.getStartGameOptions(loader)));
+        assertEquals("{\"numDecks\":2}", getStartGameOptions(2, "none", "none", "none"));
+        assertEquals("{\"goLow\":\"7\"}", getStartGameOptions(1, "7", "none", "none"));
+        assertEquals("{\"invisible\":\"8\"}", getStartGameOptions(1, "none", "8", "none"));
+        assertEquals("{\"reverse\":\"joker\"}", getStartGameOptions(1, "none", "none", "joker"));
+    }
 
-        loader.find("numDecks").setValue(1);
-        selectKey((ComboBox) loader.find("goLow"), "none");
-        selectKey((ComboBox) loader.find("invisible"), "none");
-        selectKey((ComboBox) loader.find("reverse"), "none");
-        assertEquals("{}", MiniLobbyShithead.getStartGameOptions(loader));
+    /**
+     * creates the same data as the form on the new game screen returns
+     */
+    private static String getStartGameOptions(int numDecks, String goLow, String invisible, String reverse) {
+        Hashtable<String, Object> formData = new Hashtable<>();
+        formData.put("gamename", "test game");
+        formData.put("players", 2);
+        formData.put("numDecks", numDecks);
+        formData.put("TimeoutValue", "60");
+        formData.put("goLow", goLow);
+        formData.put("invisible", invisible);
+        formData.put("reverse", reverse);
+        formData.put("private", false);
+        formData.put("password", "");
+        return MiniLobbyShithead.getStartGameOptions(formData);
     }
 
     private static Properties startApplication() {
