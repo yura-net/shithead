@@ -149,7 +149,7 @@ public class CommandParser {
                         // A failed downcard play is a valid game event, not an error.
                         // The penalty is handled by the game logic.
                     } else {
-                        throw new IllegalArgumentException("invalid move: " + cards);
+                        throw new IllegalArgumentException("invalid move: " + tokens[1] + " " + cards);
                     }
                 }
                 return;
