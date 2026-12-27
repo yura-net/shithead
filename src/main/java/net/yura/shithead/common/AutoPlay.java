@@ -17,51 +17,76 @@ public class AutoPlay {
         Card topCard = game.getTopCard();
         List<Card> source = !player.getHand().isEmpty() ? player.getHand() : player.getUpcards();
 
-        Card bestNormalCard = null;
-        Card bestPriorityCard = null;
-
+        Card bestCard = null;
         for (Card card : source) {
-            if (game.isPlayable(card.getRank(), topCard)) {
-                if (card.getRank() == Rank.TWO || game.isTransparent(card)) {
-                    if (bestPriorityCard == null || AcesHighCardComparator.getRankValue(card.getRank()) < AcesHighCardComparator.getRankValue(bestPriorityCard.getRank())) {
-                        bestPriorityCard = card;
-                    }
-                } else {
-                    if (bestNormalCard == null || AcesHighCardComparator.getRankValue(card.getRank()) < AcesHighCardComparator.getRankValue(bestNormalCard.getRank())) {
-                        bestNormalCard = card;
-                    }
-                }
+            if (game.isPlayable(card.getRank(), topCard) && (bestCard == null || getKeepValue(game, card) < getKeepValue(game, bestCard))) {
+                bestCard = card;
             }
         }
+        return bestCard;
+    }
 
-        return bestNormalCard != null ? bestNormalCard : bestPriorityCard;
+    /**
+     * @return how much we want to keep this card for later, the card with the lowest value should be played first
+     */
+    private static int getKeepValue(ShitheadGame game, Card card) {
+        Rank rank = card.getRank();
+        // burns the pile, so those cards are out of the game, and gives us another turn
+        if (rank == Rank.TEN) {
+            return 18;
+        }
+        if (game.isTransparent(card)) {
+            return 17;
+        }
+        if (rank == Rank.ACE) {
+            return 16;
+        }
+        // starting a pile with the go low card is a waste, and if everyone does it the same few cards go around forever
+        if (rank == Rank.TWO || (rank.equals(game.getGoLow()) && game.getTopCard() == null)) {
+            return 15;
+        }
+        return AcesHighCardComparator.getRankValue(rank);
     }
 
     public static List<Card> findBestVisibleCards(ShitheadGame game) {
 
-        Card bestCard = findBestVisibleCard(game);
+        Player player = game.getCurrentPlayer();
+        List<Card> source = !player.getHand().isEmpty() ? player.getHand() : player.getUpcards();
+        List<Card> wastePile = game.getWastePile();
 
+        // four of a kind burns the pile, the same as a ten
+        if (!wastePile.isEmpty()) {
+            Rank rank = wastePile.get(wastePile.size() - 1).getRank();
+            List<Card> burnCards = getCardsWithRank(source, rank);
+            int cardsNeeded = Math.max(0, 4 - burnCards.size());
+            if (!burnCards.isEmpty() && wastePile.size() >= cardsNeeded &&
+                    getCardsWithRank(wastePile.subList(wastePile.size() - cardsNeeded, wastePile.size()), rank).size() == cardsNeeded) {
+                return burnCards;
+            }
+        }
+
+        Card bestCard = findBestVisibleCard(game);
         if (bestCard == null) {
             return Collections.emptyList();
         }
 
-        Player player = game.getCurrentPlayer();
-        List<Card> source = !player.getHand().isEmpty() ? player.getHand() : player.getUpcards();
+        Rank bestRank = bestCard.getRank();
+        List<Card> cardsToPlay = getCardsWithRank(source, bestRank);
+        Card topCard = game.getTopCard();
 
         // two/ten/ace (and invisible card and joker) are the best cards that go on all cards, we don't want to give them away if we have 2
-        // unless there is nothing else left to keep, then holding one back only wastes a turn and can make players pass them back and forth forever
-        if ((bestCard.getRank() != Rank.TWO && bestCard.getRank() != Rank.TEN && bestCard.getRank() != Rank.ACE && !game.isTransparent(bestCard)) ||
-                source.stream().allMatch(card -> card.getRank() == bestCard.getRank())) {
-            List<Card> cardsToPlay = new ArrayList<>();
-
-            for (Card card : source) {
-                if (card.getRank() == bestCard.getRank()) {
-                    cardsToPlay.add(card);
-                }
-            }
+        // unless there is nothing else left to keep, or it is an ace on an ace, then holding one back only wastes a turn
+        // and can make players pass them back and forth forever
+        if ((bestRank != Rank.TWO && bestRank != Rank.TEN && bestRank != Rank.ACE && !game.isTransparent(bestCard)) ||
+                cardsToPlay.size() == source.size() ||
+                (bestRank == Rank.ACE && topCard != null && topCard.getRank() == Rank.ACE)) {
             return cardsToPlay;
         }
         return Collections.singletonList(bestCard);
+    }
+
+    private static List<Card> getCardsWithRank(List<Card> cards, Rank rank) {
+        return cards.stream().filter(card -> card.getRank() == rank).collect(Collectors.toList());
     }
 
     public static String getValidGameCommand(ShitheadGame game, String playerName) {
