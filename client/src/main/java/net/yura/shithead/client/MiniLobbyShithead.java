@@ -82,7 +82,7 @@ public class MiniLobbyShithead implements MiniLobbyGame {
     public String getGameDescription(Game game) {
         Map<String, String> options = SerializerUtil.optionsFromJson(game.getOptions());
         List<String> rules = new ArrayList<>();
-        for (String rule : Arrays.asList("goLow", "invisible", "reverse")) {
+        for (String rule : Arrays.asList(SerializerUtil.OPTION_GO_LOW, SerializerUtil.OPTION_INVISIBLE, SerializerUtil.OPTION_REVERSE)) {
             String card = options.get(rule);
             boolean joker = ShitheadGame.REVERSE_JOKER.equals(card);
             if (joker || SerializerUtil.rankFromString(card) != null) {
@@ -101,10 +101,10 @@ public class MiniLobbyShithead implements MiniLobbyGame {
      * so 1.0.0 clients, that do not support any options, can join a game with only default values
      */
     static String getStartGameOptions(Hashtable formData) {
-        formData.keySet().retainAll(Arrays.asList("goLow", "invisible", "reverse", "numDecks"));
+        formData.keySet().retainAll(Arrays.asList(SerializerUtil.OPTION_GO_LOW, SerializerUtil.OPTION_INVISIBLE, SerializerUtil.OPTION_REVERSE, SerializerUtil.OPTION_NUM_DECKS));
         formData.values().removeAll(Collections.singleton("none"));
-        if (formData.get("numDecks").equals(1)) {
-            formData.remove("numDecks");
+        if (formData.get(SerializerUtil.OPTION_NUM_DECKS).equals(1)) {
+            formData.remove(SerializerUtil.OPTION_NUM_DECKS);
         }
         return SerializerUtil.optionsToJson(formData);
     }

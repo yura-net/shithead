@@ -32,16 +32,16 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
     @Override
     public void startGame(String[] players) {
         Map<String, String> options = SerializerUtil.optionsFromJson(startGameOptions);
-        if (!Arrays.asList("numDecks", "goLow", "invisible", "reverse").containsAll(options.keySet())) {
+        if (!Arrays.asList(SerializerUtil.OPTION_NUM_DECKS, SerializerUtil.OPTION_GO_LOW, SerializerUtil.OPTION_INVISIBLE, SerializerUtil.OPTION_REVERSE).containsAll(options.keySet())) {
             throw new IllegalArgumentException("unsupported option in " + startGameOptions);
         }
-        int numDecks = options.containsKey("numDecks") ? Integer.parseInt(options.get("numDecks")) : 1;
-        String reverse = options.get("reverse");
+        int numDecks = options.containsKey(SerializerUtil.OPTION_NUM_DECKS) ? Integer.parseInt(options.get(SerializerUtil.OPTION_NUM_DECKS)) : 1;
+        String reverse = options.get(SerializerUtil.OPTION_REVERSE);
 
         // TODO may need to shuffle the players
         game = new ShitheadGame(Arrays.asList(players), ShitheadGame.newDeck(numDecks, reverse));
-        game.setGoLow(rankFromOption(options.get("goLow")));
-        game.setInvisible(rankFromOption(options.get("invisible")));
+        game.setGoLow(rankFromOption(options.get(SerializerUtil.OPTION_GO_LOW)));
+        game.setInvisible(rankFromOption(options.get(SerializerUtil.OPTION_INVISIBLE)));
         game.setReverseRank(ShitheadGame.REVERSE_JOKER.equals(reverse) ? null : rankFromOption(reverse));
         game.deal();
         // we are in re-arrange mode, anyone can go

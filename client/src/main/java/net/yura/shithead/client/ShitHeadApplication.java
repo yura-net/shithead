@@ -172,10 +172,10 @@ public class ShitHeadApplication extends Application implements ActionListener {
             openNewGameScreen(properties, true, loader -> {
                 Spinner players = (Spinner)loader.find("players");
                 int numPlayers = (Integer)players.getValue();
-                int numDecks = (Integer)((Spinner)loader.find("numDecks")).getValue();
-                Rank goLow = SerializerUtil.rankFromString(((Option)((ComboBox)loader.find("goLow")).getSelectedItem()).getKey());
-                Rank invisible = SerializerUtil.rankFromString(((Option)((ComboBox)loader.find("invisible")).getSelectedItem()).getKey());
-                String reverse = ((Option)((ComboBox)loader.find("reverse")).getSelectedItem()).getKey();
+                int numDecks = (Integer)((Spinner)loader.find(SerializerUtil.OPTION_NUM_DECKS)).getValue();
+                Rank goLow = SerializerUtil.rankFromString(((Option)((ComboBox)loader.find(SerializerUtil.OPTION_GO_LOW)).getSelectedItem()).getKey());
+                Rank invisible = SerializerUtil.rankFromString(((Option)((ComboBox)loader.find(SerializerUtil.OPTION_INVISIBLE)).getSelectedItem()).getKey());
+                String reverse = ((Option)((ComboBox)loader.find(SerializerUtil.OPTION_REVERSE)).getSelectedItem()).getKey();
                 createNewSinglePlayerGame(numPlayers, numDecks, goLow, invisible, reverse);
             });
         }
@@ -334,11 +334,11 @@ public class ShitHeadApplication extends Application implements ActionListener {
                         gameSetupLoader.find("password").requestFocusInWindow();
                     }
                 }
-                else if ("goLow".equals(actionCommand)) {
-                    resetIfSame(gameSetupLoader, "goLow", "invisible");
+                else if (SerializerUtil.OPTION_GO_LOW.equals(actionCommand)) {
+                    resetIfSame(gameSetupLoader, SerializerUtil.OPTION_GO_LOW, SerializerUtil.OPTION_INVISIBLE);
                 }
-                else if ("invisible".equals(actionCommand)) {
-                    resetIfSame(gameSetupLoader, "invisible", "goLow");
+                else if (SerializerUtil.OPTION_INVISIBLE.equals(actionCommand)) {
+                    resetIfSame(gameSetupLoader, SerializerUtil.OPTION_INVISIBLE, SerializerUtil.OPTION_GO_LOW);
                 }
 
                 if ("create".equals(actionCommand) || "back".equals(actionCommand)) {
