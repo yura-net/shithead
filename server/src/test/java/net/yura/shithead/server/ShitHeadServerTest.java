@@ -196,6 +196,15 @@ public class ShitHeadServerTest {
         }
     }
 
+    /**
+     * the lobby calls isSupportedClient before creating a game, clients can not show a game with bad json in the list of games
+     */
+    @Test
+    public void testGameWithBadJsonCanNotBeCreated() {
+        assertThrows(IllegalArgumentException.class, () -> isSupportedClient("AndroidShithead", "1.0.0", "not json"));
+        assertThrows(IllegalArgumentException.class, () -> isSupportedClient("AndroidShithead", "1.1.0", "not json"));
+    }
+
     private static ShitHeadServer newServer(String options) {
         ShitHeadServer server = new ShitHeadServer();
         server.setOptions(options);

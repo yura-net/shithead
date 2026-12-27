@@ -102,11 +102,11 @@ public class MiniLobbyShithead implements MiniLobbyGame {
     }
 
     /**
+     * @param formData the values from the new game screen, any that are not sent to the server are removed
      * @return the options json to send to the server, 1 deck and rules that are set to none are left out, as they are the default,
      * so 1.0.0 clients, that do not support any options, can join a game with only default values
      */
-    static String getStartGameOptions(XULLoader loader) {
-        Hashtable formData = loader.getFormData();
+    static String getStartGameOptions(Hashtable formData) {
         formData.keySet().retainAll(Arrays.asList("goLow", "invisible", "reverse", "numDecks"));
         formData.values().removeAll(Collections.singleton("none"));
         if (formData.get("numDecks").equals(1)) {
@@ -125,7 +125,7 @@ public class MiniLobbyShithead implements MiniLobbyGame {
             String gameName = gamename.getText();
             int timeout = Integer.parseInt(((Option) ((ComboBox) loader.find("TimeoutValue")).getSelectedItem()).getKey());
 
-            Game newGame = new Game(gameName, getStartGameOptions(loader), numPlayers, timeout);
+            Game newGame = new Game(gameName, getStartGameOptions(loader.getFormData()), numPlayers, timeout);
 
             if (((Button) loader.find("private")).isSelected()) {
                 newGame.setMagicWord(((TextComponent) loader.find("password")).getText());
