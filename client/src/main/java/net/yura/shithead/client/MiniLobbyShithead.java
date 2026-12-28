@@ -155,10 +155,10 @@ public class MiniLobbyShithead implements MiniLobbyGame {
         if (openGameUI == null) {
             ShitheadGame onlineGame = SerializerUtil.fromJSON(message);
             openGameUI = new GameUI(strings, onlineGame);
-            openGameUI.uiActionListener = new ActionListener() {
+            openGameUI.uiGameActionListener = new ActionListener() {
                 @Override
-                public void actionPerformed(String uiAction) {
-                    lobby.sendGameMessage(uiAction);
+                public void actionPerformed(String uiGameAction) {
+                    lobby.sendGameMessage(uiGameAction);
                 }
             };
             openGameUI.setMyUsername(lobby.whoAmI());

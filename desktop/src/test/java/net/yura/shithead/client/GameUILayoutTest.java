@@ -224,7 +224,7 @@ class GameUILayoutTest {
 
     private void playMoves(int moves) {
         for (int i = 0; i < moves; i++) {
-            gameUI.executeMutationCommand(CommandParser.getMutationCommand(game, AutoPlay.getValidGameCommand(game)));
+            gameUI.executeMutationCommand(CommandParser.getMutationCommand(game, AutoPlay.getValidUiGameAction(game)));
         }
     }
 

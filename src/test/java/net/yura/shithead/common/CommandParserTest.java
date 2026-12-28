@@ -43,14 +43,14 @@ public class CommandParserTest {
     /**
      * play an action from the UI, as opposed to a mutation command
      */
-    static void executeUiAction(ShitheadGame game, String uiAction) {
-        new CommandParser().execute(game, CommandParser.getMutationCommand(game, uiAction));
+    static void executeUiGameAction(ShitheadGame game, String uiGameAction) {
+        new CommandParser().execute(game, CommandParser.getMutationCommand(game, uiGameAction));
     }
 
     @Test
     public void testPlayFromHand() {
         player1.getHand().add(Card.getCardByRankSuit(Rank.FIVE, Suit.HEARTS));
-        executeUiAction(game, "play hand 5H");
+        executeUiGameAction(game, "play hand 5H");
         assertEquals(1, game.getWastePile().size());
         assertEquals(0, player1.getHand().size());
     }
@@ -58,7 +58,7 @@ public class CommandParserTest {
     @Test
     public void testPlayFromUpcards() {
         player1.getUpcards().add(Card.getCardByRankSuit(Rank.SIX, Suit.DIAMONDS));
-        executeUiAction(game, "play up 6D");
+        executeUiGameAction(game, "play up 6D");
         assertEquals(1, game.getWastePile().size());
         assertEquals(0, player1.getUpcards().size());
     }
@@ -81,7 +81,7 @@ public class CommandParserTest {
     @Test
     public void testPickUpWastePile() {
         game.setWastePile(new java.util.ArrayList<>(Collections.singletonList(Card.getCardByRankSuit(Rank.EIGHT, Suit.SPADES))));
-        executeUiAction(game, "pickup");
+        executeUiGameAction(game, "pickup");
         assertEquals(0, game.getWastePile().size());
         assertEquals(1, player1.getHand().size());
     }
@@ -89,7 +89,7 @@ public class CommandParserTest {
     @Test
     public void testInvalidCommand() {
         assertThrows(IllegalArgumentException.class, () -> {
-            executeUiAction(game, "fly away");
+            executeUiGameAction(game, "fly away");
         });
     }
 
@@ -99,7 +99,7 @@ public class CommandParserTest {
         String before = SerializerUtil.toJSON(game, null);
 
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-                () -> executeUiAction(game, "play hand 6H"));
+                () -> executeUiGameAction(game, "play hand 6H"));
 
         assertEquals("invalid move: hand [6H]", exception.getMessage());
         assertEquals(before, SerializerUtil.toJSON(game, null));
@@ -112,7 +112,7 @@ public class CommandParserTest {
         String before = SerializerUtil.toJSON(game, null);
 
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-                () -> executeUiAction(game, "play hand QH"));
+                () -> executeUiGameAction(game, "play hand QH"));
 
         assertEquals("invalid move: hand [QH]", exception.getMessage());
         assertEquals(before, SerializerUtil.toJSON(game, null));

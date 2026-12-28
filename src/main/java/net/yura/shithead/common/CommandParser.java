@@ -19,27 +19,27 @@ public class CommandParser {
 
     /**
      * This must be called on a FULL game, NOT spectator game
-     * @param uiAction what the player wants to do, hidden cards are not named, e.g. "play deck" or "play down 0"
+     * @param uiGameAction what the player wants to do, hidden cards are not named, e.g. "play deck" or "play down 0"
      * @return what will happen in the game, with any hidden cards named, e.g. "play deck 9D" or "play down 9D"
      * @see SerializerUtil#toJSON(ShitheadGame, String)
      */
-    public static String getMutationCommand(ShitheadGame game, String uiAction) {
-        if (uiAction.startsWith("play down ")) {
-            int index = Integer.parseInt(uiAction.substring("play down ".length()));
+    public static String getMutationCommand(ShitheadGame game, String uiGameAction) {
+        if (uiGameAction.startsWith("play down ")) {
+            int index = Integer.parseInt(uiGameAction.substring("play down ".length()));
             Player player = game.getCurrentPlayer();
             Card card = player.getDowncards().get(index);
             return "play down " + card;
         }
-        if (uiAction.startsWith("play hand ")) {
-            int playedCount = uiAction.split(" ").length - 2;
+        if (uiGameAction.startsWith("play hand ")) {
+            int playedCount = uiGameAction.split(" ").length - 2;
             int refillCount = Math.max(0, 3 - (game.getCurrentPlayer().getHand().size() - playedCount));
             List<Card> deck = game.getDeck().getCards();
             List<Card> cards = deck.subList(Math.max(0, deck.size() - refillCount), deck.size());
             if (!cards.isEmpty()) {
-                return uiAction + " pickup " + cards.stream().map(Object::toString).collect(Collectors.joining(" "));
+                return uiGameAction + " pickup " + cards.stream().map(Object::toString).collect(Collectors.joining(" "));
             }
         }
-        if (uiAction.equals("play deck")) {
+        if (uiGameAction.equals("play deck")) {
             Card card = game.getTopCardFromDeck();
             if (card == null) {
                 throw new IllegalStateException("no cards in deck");
@@ -47,7 +47,7 @@ public class CommandParser {
             return "play deck " + card;
         }
 
-        return uiAction;
+        return uiGameAction;
     }
 
     /**

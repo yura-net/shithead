@@ -278,10 +278,10 @@ public class ShitHeadApplication extends Application implements ActionListener {
         this.singlePlayerGame = game;
 
         GameUI gameUI = new GameUI(properties, singlePlayerGame);
-        gameUI.uiActionListener = new ActionListener() {
+        gameUI.uiGameActionListener = new ActionListener() {
             @Override
-            public void actionPerformed(String uiAction) {
-                gameUI.executeMutationCommand(CommandParser.getMutationCommand(singlePlayerGame, uiAction));
+            public void actionPerformed(String uiGameAction) {
+                gameUI.executeMutationCommand(CommandParser.getMutationCommand(singlePlayerGame, uiGameAction));
                 doAITurn(gameUI);
             }
         };
@@ -310,7 +310,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
                     } catch (InterruptedException e) {
                         break;
                     }
-                    gameUI.executeMutationCommand(CommandParser.getMutationCommand(game, AutoPlay.getValidGameCommand(game)));
+                    gameUI.executeMutationCommand(CommandParser.getMutationCommand(game, AutoPlay.getValidUiGameAction(game)));
                 }
             }
         }.start();

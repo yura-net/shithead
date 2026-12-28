@@ -29,13 +29,13 @@ class CommandMutationRefillTest {
         assertEquals("play hand 5H 5S 5D pickup 6H", mutation("5H 5S 5D", "6H", "play hand 5H 5S 5D"));
     }
 
-    private static String mutation(String hand, String deck, String uiAction) {
+    private static String mutation(String hand, String deck, String uiGameAction) {
         ShitheadGame game = new ShitheadGame(2);
         game.getPlayers().get(0).getHand().addAll(cards(hand));
         game.getDeck().getCards().clear();
         game.getDeck().getCards().addAll(cards(deck));
         game.getPlayers().forEach(game::playerReady);
-        return CommandParser.getMutationCommand(game, uiAction);
+        return CommandParser.getMutationCommand(game, uiGameAction);
     }
 
     private static List<Card> cards(String cards) {

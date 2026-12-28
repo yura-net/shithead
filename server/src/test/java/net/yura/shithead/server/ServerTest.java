@@ -184,7 +184,7 @@ public class ServerTest {
         for (int turn = 0; turn < 40; turn++) {
             String whosTurn = mockClient1.game.getCurrentPlayer().getName();
             MockClient client = clients.stream().filter(c -> c.username.equals(whosTurn)).findFirst().get();
-            sendGameMessage(client, id, AutoPlay.getValidGameCommand(client.game), clients);
+            sendGameMessage(client, id, AutoPlay.getValidUiGameAction(client.game), clients);
         }
 
         // each client has its own copy of the game, that it updated with every move the server sent,
@@ -204,10 +204,10 @@ public class ServerTest {
         MockClient sender = PLAYER_1_NAME.equals(mockClient1.game.getCurrentPlayer().getName()) ? mockClient1 : mockClient2;
         MockClient opponent = sender == mockClient1 ? mockClient2 : mockClient1;
         String renamed = opponent.username + "-Resigned";
-        String uiAction = "rename " + CommandParser.encodePlayerName(opponent.username) + " " + CommandParser.encodePlayerName(renamed);
+        String uiGameAction = "rename " + CommandParser.encodePlayerName(opponent.username) + " " + CommandParser.encodePlayerName(renamed);
         String before = SerializerUtil.toJSON(sender.game, "spectator");
 
-        sender.connection.sendGameMessage(id, uiAction);
+        sender.connection.sendGameMessage(id, uiGameAction);
         verify(sender.clientMock, TIMEOUT).error(contains("illegal command from player " + sender.username + ": clients are not allowed to send 'rename' commands"));
         verify(mockClient1.clientMock, never()).messageForGame(eq(id), any());
         verify(mockClient2.clientMock, never()).messageForGame(eq(id), any());
@@ -234,10 +234,10 @@ public class ServerTest {
 
             String whosTurn = mockClient1.game.getCurrentPlayer().getName();
             if (mockClient1.username.equals(whosTurn)) {
-                sendGameMessage(mockClient1, id, AutoPlay.getValidGameCommand(mockClient1.game));
+                sendGameMessage(mockClient1, id, AutoPlay.getValidUiGameAction(mockClient1.game));
             }
             else if (mockClient2.username.equals(whosTurn)) {
-                sendGameMessage(mockClient2, id, AutoPlay.getValidGameCommand(mockClient2.game));
+                sendGameMessage(mockClient2, id, AutoPlay.getValidUiGameAction(mockClient2.game));
             }
             else {
                 throw new IllegalStateException("whos turn??? " + whosTurn);
@@ -257,10 +257,10 @@ public class ServerTest {
             net.yura.shithead.common.Player notReadyPlayer = notReadyPlayers.get(0);
 
             if (PLAYER_1_NAME.equals(notReadyPlayer.getName())) {
-                sendGameMessage(mockClient1, id, AutoPlay.getValidGameCommand(mockClient1.game, PLAYER_1_NAME));
+                sendGameMessage(mockClient1, id, AutoPlay.getValidUiGameAction(mockClient1.game, PLAYER_1_NAME));
             }
             else if (PLAYER_2_NAME.equals(notReadyPlayer.getName())) {
-                sendGameMessage(mockClient2, id, AutoPlay.getValidGameCommand(mockClient2.game, PLAYER_2_NAME));
+                sendGameMessage(mockClient2, id, AutoPlay.getValidUiGameAction(mockClient2.game, PLAYER_2_NAME));
             }
             else {
                 throw new IllegalStateException();
@@ -373,12 +373,12 @@ public class ServerTest {
         return gameCaptor.getValue();
     }
 
-    private void sendGameMessage(MockClient mockClient, int id, String uiAction) {
-        sendGameMessage(mockClient, id, uiAction, Arrays.asList(mockClient1, mockClient2));
+    private void sendGameMessage(MockClient mockClient, int id, String uiGameAction) {
+        sendGameMessage(mockClient, id, uiGameAction, Arrays.asList(mockClient1, mockClient2));
     }
 
-    private static void sendGameMessage(MockClient sender, int id, String uiAction, Collection<MockClient> clients) {
-        sender.connection.sendGameMessage(id, uiAction);
+    private static void sendGameMessage(MockClient sender, int id, String uiGameAction, Collection<MockClient> clients) {
+        sender.connection.sendGameMessage(id, uiGameAction);
         applyGameMessages(id, 1, clients);
     }
 
