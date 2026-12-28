@@ -75,14 +75,15 @@ public class GameView extends Panel {
     }
 
     /**
-     * Turn this card face up where it is, so everyone can see it when the next layout moves it to where it ended up.
+     * Turn this card face up where it is and mark it as WASTE, so everyone can see it when the next layout moves it to the waste pile,
+     * or to where the waste pile went if this card burned it or could not be played.
      * This can get called from any thread, and needs to be called BEFORE the card is played in the game.
      */
     public void showPlayedCard(CardLocation location, Card card) {
         Stream<UICard> playerCards = playerHands.values().stream().filter(h -> h.player == game.getCurrentPlayer()).flatMap(h -> h.getUiCards().stream());
         List<UICard> cards = Stream.concat(tableUICards.stream(), playerCards).filter(c -> c.getLocation() == location).collect(Collectors.toList());
         // if we do not know which card it is, then any unknown one will do
-        // always use the last one, as that is the top of the deck, and if there are 2 the same then it is the one the layout will move
+        // always use the last one, as that is the top of the deck
         UICard uiCard = cards.stream().filter(c -> c.getCard() == card).reduce((a, b) -> b).orElseGet(
                 () -> cards.stream().filter(c -> c.getCard() == null).reduce((a, b) -> b).orElse(null));
         if (uiCard != null) {
@@ -90,6 +91,7 @@ public class GameView extends Panel {
                 uiCard.setCard(card);
             }
             uiCard.setFaceUp(true);
+            uiCard.setLocation(CardLocation.WASTE);
         }
     }
 
@@ -210,15 +212,23 @@ public class GameView extends Panel {
             burned.forEach(c -> c.setPosition(getWidth(), 0));
         }
 
-        // all cards in the deck are hidden, if we know what one is then it has just been played, see showPlayedCard()
-        List<UICard> available = getUnusedCards(tableUICards.stream().filter(c -> c.getLocation() == CardLocation.DECK).collect(Collectors.toList()), Collections.nCopies(game.getDeck().getCards().size(), null));
+        int wasteX = getWidth() / 2 + padding / 2;
+        List<UICard> oldPile = tableUICards.stream().filter(c -> c.getLocation() == CardLocation.WASTE && c.getX() == wasteX).collect(Collectors.toList());
+        // if a player has more cards then the waste pile was picked up, otherwise any cards missing from it were burned
+        boolean pickedUp = !playerHands.isEmpty() && players.stream().anyMatch(p -> p.getNoCards() > playerHands.get(p).getUiCards().size());
+        // take the cards that were just played out of the hands, see showPlayedCard()
+        for (PlayerHand hand : playerHands.values()) {
+            tableUICards.addAll(hand.getUiCards(CardLocation.WASTE));
+            hand.setCards(hand.getUiCards().stream().filter(c -> c.getLocation() != CardLocation.WASTE).collect(Collectors.toList()));
+        }
+
+        List<UICard> available = getUnusedCards(tableUICards.stream().filter(c -> c.getLocation() == CardLocation.DECK).collect(Collectors.toList()), (List<Card>)game.getDeck().getCards());
         List<UICard> removedFromWaste = getUnusedCards(tableUICards.stream().filter(c -> c.getLocation() == CardLocation.WASTE).collect(Collectors.toList()), game.getWastePile());
-        // if no hand has grown then the waste pile was burned, not picked up
-        if (!removedFromWaste.isEmpty() && players.stream().noneMatch(p -> p.getHand().size() > playerHands.get(p).getUiCards(CardLocation.HAND).size())) {
-            removedFromWaste.forEach(c -> c.setLocation(CardLocation.BURNED));
+        if (pickedUp) {
+            available.addAll(removedFromWaste);
         }
         else {
-            available.addAll(removedFromWaste);
+            removedFromWaste.forEach(c -> c.setLocation(CardLocation.BURNED));
         }
         available.forEach(tableUICards::remove);
 
@@ -270,7 +280,7 @@ public class GameView extends Panel {
                 Card card = wastePile.get(i);
 
                 UICard wastePileCard = getUICard(available, existingWasteUiCards, card, CardLocation.WASTE, true);
-                wastePileCard.setPosition(centerX + padding / 2, yStartWaste);
+                wastePileCard.setPosition(wasteX, yStartWaste);
                 if (i >= wastePileSize - cardsToShow) {
                     yStartWaste = yStartWaste + CardImageManager.cardHeight / 10;
                 }
@@ -306,19 +316,19 @@ public class GameView extends Panel {
         }
 
         // Burned cards
-        // The card that burned the waste pile is no longer in the player's hand, and is not in game.getWastePile() as that was cleared
-        // in the same move, so nothing above has used its UICard and it is still in available. Move it on top of the old waste pile,
-        // whose cards were already marked as BURNED at the start of this method.
+        // The card that burned the waste pile was marked as BURNED with the rest of the pile at the start of this method,
+        // but it is still where it was played from. Move it on top of the old waste pile.
         // There can be more than 1, e.g. two 9s played onto two 9s, so each one is offset to keep the rank of the one under it visible.
         // If there was no pile, start from where a single waste card would go.
-        int burnedY = tableUICards.stream().filter(c -> c.getLocation() == CardLocation.BURNED).mapToInt(UICard::getY).max()
+        removedFromWaste.stream().filter(c -> c.getLocation() == CardLocation.BURNED && !oldPile.contains(c)).forEach(available::add);
+        int burnedY = oldPile.stream().mapToInt(UICard::getY).max()
                 .orElse(Math.min(lowestY - CardImageManager.cardHeight, centerY - CardImageManager.cardHeight / 2));
         for (UICard card : available) {
             // null is a spare deck card, or an unknown card of another player in an online game
             if (card.getCard() != null) {
                 burnedY = burnedY + CardImageManager.cardHeight / 10;
                 updateCardInfo(card, card.getCard(), CardLocation.BURNED, true);
-                card.setPosition(centerX + padding / 2, burnedY);
+                card.setPosition(wasteX, burnedY);
             }
         }
 
@@ -505,9 +515,7 @@ public class GameView extends Panel {
 
     private void updateCardInfo(UICard uiCard, Card card, CardLocation location, boolean isFaceUp) {
         CardLocation oldLocation = uiCard.getLocation();
-        if (oldLocation == CardLocation.DECK || oldLocation == CardLocation.WASTE) {
-            tableUICards.remove(uiCard);
-        }
+        tableUICards.remove(uiCard);
         // if we are moving from deck to waste, we WANT to remove it and add to make sure its at the top
         if (location == CardLocation.DECK || location == CardLocation.WASTE || location == CardLocation.BURNED) {
             tableUICards.add(uiCard);

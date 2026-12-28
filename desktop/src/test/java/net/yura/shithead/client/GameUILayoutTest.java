@@ -183,6 +183,37 @@ class GameUILayoutTest {
         assertEquals(to, card.getLocation(), message);
     }
 
+    /**
+     * with 2 decks a player can draw a card that is identical to one they have just played
+     */
+    @Test
+    void playedCardsComeFromTheHandWhenAnIdenticalCardIsDrawn() throws Exception {
+        for (String player : new String[] {"alice", "bob"}) {
+            assertPlayedFromHand(player, "3S", CardLocation.WASTE);
+            assertPlayedFromHand(player, "9S 9H", CardLocation.BURNED); // 4 of a kind
+        }
+    }
+
+    private void assertPlayedFromHand(String player, String waste, CardLocation to) throws Exception {
+        game = new ShitheadGame(Arrays.asList("alice", "bob"), 2);
+        game.deal();
+        game.getPlayers().forEach(game::playerReady);
+        game.setCurrentPlayer(game.getPlayers().indexOf(game.getPlayer(player)));
+        game.setWastePile(Arrays.stream(waste.split(" ")).map(Card::valueOf).collect(Collectors.toList()));
+        List<Card> hand = game.getPlayer(player).getHand();
+        hand.clear();
+        hand.addAll(Arrays.asList(Card.valueOf("9C"), Card.valueOf("9D"), Card.valueOf("4C")));
+        game.getDeck().getCards().addAll(Arrays.asList(Card.valueOf("5C"), Card.valueOf("9D")));
+        openGameUI();
+        cardsOnceArrived();
+        List<UICard> played = gameView.getPlayerHand(player).getUiCards(CardLocation.HAND).subList(0, 2);
+
+        gameUI.executeMutationCommand("play hand 9C 9D pickup 5C 9D");
+        EventQueue.invokeAndWait(new Thread()); // wait for the paint
+
+        assertTrue(cards(to).containsAll(played), player + " onto " + waste);
+    }
+
     private void openGameUI() throws Exception {
         gameUI = new GameUI(NewGameSettingsTest.gameText(), game, command -> { });
         gameUI.setMyUsername("alice");

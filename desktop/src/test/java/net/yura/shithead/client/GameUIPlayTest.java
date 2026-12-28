@@ -154,8 +154,8 @@ class GameUIPlayTest {
         }
     }
 
-    static void click(GameView gameView, UICard card) {
-        gameView.processMouseEvent(DesktopPane.RELEASED, card.getX() + CardImageManager.cardWidth / 2, card.getY() + 1, null);
+    static void click(GameView gameView, UICard card) throws Exception {
+        EventQueue.invokeAndWait(() -> gameView.processMouseEvent(DesktopPane.RELEASED, card.getX() + CardImageManager.cardWidth / 2, card.getY() + 1, null));
     }
 
     static GameView findGameView(Component comp) {
