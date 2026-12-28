@@ -109,8 +109,6 @@ public class GameView extends Panel {
     @Override
     public void paintComponent(Graphics2D g) {
         super.paintComponent(g);
-        // if the animation has stopped, e.g. the app was in the background, this will carry on moving any cards that have not arrived
-        Animation.registerAnimated(this);
         for (PlayerHand hand : playerHands.values()) {
             hand.paint(g, this);
         }

@@ -6,7 +6,6 @@ import net.yura.cardsengine.Rank;
 import net.yura.cardsengine.Suit;
 import net.yura.mobile.gui.Animation;
 import net.yura.mobile.gui.DesktopPane;
-import net.yura.mobile.gui.Graphics2D;
 import net.yura.shithead.client.HeadlessRunner;
 import net.yura.shithead.client.ShitHeadApplication;
 import net.yura.shithead.common.AutoPlay;
@@ -26,7 +25,6 @@ import java.util.Objects;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
-import javax.microedition.lcdui.Image;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -256,24 +254,6 @@ class GameViewTest {
             assertEquals(player.getHand(), view.getPlayerHand(player.getName()).getUiCards(CardLocation.HAND).stream().map(UICard::getCard).collect(Collectors.toList()));
         }
         assertAllUICardsUnique(game, view);
-    }
-
-    /**
-     * the animation stops if the app is frozen for more than a second, painting needs to start it again
-     */
-    @Test
-    void testPaintCarriesOnStoppedAnimation() {
-        ShitheadGame game = newGame(1);
-        GameView view = new GameView();
-        view.setGame(game);
-        view.setMyUsername("alice");
-        view.setSize(SCREEN_W, SCREEN_H);
-        view.doLayout();
-        Animation.deregisterAnimated(view);
-        assertTrue(anyCardMoving(game, view));
-
-        view.paintComponent(new Graphics2D(Image.createImage(SCREEN_W, SCREEN_H).getGraphics()));
-        await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
     }
 
     @Test
