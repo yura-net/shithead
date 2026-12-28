@@ -94,10 +94,10 @@ public class GameView extends Panel {
     private void markAsPlayed(Player player, CardLocation location, Card card) {
         Stream<UICard> playerCards = playerHands.values().stream().filter(h -> h.player == player).flatMap(h -> h.getUiCards().stream());
         List<UICard> cards = Stream.concat(tableUICards.stream(), playerCards).filter(c -> c.getLocation() == location).collect(Collectors.toList());
+        Collections.reverse(cards); // the last one is the top of the deck
         // if we do not know which card it is, then any unknown one will do
-        // always use the last one, as that is the top of the deck
-        UICard uiCard = cards.stream().filter(c -> c.getCard() == card).reduce((a, b) -> b).orElseGet(
-                () -> cards.stream().filter(c -> c.getCard() == null).reduce((a, b) -> b).orElse(null));
+        UICard uiCard = cards.stream().filter(c -> c.getCard() == card).findFirst().orElseGet(
+                () -> cards.stream().filter(c -> c.getCard() == null).findFirst().orElse(null));
         if (uiCard != null) {
             if (uiCard.getCard() == null) {
                 uiCard.setCard(card);
