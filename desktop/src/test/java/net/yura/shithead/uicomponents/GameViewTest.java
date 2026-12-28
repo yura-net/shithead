@@ -251,7 +251,7 @@ class GameViewTest {
      * the drawn card is identical to one that was just burned, as can happen with more than 1 deck
      */
     @Test
-    void testBurnedCardsMoveOffScreenFaceUpAndAreNotReused() throws Exception {
+    void testBurnedCardsGatherOnWastePileThenLeaveScreenAndAreNotReused() throws Exception {
         ShitheadGame game = newGame(2);
         game.getPlayers().forEach(game::playerReady);
         game.setCurrentPlayer(1); // bob
@@ -279,6 +279,12 @@ class GameViewTest {
         assertEquals(Arrays.asList(Card.valueOf("3S"), drawn, ten), burned.stream().map(UICard::getCard).collect(Collectors.toList()));
         assertTrue(burned.stream().allMatch(UICard::isFaceUp));
 
+        await().atMost(10, TimeUnit.SECONDS).until(() -> burned.stream().noneMatch(UICard::moving));
+        for (int i = 0; i < burned.size(); i++) {
+            assertCardAt("burned " + burned.get(i), burned.get(i), WASTE_X, new int[] {238, 240, 242}[i]);
+        }
+
+        paint(view);
         await().atMost(10, TimeUnit.SECONDS).until(() -> burned.stream().noneMatch(UICard::moving));
         burned.forEach(c -> assertCardAt("burned " + c, c, SCREEN_W, 0));
         paint(view);
