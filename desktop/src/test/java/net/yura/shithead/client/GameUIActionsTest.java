@@ -84,7 +84,7 @@ class GameUIActionsTest {
     @Test
     void clickingTheWastePilePicksItUp() throws Exception {
         startPlaying();
-        GameUIPlayTest.click(gameView, topCard(CardLocation.WASTE));
+        GameUIPlayTest.click(gameView, GameUIPlayTest.findCardInPile(gameView, CardLocation.WASTE));
 
         assertEquals(Collections.singletonList("pickup"), commands);
     }
@@ -92,7 +92,7 @@ class GameUIActionsTest {
     @Test
     void clickingTheDeckPlaysTheTopCard() throws Exception {
         startPlaying();
-        GameUIPlayTest.click(gameView, topCard(CardLocation.DECK));
+        GameUIPlayTest.click(gameView, GameUIPlayTest.findCardInPile(gameView, CardLocation.DECK));
 
         assertEquals(Collections.singletonList("play deck"), commands);
     }
@@ -105,8 +105,8 @@ class GameUIActionsTest {
         other.getHand().clear();
         other.getUpcards().clear();
         GameUIPlayTest.layoutCards(gameView);
-        GameUIPlayTest.click(gameView, topCard(CardLocation.DECK));
-        GameUIPlayTest.click(gameView, topCard(CardLocation.WASTE));
+        GameUIPlayTest.click(gameView, GameUIPlayTest.findCardInPile(gameView, CardLocation.DECK));
+        GameUIPlayTest.click(gameView, GameUIPlayTest.findCardInPile(gameView, CardLocation.WASTE));
         GameUIPlayTest.click(gameView, myCard("4H"));
 
         assertTrue(commands.isEmpty());
@@ -146,10 +146,6 @@ class GameUIActionsTest {
 
     private UICard myCard(String card) {
         return gameView.getPlayerHand(ME).getUiCards().stream().filter(c -> Card.valueOf(card).equals(c.getCard())).findFirst().get();
-    }
-
-    private UICard topCard(CardLocation location) {
-        return gameView.getDeckAndWasteCards().stream().filter(c -> c.getLocation() == location).reduce((a, b) -> b).get();
     }
 
     /**

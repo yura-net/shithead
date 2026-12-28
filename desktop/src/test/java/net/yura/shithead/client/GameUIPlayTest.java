@@ -183,6 +183,13 @@ class GameUIPlayTest {
             return myCards.stream().filter(c -> best.contains(c.getCard())).collect(Collectors.toList());
         }
         CardLocation pile = game.getDeck().getCards().isEmpty() ? CardLocation.WASTE : CardLocation.DECK;
-        return Collections.singletonList(gameView.getDeckAndWasteCards().stream().filter(c -> c.getLocation() == pile).reduce((a, b) -> b).get());
+        return Collections.singletonList(findCardInPile(gameView, pile));
+    }
+
+    /**
+     * @return any card in the deck or waste pile, it does not matter which one is clicked
+     */
+    static UICard findCardInPile(GameView gameView, CardLocation pile) {
+        return gameView.getDeckAndWasteCards().stream().filter(c -> c.getLocation() == pile).findFirst().get();
     }
 }
