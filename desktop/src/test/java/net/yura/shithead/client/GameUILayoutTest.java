@@ -103,7 +103,7 @@ class GameUILayoutTest {
     private void assertDealtCardsFaceUp() {
         for (Player player : game.getPlayers()) {
             for (UICard card : gameView.getPlayerHand(player.getName()).getUiCards()) {
-                boolean faceUp = card.getLocation() == CardLocation.UP_CARDS
+                boolean faceUp = card.getLocation() == CardLocation.UP
                         || (card.getLocation() == CardLocation.HAND && player.getName().equals("alice"));
                 assertEquals(faceUp, card.isFaceUp(), player.getName() + " " + card.getLocation() + " " + card);
             }
@@ -135,9 +135,9 @@ class GameUILayoutTest {
             assertShownWhenPlayed("play deck 9D", "3S", CardLocation.DECK, CardLocation.WASTE, online);
             assertShownWhenPlayed("play deck XD", "3S", CardLocation.DECK, CardLocation.BURNED, online);
             assertShownWhenPlayed("play deck 9D", "AS", CardLocation.DECK, CardLocation.HAND, online);
-            assertShownWhenPlayed("play down 9D", "3S", CardLocation.DOWN_CARDS, CardLocation.WASTE, online);
-            assertShownWhenPlayed("play down XD", "3S", CardLocation.DOWN_CARDS, CardLocation.BURNED, online);
-            assertShownWhenPlayed("play down 9D", "AS", CardLocation.DOWN_CARDS, CardLocation.HAND, online);
+            assertShownWhenPlayed("play down 9D", "3S", CardLocation.DOWN, CardLocation.WASTE, online);
+            assertShownWhenPlayed("play down XD", "3S", CardLocation.DOWN, CardLocation.BURNED, online);
+            assertShownWhenPlayed("play down 9D", "AS", CardLocation.DOWN, CardLocation.HAND, online);
             assertShownWhenPlayed("play hand 9D", "3S", CardLocation.HAND, CardLocation.WASTE, online);
             assertShownWhenPlayed("play hand XD", "3S", CardLocation.HAND, CardLocation.BURNED, online);
         }
@@ -156,7 +156,7 @@ class GameUILayoutTest {
         game.setCurrentPlayer(1);
         game.setWastePile(new ArrayList<>(Arrays.asList(Card.valueOf(waste))));
         Player bob = game.getPlayer("bob");
-        if (from == CardLocation.DOWN_CARDS) {
+        if (from == CardLocation.DOWN) {
             bob.getHand().clear();
             bob.getUpcards().clear();
         }

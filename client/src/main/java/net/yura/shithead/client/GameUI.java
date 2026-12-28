@@ -182,8 +182,7 @@ public class GameUI implements ActionListener, GameViewListener {
         // any cards after "pickup" are drawn from the deck, and stay hidden
         String[] tokens = mutationCommand.split(" pickup ")[0].split(" ");
         if ("play".equals(tokens[0])) {
-            CardLocation location = "deck".equals(tokens[1]) ? CardLocation.DECK : "down".equals(tokens[1]) ? CardLocation.DOWN_CARDS
-                    : "up".equals(tokens[1]) ? CardLocation.UP_CARDS : CardLocation.HAND;
+            CardLocation location = CardLocation.valueOf(tokens[1].toUpperCase());
             Arrays.stream(tokens).skip(2).forEach(t -> gameView.showPlayedCard(location, Card.valueOf(t)));
         }
         commandParser.execute(game, mutationCommand);

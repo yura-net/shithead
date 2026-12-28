@@ -220,7 +220,7 @@ public class PlayerHand {
                 if (uiCard.contains(x, y)) {
                     if (game.isRearranging()) {
                         // when rearranging, only allow clicking on hand and up cards
-                        if (uiCard.getLocation() == CardLocation.HAND || uiCard.getLocation() == CardLocation.UP_CARDS) {
+                        if (uiCard.getLocation() == CardLocation.HAND || uiCard.getLocation() == CardLocation.UP) {
                             List<UICard> selected = getSelectedUiCards();
                             if (selected.isEmpty() || uiCard == selected.get(0)) {
                                 uiCard.toggleSelection();

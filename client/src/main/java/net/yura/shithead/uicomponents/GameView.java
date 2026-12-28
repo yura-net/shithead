@@ -406,15 +406,15 @@ public class GameView extends Panel {
         Card top = game.getTopCard();
 
         // find as many available (not in use) UICards at the start, so we can reuse these when we need a new UICard
-        List<UICard> oldDownUiCards = hand.getUiCards(CardLocation.DOWN_CARDS);
+        List<UICard> oldDownUiCards = hand.getUiCards(CardLocation.DOWN);
         available.addAll(0, getUnusedCards(oldDownUiCards, player.getDowncards()));
-        List<UICard> oldUpUiCards = hand.getUiCards(CardLocation.UP_CARDS);
+        List<UICard> oldUpUiCards = hand.getUiCards(CardLocation.UP);
         available.addAll(0, getUnusedCards(oldUpUiCards, player.getUpcards()));
         List<UICard> oldHandUiCards = hand.getUiCards(CardLocation.HAND);
         available.addAll(0, getUnusedCards(oldHandUiCards, player.getHand()));
 
         List<UICard> downUiCards = player.getDowncards().stream()
-                .map(card -> getUICard(available, oldDownUiCards, card, CardLocation.DOWN_CARDS, false))
+                .map(card -> getUICard(available, oldDownUiCards, card, CardLocation.DOWN, false))
                 .collect(Collectors.toList());
         oldDownUiCards.removeAll(downUiCards);
         available.addAll(0, oldDownUiCards);
@@ -426,7 +426,7 @@ public class GameView extends Panel {
         available.addAll(0, oldHandUiCards);
 
         List<UICard> upUiCards = player.getUpcards().stream()
-                .map(card -> getUICard(available, oldUpUiCards, card, CardLocation.UP_CARDS, true))
+                .map(card -> getUICard(available, oldUpUiCards, card, CardLocation.UP, true))
                 .collect(Collectors.toList());
         oldUpUiCards.removeAll(upUiCards);
         available.addAll(0, oldUpUiCards);
