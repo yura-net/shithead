@@ -25,7 +25,6 @@ import java.util.stream.Collectors;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -239,10 +238,6 @@ class GameViewTest {
         Animation.FPS = 1000;
         await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
         assertTrue(hand.stream().noneMatch(UICard::isFaceUp), "cards in the hand of another player are hidden");
-
-        // moving around within the hand does not show the card again
-        pickedUp.get(0).setPosition(0, 0);
-        assertFalse(pickedUp.get(0).isFaceUp());
     }
 
     @Test

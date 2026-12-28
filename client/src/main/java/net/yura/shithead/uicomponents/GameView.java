@@ -461,8 +461,10 @@ public class GameView extends Panel {
         }
         uiCard.setPlayable(false);
         uiCard.setLocation(location);
-        // the waste pile is public, so cards picked up from it stay face up until they arrive, see animate()
-        uiCard.setFaceUp(isFaceUp || (uiCard.isFaceUp() && (oldLocation == CardLocation.WASTE || uiCard.moving())));
+        // cards are only turned face down when they arrive in another player's hand, see animate()
+        if (isFaceUp) {
+            uiCard.setFaceUp(true);
+        }
     }
 
     @Override
