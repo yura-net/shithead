@@ -135,16 +135,27 @@ class GameUIPlayTest {
      * clicks on the cards on screen, the same as a real player would
      */
     static void playMyTurn(ShitheadGame game, GameView gameView, Player me) throws Exception {
-        EventQueue.invokeAndWait(gameView::doLayout); // the UI thread can be doing a layout at the same time
-        for (int i = 0; i < 200; i++) {
-            gameView.animate();
-        }
+        layoutCards(gameView);
         for (UICard card : cardsToClick(game, gameView, me)) {
-            gameView.processMouseEvent(DesktopPane.RELEASED, card.getX() + CardImageManager.cardWidth / 2, card.getY() + 1, null);
+            click(gameView, card);
         }
         if (!gameView.getSelectedCards().isEmpty()) {
             assertTrue(RemoteTest.clickText("Play"));
         }
+    }
+
+    /**
+     * lays out the cards and finishes moving them
+     */
+    static void layoutCards(GameView gameView) throws Exception {
+        EventQueue.invokeAndWait(gameView::doLayout); // the UI thread can be doing a layout at the same time
+        for (int i = 0; i < 200; i++) {
+            gameView.animate();
+        }
+    }
+
+    static void click(GameView gameView, UICard card) {
+        gameView.processMouseEvent(DesktopPane.RELEASED, card.getX() + CardImageManager.cardWidth / 2, card.getY() + 1, null);
     }
 
     static GameView findGameView(Component comp) {
@@ -172,6 +183,13 @@ class GameUIPlayTest {
             return myCards.stream().filter(c -> best.contains(c.getCard())).collect(Collectors.toList());
         }
         CardLocation pile = game.getDeck().getCards().isEmpty() ? CardLocation.WASTE : CardLocation.DECK;
-        return Collections.singletonList(gameView.getDeckAndWasteCards().stream().filter(c -> c.getLocation() == pile).reduce((a, b) -> b).get());
+        return Collections.singletonList(findCardInPile(gameView, pile));
+    }
+
+    /**
+     * @return any card in the deck or waste pile, it does not matter which one is clicked
+     */
+    static UICard findCardInPile(GameView gameView, CardLocation pile) {
+        return gameView.getDeckAndWasteCards().stream().filter(c -> c.getLocation() == pile).findFirst().get();
     }
 }
