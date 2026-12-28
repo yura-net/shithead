@@ -30,7 +30,7 @@ dependencies {
     // to test the online client with a real server
     testImplementation project(':server').sourceSets.main.output
     testImplementation project(':server').sourceSets.test.output
-    testImplementation 'net.yura:lobby-server:1.1.0'
+    testImplementation "net.yura:lobby-server:$lobbyServerVersion"
 }
 
 jar {

@@ -27,6 +27,7 @@ import java.util.Properties;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
@@ -85,10 +86,11 @@ class MiniLobbyShitheadTest {
 
     @AfterEach
     void disconnect() {
-        opponent.disconnect();
-        lobby.destroy();
-        server.shutdown();
+        // same order as they are set up, so as much as possible is cleaned up if the setup fails
         System.setProperty("user.home", userHome);
+        server.shutdown();
+        lobby.destroy();
+        opponent.disconnect();
     }
 
     /**
@@ -108,7 +110,7 @@ class MiniLobbyShitheadTest {
      */
     private ShitheadGame startGame(Game game) {
         opponent.joinGame(game.getId(), null);
-        await().until(() -> lobby.findGame(game.getId()).getNumOfPlayers() == 2);
+        await().until(() -> lobby.findGame(game.getId()) != null && lobby.findGame(game.getId()).getNumOfPlayers() == 2);
         lobby.openGame(lobby.findGame(game.getId()));
         // the menu has chat and resign, resign is the last thing to be added when opening a game
         await().until(() -> lobbyGame.openGameUI != null && lobbyGame.openGameUI.getMenu().getItemCount() == 2);
@@ -163,6 +165,7 @@ class MiniLobbyShitheadTest {
         assertTrue(gameWindow.isVisible());
 
         server.killAllClients();
-        await().until(() -> !gameWindow.isVisible());
+        await().until(() -> lobbyGame.openGameUI == null);
+        assertFalse(gameWindow.isVisible());
     }
 }
