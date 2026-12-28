@@ -168,9 +168,9 @@ class GameViewTest {
         Animation.FPS = 1000;
         view.doLayout();
 
-        await().atMost(10, TimeUnit.SECONDS).until(() -> view.getDeckAndWasteCards().stream().noneMatch(UICard::moving));
+        await().atMost(10, TimeUnit.SECONDS).until(() -> view.getTableCards().stream().noneMatch(UICard::moving));
 
-        List<UICard> waste = view.getDeckAndWasteCards().stream().filter(c -> c.getLocation() == CardLocation.WASTE).collect(Collectors.toList());
+        List<UICard> waste = view.getTableCards().stream().filter(c -> c.getLocation() == CardLocation.WASTE).collect(Collectors.toList());
         assertEquals(cards.length, waste.size(), "waste visible card count");
         for (int i = 0; i < cards.length; i++) {
             Card card = Card.valueOf(cards[i]);
@@ -180,7 +180,7 @@ class GameViewTest {
     }
 
     private static List<UICard> burnedCards(GameView view) {
-        return view.getDeckAndWasteCards().stream().filter(c -> c.getLocation() == CardLocation.BURNED).collect(Collectors.toList());
+        return view.getTableCards().stream().filter(c -> c.getLocation() == CardLocation.BURNED).collect(Collectors.toList());
     }
 
     private static void paint(GameView view) {
@@ -310,7 +310,7 @@ class GameViewTest {
         }
 
         // Deck
-        List<UICard> deckCards = view.getDeckAndWasteCards();
+        List<UICard> deckCards = view.getTableCards();
         assertEquals(3, deckCards.size(), "deck visible card count");
         for (int i = 0; i < deckCards.size(); i++) {
             assertEquals(CardLocation.DECK, deckCards.get(i).getLocation());
@@ -343,7 +343,7 @@ class GameViewTest {
 
     private static void assertAllUICardsUnique(ShitheadGame game, GameView view) {
         IdentityHashMap<UICard, String> seen = new IdentityHashMap<>();
-        List<UICard> allCards = new ArrayList<>(view.getDeckAndWasteCards());
+        List<UICard> allCards = new ArrayList<>(view.getTableCards());
         for (Player player : game.getPlayers()) {
             PlayerHand hand = view.getPlayerHand(player.getName());
             if (hand != null) {
@@ -359,7 +359,7 @@ class GameViewTest {
     }
 
     private static boolean anyCardMoving(ShitheadGame game, GameView view) {
-        if (view.getDeckAndWasteCards().stream().anyMatch(UICard::moving)) return true;
+        if (view.getTableCards().stream().anyMatch(UICard::moving)) return true;
         for (Player player : game.getPlayers()) {
             PlayerHand hand = view.getPlayerHand(player.getName());
             if (hand == null) continue;

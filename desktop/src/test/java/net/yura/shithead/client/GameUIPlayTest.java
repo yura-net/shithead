@@ -190,6 +190,6 @@ class GameUIPlayTest {
      * @return any card in the deck or waste pile, it does not matter which one is clicked
      */
     static UICard findCardInPile(GameView gameView, CardLocation pile) {
-        return gameView.getDeckAndWasteCards().stream().filter(c -> c.getLocation() == pile).findFirst().get();
+        return gameView.getTableCards().stream().filter(c -> c.getLocation() == pile).findFirst().get();
     }
 }
