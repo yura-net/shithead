@@ -499,7 +499,10 @@ public class GameView extends Panel {
         }
         uiCard.setPlayable(false);
         uiCard.setLocation(location);
-        uiCard.setFaceUp(isFaceUp);
+        // a face up card stays face up until it has arrived, see animate()
+        if (isFaceUp || (location == oldLocation && !uiCard.moving())) {
+            uiCard.setFaceUp(isFaceUp);
+        }
     }
 
     @Override
@@ -538,13 +541,13 @@ public class GameView extends Panel {
     @Override
     public void animate() {
         boolean more = false;
-        boolean burned = false;
+        boolean arrived = false;
         for (UICard uiCard : tableUICards) {
             if (uiCard.animate()) {
                 more = true;
             }
             if (uiCard.getLocation() == CardLocation.BURNED) {
-                burned = true;
+                arrived = true;
             }
         }
         for (PlayerHand hand : playerHands.values()) {
@@ -554,14 +557,18 @@ public class GameView extends Panel {
                 if (uiCard.animate()) {
                     more = true;
                 }
+                if (!hand.isLocalPlayer && uiCard.getLocation() == CardLocation.HAND && uiCard.isFaceUp()) {
+                    arrived = true;
+                }
             }
         }
         if (more) {
             repaint();
             Animation.registerAnimated(this);
         }
-        else if (burned) {
-            // the burned cards have arrived, layoutCards() will now send them off the screen, or remove them if they are already there
+        else if (arrived) {
+            // layoutCards() will now send burned cards off the screen, or remove them if they are already there,
+            // and turn over cards that were face up while they moved to another player's hand
             revalidate();
             repaint();
         }

@@ -5,6 +5,7 @@ import net.yura.cardsengine.Deck;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.shithead.common.AutoPlay;
 import net.yura.shithead.common.CommandParser;
+import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import net.yura.shithead.uicomponents.CardLocation;
 import net.yura.shithead.uicomponents.GameView;
@@ -22,6 +23,7 @@ import java.util.stream.Stream;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * checks that cards always end up in the correct place, whatever happens while they are moving
@@ -86,6 +88,43 @@ class GameUILayoutTest {
         await().until(() -> burned.get(0).getX() > wasteX);
         EventQueue.invokeAndWait(this::rotate); // while the burned cards are leaving the screen, which is now wider
         assertCardsInCorrectPlace();
+    }
+
+    @Test
+    void dealtCardsAreFaceUpWhileMovingAndOnceTheyArrive() throws Exception {
+        assertDealtCardsFaceUp();
+        cardsOnceArrived();
+        EventQueue.invokeAndWait(new Thread()); // wait for the paint
+        assertDealtCardsFaceUp();
+    }
+
+    private void assertDealtCardsFaceUp() {
+        for (Player player : game.getPlayers()) {
+            for (UICard card : gameView.getPlayerHand(player.getName()).getUiCards()) {
+                boolean faceUp = card.getLocation() == CardLocation.UP_CARDS
+                        || (card.getLocation() == CardLocation.HAND && player.getName().equals("alice"));
+                assertEquals(faceUp, card.isFaceUp(), player.getName() + " " + card.getLocation() + " " + card);
+            }
+        }
+    }
+
+    /**
+     * the waste pile is public, so cards another player picks up are only hidden once they arrive in their hand
+     */
+    @Test
+    void pickedUpWasteCardsAreFaceUpUntilTheyArrive() throws Exception {
+        game.setCurrentPlayer(1); // bob
+        game.setWastePile(new ArrayList<>(Arrays.asList(Card.valueOf("3S"), Card.valueOf("5H"))));
+        openGameUI();
+        cardsOnceArrived();
+        List<UICard> waste = cards(CardLocation.WASTE);
+
+        gameUI.newCommand("pickup");
+        EventQueue.invokeAndWait(new Thread()); // wait for the paint
+        assertTrue(waste.stream().allMatch(c -> c.getLocation() == CardLocation.HAND && c.moving() && c.isFaceUp()));
+
+        await().until(() -> waste.stream().noneMatch(UICard::isFaceUp));
+        assertTrue(waste.stream().noneMatch(UICard::moving));
     }
 
     private void openGameUI() throws Exception {
