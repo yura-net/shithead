@@ -513,8 +513,8 @@ public class GameView extends Panel {
                 UICard uiCard = cards.get(i);
                 if (uiCard.animate()) {
                     more = true;
-                    if (!uiCard.moving()) {
-                        uiCard.setFaceUp(uiCard.getLocation() == CardLocation.UP_CARDS || (uiCard.getLocation() == CardLocation.HAND && hand.isLocalPlayer));
+                    if (!uiCard.moving() && uiCard.getLocation() == CardLocation.HAND && !hand.isLocalPlayer) {
+                        uiCard.setFaceUp(false);
                     }
                 }
             }
