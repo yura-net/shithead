@@ -81,7 +81,7 @@ class GameUILayoutTest {
         await().until(() -> cards(CardLocation.WASTE).size() == 2);
         assertCardsInCorrectPlace();
 
-        gameUI.newCommand(CommandParser.getMutationCommand(game, "play hand XS"));
+        gameUI.executeMutationCommand(CommandParser.getMutationCommand(game, "play hand XS"));
         await().until(() -> cards(CardLocation.BURNED).size() == 3);
         List<UICard> burned = cards(CardLocation.BURNED);
         EventQueue.invokeAndWait(this::rotate); // while the 10 is moving to the waste pile
@@ -121,7 +121,7 @@ class GameUILayoutTest {
         cardsOnceArrived();
         List<UICard> waste = cards(CardLocation.WASTE);
 
-        gameUI.newCommand("pickup");
+        gameUI.executeMutationCommand("pickup");
         EventQueue.invokeAndWait(new Thread()); // wait for the paint
         assertTrue(waste.stream().allMatch(c -> c.getLocation() == CardLocation.HAND && c.moving() && c.isFaceUp()));
 
@@ -173,7 +173,7 @@ class GameUILayoutTest {
         List<UICard> before = cards(from);
 
         Animation.FPS = 1; // slow enough that the card is still moving when we check it
-        gameUI.newCommand(mutationCommand);
+        gameUI.executeMutationCommand(mutationCommand);
         EventQueue.invokeAndWait(new Thread()); // wait for the paint
 
         String message = mutationCommand + " onto " + waste + (online ? " online" : "");
@@ -193,7 +193,7 @@ class GameUILayoutTest {
 
     private void playMoves(int moves) {
         for (int i = 0; i < moves; i++) {
-            gameUI.newCommand(CommandParser.getMutationCommand(game, AutoPlay.getValidGameCommand(game)));
+            gameUI.executeMutationCommand(CommandParser.getMutationCommand(game, AutoPlay.getValidGameCommand(game)));
         }
     }
 

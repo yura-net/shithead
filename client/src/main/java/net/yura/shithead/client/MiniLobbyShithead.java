@@ -210,7 +210,7 @@ public class MiniLobbyShithead implements MiniLobbyGame {
             }
         }
         else {
-            openGameUI.newCommand(message);
+            openGameUI.executeMutationCommand(message);
 
             // check we are still in the game
             if (resignButton != null && openGameUI.game.getPlayers().stream().noneMatch(p -> p.getName().equals(lobby.whoAmI()))) {

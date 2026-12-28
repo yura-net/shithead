@@ -178,7 +178,7 @@ public class GameUI implements ActionListener, GameViewListener {
     /**
      * @param mutationCommand see {@link CommandParser#getMutationCommand(ShitheadGame, String)}
      */
-    public void newCommand(String mutationCommand) {
+    public void executeMutationCommand(String mutationCommand) {
         // any cards after "pickup" are drawn from the deck, and stay hidden
         String[] tokens = mutationCommand.split(" pickup ")[0].split(" ");
         if ("play".equals(tokens[0])) {
