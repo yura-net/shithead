@@ -236,8 +236,8 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
     public void loadGame(String[] lobbyPlayer, byte[] bytes) {
         game = SerializerUtil.fromJSON(new String(bytes, StandardCharsets.UTF_8));
 
-        // no client will ever send us the move of a resigned player, so we need to schedule it again
-        if (game.isPlaying() && game.getCurrentPlayer().getName().endsWith("Resigned")) {
+        // turns are only scheduled in memory, so we need to start the turn timer (or the turn of a resigned player) again
+        if (game.isPlaying()) {
             getNextTurn();
         }
     }
