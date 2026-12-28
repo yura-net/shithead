@@ -530,7 +530,9 @@ public class GameView extends Panel {
 
     private void updateCardInfo(UICard uiCard, Card card, CardLocation location, boolean isFaceUp) {
         CardLocation oldLocation = uiCard.getLocation();
-        tableUICards.remove(uiCard);
+        if (oldLocation == CardLocation.DECK || oldLocation == CardLocation.WASTE || oldLocation == CardLocation.BURNED) {
+            tableUICards.remove(uiCard);
+        }
         // if we are moving from deck to waste, we WANT to remove it and add to make sure its at the top
         if (location == CardLocation.DECK || location == CardLocation.WASTE || location == CardLocation.BURNED) {
             tableUICards.add(uiCard);
