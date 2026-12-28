@@ -28,6 +28,7 @@ import java.util.Properties;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
@@ -167,5 +168,14 @@ class MiniLobbyShitheadTest {
         server.killAllClients();
         await().until(() -> lobbyGame.openGameUI == null);
         assertFalse(gameWindow.isVisible());
+    }
+
+    /**
+     * the lobby thinks a game is open as soon as we ask for it, so we can be disconnected before the server has sent it
+     */
+    @Test
+    void disconnectingBeforeGameHasLoadedDoesNotCrash() {
+        assertNull(lobbyGame.openGameUI);
+        lobbyGame.disconnected();
     }
 }

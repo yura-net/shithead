@@ -237,9 +237,12 @@ public class MiniLobbyShithead implements MiniLobbyGame {
 
     @Override
     public void disconnected() {
-        openGameUI.close();
-        openGameUI = null;
-        resignButton = null;
+        // the game may not have loaded yet
+        if (openGameUI != null) {
+            openGameUI.close();
+            openGameUI = null;
+            resignButton = null;
+        }
     }
 
     @Override
