@@ -3,6 +3,7 @@ package net.yura.shithead.uicomponents;
 import net.yura.cardsengine.Card;
 import net.yura.cardsengine.Deck;
 import net.yura.cardsengine.Rank;
+import net.yura.cardsengine.Suit;
 import net.yura.mobile.gui.Animation;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.Graphics2D;
@@ -244,6 +245,44 @@ class GameViewTest {
         await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
         paint(view);
         assertTrue(hand.stream().noneMatch(UICard::isFaceUp), "cards in the hand of another player are hidden");
+    }
+
+    /**
+     * the drawn card is identical to one that was just burned, as can happen with more than 1 deck
+     */
+    @Test
+    void testBurnedCardsMoveOffScreenFaceUpAndAreNotReused() throws Exception {
+        ShitheadGame game = newGame(2);
+        game.getPlayers().forEach(game::playerReady);
+        game.setCurrentPlayer(1); // bob
+        Card ten = Card.getCardByRankSuit(Rank.TEN, Suit.SPADES);
+        game.getPlayers().get(1).getHand().set(0, ten);
+        Card drawn = game.getTopCardFromDeck();
+        game.setWastePile(new ArrayList<>(Arrays.asList(Card.valueOf("3S"), drawn)));
+
+        GameView view = new GameView();
+        view.setGame(game);
+        view.setMyUsername("alice");
+        Animation.FPS = 1000;
+        view.setSize(SCREEN_W, SCREEN_H);
+        view.doLayout();
+        await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
+        paint(view);
+
+        assertTrue(game.playCards(Collections.singletonList(ten)));
+        assertTrue(game.getWastePile().isEmpty());
+        assertTrue(game.getPlayer("bob").getHand().contains(drawn));
+        view.doLayout();
+
+        assertTrue(view.getPlayerHand("bob").getUiCards(CardLocation.HAND).stream().noneMatch(UICard::isFaceUp));
+        List<UICard> burned = view.getBurnedCards();
+        assertEquals(Arrays.asList(Card.valueOf("3S"), drawn, ten), burned.stream().map(UICard::getCard).collect(Collectors.toList()));
+        assertTrue(burned.stream().allMatch(UICard::isFaceUp));
+
+        await().atMost(10, TimeUnit.SECONDS).until(() -> burned.stream().noneMatch(UICard::moving));
+        burned.forEach(c -> assertCardAt("burned " + c, c, SCREEN_W, -CardImageManager.cardHeight));
+        paint(view);
+        assertTrue(view.getBurnedCards().isEmpty());
     }
 
     @Test
