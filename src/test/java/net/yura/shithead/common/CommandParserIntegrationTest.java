@@ -16,7 +16,6 @@ public class CommandParserIntegrationTest {
 
     @Test
     public void testHardcoded2PlayerGame() throws Exception {
-        CommandParser parser = new CommandParser();
         ShitheadGame game = new ShitheadGame(2);
         Deck deck = game.getDeck();
         deck.setRandom(new Random(123)); // Fixed seed for predictable game
@@ -28,7 +27,7 @@ public class CommandParserIntegrationTest {
             if (game.isFinished()) {
                 fail("command not needed: " + command);
             }
-            parser.parse(game, command);
+            CommandParserTest.executeUiCommand(game, command);
         }
 
         assertTrue(game.isFinished(), "Game should be finished After the hardcoded sequence of moves.");
@@ -42,7 +41,6 @@ public class CommandParserIntegrationTest {
 
     @Test
     public void testHardcoded2DeckGame() throws Exception {
-        CommandParser parser = new CommandParser();
         ShitheadGame game = new ShitheadGame(6, new Deck(2));
         Deck deck = game.getDeck();
         deck.setRandom(new Random(123)); // Fixed seed for predictable game
@@ -54,7 +52,7 @@ public class CommandParserIntegrationTest {
             if (game.isFinished()) {
                 fail("command not needed: " + command);
             }
-            parser.parse(game, command);
+            CommandParserTest.executeUiCommand(game, command);
         }
 
         assertTrue(game.isFinished(), "Game should be finished After the hardcoded sequence of moves.");
@@ -81,7 +79,7 @@ public class CommandParserIntegrationTest {
         };
 
         for (String command : setupCommands) {
-            parser.parse(game, command);
+            CommandParserTest.executeUiCommand(game, command);
         }
 
         // Serialize from a spectator's POV

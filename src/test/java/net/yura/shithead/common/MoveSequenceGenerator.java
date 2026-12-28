@@ -16,7 +16,6 @@ public class MoveSequenceGenerator {
     }
 
     public void generateMoveSequence() throws IOException {
-        CommandParser parser = new CommandParser();
         ShitheadGame game = new ShitheadGame(2);
         Deck deck = game.getDeck();
         deck.setRandom(new Random(123)); // Same seed as in the test
@@ -25,7 +24,7 @@ public class MoveSequenceGenerator {
         List<String> commands = new ArrayList<>();
         for (Player player : game.getPlayers()) {
             String command = "ready " + CommandParser.encodePlayerName(player.getName());
-            parser.parse(game, command);
+            CommandParserTest.executeUiCommand(game, command);
             commands.add(command);
         }
 
@@ -35,7 +34,7 @@ public class MoveSequenceGenerator {
             System.out.println("playing: " + command);
 
             commands.add(command);
-            parser.parse(game, command);
+            CommandParserTest.executeUiCommand(game, command);
         }
 
         try (BufferedWriter writer = new BufferedWriter(new FileWriter("src/test/resources/hardcoded-game-sequence.txt"))) {

@@ -256,7 +256,7 @@ class ShitheadGameTest {
         assertEquals("play deck " + topCard, mutation);
 
         // then
-        new CommandParser().parse(game, mutation);
+        new CommandParser().execute(game, mutation);
         assertEquals(initialDeckSize - 1, deck.getCards().size());
         assertEquals(0, game.getWastePile().size());
         assertEquals(initialHandSize + 2, originalPlayer.getHand().size()); // +1 for the card from the deck, +1 for the card from the waste pile

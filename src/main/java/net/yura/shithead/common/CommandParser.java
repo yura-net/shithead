@@ -18,13 +18,6 @@ public class CommandParser {
     private static final Logger logger = Logger.getLogger(CommandParser.class.getName());
 
     /**
-     * commands from UI, can be used for playing hidden cards
-     */
-    public void parse(ShitheadGame game, String command) {
-        execute(game, getMutationCommand(game, command));
-    }
-
-    /**
      * This must be called on a FULL game, NOT spectator game
      * @see SerializerUtil#toJSON(ShitheadGame, String)
      */
