@@ -175,6 +175,9 @@ public class PlayerHand {
             if (moving) {
                 rotate(g, -angle);
             }
+            else if (!isLocalPlayer && card.getLocation() == CardLocation.HAND) {
+                card.setFaceUp(false);
+            }
             card.paint(g, c, game);
             if (moving) {
                 rotate(g, angle);

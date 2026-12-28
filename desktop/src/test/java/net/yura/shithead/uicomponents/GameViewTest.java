@@ -5,12 +5,14 @@ import net.yura.cardsengine.Deck;
 import net.yura.cardsengine.Rank;
 import net.yura.mobile.gui.Animation;
 import net.yura.mobile.gui.DesktopPane;
+import net.yura.mobile.gui.Graphics2D;
 import net.yura.shithead.client.HeadlessRunner;
 import net.yura.shithead.client.ShitHeadApplication;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import javax.microedition.lcdui.Image;
 import java.awt.EventQueue;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -187,11 +189,17 @@ class GameViewTest {
         view.doLayout();
 
         assertTrue(anyCardMoving(game, view));
+        paint(view);
         assertDealtCardsFaceUp(game, view);
 
         Animation.FPS = 1000;
         await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
+        paint(view);
         assertDealtCardsFaceUp(game, view);
+    }
+
+    private static void paint(GameView view) {
+        view.paintComponent(new Graphics2D(Image.createImage(SCREEN_W, SCREEN_H).getGraphics()));
     }
 
     private static void assertDealtCardsFaceUp(ShitheadGame game, GameView view) {
@@ -227,6 +235,7 @@ class GameViewTest {
         game.pickUpWastePile();
         view.doLayout();
         view.doLayout(); // another layout while the cards are moving does not hide them
+        paint(view);
 
         List<UICard> hand = view.getPlayerHand("bob").getUiCards(CardLocation.HAND);
         List<UICard> pickedUp = hand.stream().filter(c -> waste.contains(c.getCard())).collect(Collectors.toList());
@@ -237,6 +246,7 @@ class GameViewTest {
 
         Animation.FPS = 1000;
         await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
+        paint(view);
         assertTrue(hand.stream().noneMatch(UICard::isFaceUp), "cards in the hand of another player are hidden");
     }
 
