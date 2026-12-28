@@ -6,14 +6,12 @@ import net.yura.cardsengine.Rank;
 import net.yura.cardsengine.Suit;
 import net.yura.mobile.gui.Animation;
 import net.yura.mobile.gui.DesktopPane;
-import net.yura.mobile.gui.Graphics2D;
 import net.yura.shithead.client.HeadlessRunner;
 import net.yura.shithead.client.ShitHeadApplication;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import javax.microedition.lcdui.Image;
 import java.awt.EventQueue;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -183,10 +181,6 @@ class GameViewTest {
         return view.getTableCards().stream().filter(c -> c.getLocation() == CardLocation.BURNED).collect(Collectors.toList());
     }
 
-    private static void paint(GameView view) {
-        view.paintComponent(new Graphics2D(Image.createImage(SCREEN_W, SCREEN_H).getGraphics()));
-    }
-
     /**
      * the drawn card is identical to one that was just burned, as can happen with more than 1 deck
      */
@@ -223,7 +217,7 @@ class GameViewTest {
             assertCardAt("burned " + burned.get(i), burned.get(i), WASTE_X, new int[] {240, 248}[i]);
         }
 
-        paint(view);
+        view.doLayout();
         await().atMost(10, TimeUnit.SECONDS).until(() -> burned.stream().noneMatch(UICard::moving));
         burned.forEach(c -> assertCardAt("burned " + c, c, SCREEN_W, 0));
         view.doLayout();

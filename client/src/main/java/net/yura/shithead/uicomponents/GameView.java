@@ -114,13 +114,6 @@ public class GameView extends Panel {
             tableUICards.get(i).paint(g, this, game);
         }
 
-        // once the card that did the burn has arrived on the waste pile, they all leave the screen together
-        List<UICard> burned = tableUICards.stream().filter(c -> c.getLocation() == CardLocation.BURNED).collect(Collectors.toList());
-        if (burned.stream().noneMatch(UICard::moving)) {
-            burned.forEach(c -> c.setPosition(getWidth(), 0));
-            Animation.registerAnimated(this);
-        }
-
         if (game.isFinished()) {
             if (game.getPlayer(myUsername) != null) {
                 paintLoserBanner(g);
@@ -174,7 +167,7 @@ public class GameView extends Panel {
      * 1) find as many unused UICards as possible from deck/waste and player
      * 2) go through each player and arrange cards using the available UICards as a source
      * 3) arrange deck and waste
-     * 4) the cards that are left have burned the waste pile, move them onto it, see paintComponent() for how they leave
+     * 4) the cards that are left have burned the waste pile, move them onto it, they leave the screen in a later layout, see animate()
      */
     private void layoutCards() {
 
@@ -190,6 +183,11 @@ public class GameView extends Panel {
         }
 
         tableUICards.removeIf(c -> c.getLocation() == CardLocation.BURNED && c.getX() >= getWidth());
+        // once the card that did the burn has arrived on the waste pile, they all leave the screen together
+        List<UICard> burned = tableUICards.stream().filter(c -> c.getLocation() == CardLocation.BURNED).collect(Collectors.toList());
+        if (burned.stream().noneMatch(UICard::moving)) {
+            burned.forEach(c -> c.setPosition(getWidth(), 0));
+        }
 
         List<UICard> available = getUnusedCards(tableUICards.stream().filter(c -> c.getLocation() == CardLocation.DECK).collect(Collectors.toList()), (List<Card>)game.getDeck().getCards());
         List<UICard> removedFromWaste = getUnusedCards(tableUICards.stream().filter(c -> c.getLocation() == CardLocation.WASTE).collect(Collectors.toList()), game.getWastePile());
@@ -536,10 +534,14 @@ public class GameView extends Panel {
     @Override
     public void animate() {
         boolean more = false;
+        boolean burned = false;
         for (int i = tableUICards.size() - 1; i >= 0; i--) {
             UICard uiCard = tableUICards.get(i);
             if (uiCard.animate()) {
                 more = true;
+            }
+            if (uiCard.getLocation() == CardLocation.BURNED) {
+                burned = true;
             }
         }
         for (PlayerHand hand : playerHands.values()) {
@@ -554,6 +556,11 @@ public class GameView extends Panel {
         if (more) {
             repaint();
             Animation.registerAnimated(this);
+        }
+        else if (burned) {
+            // the burned cards have arrived, layoutCards() will now send them off the screen, or remove them if they are already there
+            revalidate();
+            repaint();
         }
     }
 }
