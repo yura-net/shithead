@@ -29,7 +29,7 @@ public class MoveSequenceGenerator {
         }
 
         while (!game.isFinished()) {
-            String uiGameAction = AutoPlay.getValidUiGameAction(game);
+            String uiGameAction = AutoPlay.getValidGameAction(game);
 
             System.out.println("playing: " + uiGameAction);
 

@@ -184,7 +184,7 @@ public class ServerTest {
         for (int turn = 0; turn < 40; turn++) {
             String whosTurn = mockClient1.game.getCurrentPlayer().getName();
             MockClient client = clients.stream().filter(c -> c.username.equals(whosTurn)).findFirst().get();
-            sendGameMessage(client, id, AutoPlay.getValidUiGameAction(client.game), clients);
+            sendGameMessage(client, id, AutoPlay.getValidGameAction(client.game), clients);
         }
 
         // each client has its own copy of the game, that it updated with every move the server sent,
@@ -234,10 +234,10 @@ public class ServerTest {
 
             String whosTurn = mockClient1.game.getCurrentPlayer().getName();
             if (mockClient1.username.equals(whosTurn)) {
-                sendGameMessage(mockClient1, id, AutoPlay.getValidUiGameAction(mockClient1.game));
+                sendGameMessage(mockClient1, id, AutoPlay.getValidGameAction(mockClient1.game));
             }
             else if (mockClient2.username.equals(whosTurn)) {
-                sendGameMessage(mockClient2, id, AutoPlay.getValidUiGameAction(mockClient2.game));
+                sendGameMessage(mockClient2, id, AutoPlay.getValidGameAction(mockClient2.game));
             }
             else {
                 throw new IllegalStateException("whos turn??? " + whosTurn);
@@ -257,10 +257,10 @@ public class ServerTest {
             net.yura.shithead.common.Player notReadyPlayer = notReadyPlayers.get(0);
 
             if (PLAYER_1_NAME.equals(notReadyPlayer.getName())) {
-                sendGameMessage(mockClient1, id, AutoPlay.getValidUiGameAction(mockClient1.game, PLAYER_1_NAME));
+                sendGameMessage(mockClient1, id, AutoPlay.getValidGameAction(mockClient1.game, PLAYER_1_NAME));
             }
             else if (PLAYER_2_NAME.equals(notReadyPlayer.getName())) {
-                sendGameMessage(mockClient2, id, AutoPlay.getValidUiGameAction(mockClient2.game, PLAYER_2_NAME));
+                sendGameMessage(mockClient2, id, AutoPlay.getValidGameAction(mockClient2.game, PLAYER_2_NAME));
             }
             else {
                 throw new IllegalStateException();

@@ -310,7 +310,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
                     } catch (InterruptedException e) {
                         break;
                     }
-                    gameUI.executeMutationCommand(CommandParser.getMutationCommand(game, AutoPlay.getValidUiGameAction(game)));
+                    gameUI.executeMutationCommand(CommandParser.getMutationCommand(game, AutoPlay.getValidGameAction(game)));
                 }
             }
         }.start();

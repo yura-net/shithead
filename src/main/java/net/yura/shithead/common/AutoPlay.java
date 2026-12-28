@@ -94,7 +94,7 @@ public class AutoPlay {
         return cards.stream().filter(card -> card.getRank() == rank).collect(Collectors.toList());
     }
 
-    public static String getValidUiGameAction(ShitheadGame game, String playerName) {
+    public static String getValidGameAction(ShitheadGame game, String playerName) {
         if (game.isRearranging()) {
             Player player = game.getPlayer(playerName);
             if (player == null) {
@@ -102,7 +102,7 @@ public class AutoPlay {
             }
             return getRearrangingCommand(player);
         }
-        return getValidUiGameAction(game);
+        return getValidGameAction(game);
     }
 
     static String getRearrangingCommand(Player player) {
@@ -125,7 +125,7 @@ public class AutoPlay {
         return "swap " + playerName + " " + newHand.get(0) + " " + newUpcards.get(0);
     }
 
-    public static String getValidUiGameAction(ShitheadGame game) {
+    public static String getValidGameAction(ShitheadGame game) {
         Player player = game.getCurrentPlayer();
         if (player.getHand().isEmpty() && player.getUpcards().isEmpty()) {
             return "play down 0";
