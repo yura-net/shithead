@@ -283,10 +283,16 @@ public class GameView extends Panel {
             }
         }
 
-        // Burned cards, start from the top card of the pile
+        // Burned cards
+        // The card that burned the waste pile is no longer in the player's hand, and is not in game.getWastePile() as that was cleared
+        // in the same move, so nothing above has used its UICard and it is still in available. Move it on top of the old waste pile,
+        // whose cards were already marked as BURNED at the start of this method.
+        // There can be more than 1, e.g. two 9s played onto two 9s, so each one is offset to keep the rank of the one under it visible.
+        // If there was no pile, start from where a single waste card would go.
         int burnedY = tableUICards.stream().filter(c -> c.getLocation() == CardLocation.BURNED).mapToInt(UICard::getY).max()
                 .orElse(Math.min(lowestY - CardImageManager.cardHeight, centerY - CardImageManager.cardHeight / 2));
         for (UICard card : available) {
+            // null is a spare deck card, or an unknown card of another player in an online game
             if (card.getCard() != null) {
                 burnedY = burnedY + CardImageManager.cardHeight / 10;
                 updateCardInfo(card, card.getCard(), CardLocation.BURNED, true);
