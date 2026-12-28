@@ -143,9 +143,7 @@ public class ShitHeadServerTest {
         beforeRestart.startGame(new String[] {"player1", "player2"});
         beforeRestart.objectFromPlayer("player2", "ready player2");
 
-        ShitHeadServer afterRestart = new ShitHeadServer();
-        afterRestart.addServerGameListener(mock(ServerGameListener.class));
-        afterRestart.loadGame(beforeRestart.saveGameState());
+        ShitHeadServer afterRestart = restartServer(beforeRestart);
 
         assertTrue(afterRestart.game.getPlayersReady().contains(afterRestart.game.getPlayer("player2")));
         assertFalse(afterRestart.game.getPlayersReady().contains(afterRestart.game.getPlayer("player1")));
@@ -155,6 +153,34 @@ public class ShitHeadServerTest {
         assertTrue(afterRestart.game.isPlaying());
         // the lobby is now waiting for the first player to play
         assertEquals(afterRestart.game.getCurrentPlayer().getName(), afterRestart.getWhosTurn());
+    }
+
+    /**
+     * the lobby only times out a player if it knows it is their turn, without this the game is stuck if they never come back
+     */
+    @Test
+    public void testLobbyIsToldWhoseTurnItIsAfterServerRestart() {
+        ShitHeadServer beforeRestart = new ShitHeadServer();
+        beforeRestart.game = new ShitheadGame(Arrays.asList("player1", "player2"));
+        beforeRestart.game.deal();
+        for (Player player : beforeRestart.game.getPlayers()) {
+            beforeRestart.game.playerReady(player);
+        }
+        beforeRestart.game.setCurrentPlayer(1);
+
+        ShitHeadServer afterRestart = restartServer(beforeRestart);
+
+        assertEquals("player2", afterRestart.getWhosTurn());
+    }
+
+    /**
+     * @return a new server that has loaded the game saved by the old one
+     */
+    private static ShitHeadServer restartServer(ShitHeadServer beforeRestart) {
+        ShitHeadServer afterRestart = new ShitHeadServer();
+        afterRestart.addServerGameListener(mock(ServerGameListener.class));
+        afterRestart.loadGame(beforeRestart.saveGameState());
+        return afterRestart;
     }
 
     /**
