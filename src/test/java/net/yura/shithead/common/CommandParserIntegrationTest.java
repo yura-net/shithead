@@ -23,11 +23,11 @@ public class CommandParserIntegrationTest {
 
         List<String> commands = Files.readAllLines(Paths.get(getClass().getResource("/hardcoded-game-sequence.txt").toURI()));
 
-        for (String command : commands) {
+        for (String uiAction : commands) {
             if (game.isFinished()) {
-                fail("command not needed: " + command);
+                fail("command not needed: " + uiAction);
             }
-            CommandParserTest.executeUiCommand(game, command);
+            CommandParserTest.executeUiAction(game, uiAction);
         }
 
         assertTrue(game.isFinished(), "Game should be finished After the hardcoded sequence of moves.");
@@ -48,11 +48,11 @@ public class CommandParserIntegrationTest {
 
         List<String> commands = Files.readAllLines(Paths.get(getClass().getResource("/2decks-game-sequence.txt").toURI()));
 
-        for (String command : commands) {
+        for (String uiAction : commands) {
             if (game.isFinished()) {
-                fail("command not needed: " + command);
+                fail("command not needed: " + uiAction);
             }
-            CommandParserTest.executeUiCommand(game, command);
+            CommandParserTest.executeUiAction(game, uiAction);
         }
 
         assertTrue(game.isFinished(), "Game should be finished After the hardcoded sequence of moves.");
@@ -78,8 +78,8 @@ public class CommandParserIntegrationTest {
             "play hand 7D", "play hand 2C", "play hand QS", "play hand KC", "pickup", "play hand JC"
         };
 
-        for (String command : setupCommands) {
-            CommandParserTest.executeUiCommand(game, command);
+        for (String uiAction : setupCommands) {
+            CommandParserTest.executeUiAction(game, uiAction);
         }
 
         // Serialize from a spectator's POV
@@ -93,11 +93,11 @@ public class CommandParserIntegrationTest {
             "play hand 2C", "play hand 8C", "play hand 9S", "pickup", "play hand 7C", "play hand 7S"
         };
 
-        for (String command : subsequentCommands) {
-            String mutation = CommandParser.getMutationCommand(game, command);
-            parser.execute(game, mutation); // at each step we need to also update the full game
+        for (String uiAction : subsequentCommands) {
+            String mutationCommand = CommandParser.getMutationCommand(game, uiAction);
+            parser.execute(game, mutationCommand); // at each step we need to also update the full game
 
-            parser.execute(spectatorGame, mutation);
+            parser.execute(spectatorGame, mutationCommand);
         }
 
         String json1 = SerializerUtil.toJSON(game, "spectator");

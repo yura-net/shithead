@@ -54,7 +54,7 @@ public class ShitHeadServerTest {
         assertPlayerCommandRejected("pickup", true, IllegalStateException.class);
     }
 
-    private void assertPlayerCommandRejected(String command, boolean playing, Class<? extends RuntimeException> expected) {
+    private void assertPlayerCommandRejected(String uiAction, boolean playing, Class<? extends RuntimeException> expected) {
         ShitHeadServer server = new ShitHeadServer();
         ServerGameListener listener = mock(ServerGameListener.class);
         server.addServerGameListener(listener);
@@ -69,7 +69,7 @@ public class ShitHeadServerTest {
         String before = SerializerUtil.toJSON(server.game, null);
         clearInvocations(listener);
 
-        assertThrows(expected, () -> server.objectFromPlayer("player1", command));
+        assertThrows(expected, () -> server.objectFromPlayer("player1", uiAction));
 
         assertEquals(before, SerializerUtil.toJSON(server.game, null));
         verifyNoInteractions(listener);

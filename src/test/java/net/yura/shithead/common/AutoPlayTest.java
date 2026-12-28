@@ -108,8 +108,8 @@ public class AutoPlayTest {
                 Card.getCardByRankSuit(Rank.EIGHT, Suit.SPADES)
         ));
 
-        String command = AutoPlay.getValidGameCommand(game, "player1");
-        assertEquals("ready player1", command);
+        String uiAction = AutoPlay.getValidGameCommand(game, "player1");
+        assertEquals("ready player1", uiAction);
     }
 
     @Test
@@ -128,8 +128,8 @@ public class AutoPlayTest {
                 Card.getCardByRankSuit(Rank.FIVE, Suit.SPADES)
         ));
 
-        String command = AutoPlay.getValidGameCommand(game, "player1");
-        assertEquals("swap player1 3S 6S", command);
+        String uiAction = AutoPlay.getValidGameCommand(game, "player1");
+        assertEquals("swap player1 3S 6S", uiAction);
     }
 
     @Test

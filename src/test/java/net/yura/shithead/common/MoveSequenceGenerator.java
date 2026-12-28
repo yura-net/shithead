@@ -21,25 +21,25 @@ public class MoveSequenceGenerator {
         deck.setRandom(new Random(123)); // Same seed as in the test
         game.deal();
 
-        List<String> commands = new ArrayList<>();
+        List<String> uiActions = new ArrayList<>();
         for (Player player : game.getPlayers()) {
-            String command = "ready " + CommandParser.encodePlayerName(player.getName());
-            CommandParserTest.executeUiCommand(game, command);
-            commands.add(command);
+            String uiAction = "ready " + CommandParser.encodePlayerName(player.getName());
+            CommandParserTest.executeUiAction(game, uiAction);
+            uiActions.add(uiAction);
         }
 
         while (!game.isFinished()) {
-            String command = AutoPlay.getValidGameCommand(game);
+            String uiAction = AutoPlay.getValidGameCommand(game);
 
-            System.out.println("playing: " + command);
+            System.out.println("playing: " + uiAction);
 
-            commands.add(command);
-            CommandParserTest.executeUiCommand(game, command);
+            uiActions.add(uiAction);
+            CommandParserTest.executeUiAction(game, uiAction);
         }
 
         try (BufferedWriter writer = new BufferedWriter(new FileWriter("src/test/resources/hardcoded-game-sequence.txt"))) {
-            for (String command : commands) {
-                writer.write(command);
+            for (String uiAction : uiActions) {
+                writer.write(uiAction);
                 writer.newLine();
             }
         }

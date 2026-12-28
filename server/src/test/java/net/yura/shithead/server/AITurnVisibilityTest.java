@@ -77,7 +77,7 @@ class AITurnVisibilityTest {
         }
     }
 
-    private ShitheadGame assertAITurn(List<Card> hand, List<Card> downcards, List<Card> deck, List<Card> waste, String expectedCommand) throws InterruptedException {
+    private ShitheadGame assertAITurn(List<Card> hand, List<Card> downcards, List<Card> deck, List<Card> waste, String expectedMutationCommand) throws InterruptedException {
         ShitHeadServer server = new ShitHeadServer();
         server.game = new ShitheadGame(Arrays.asList("player1", "player2"), 0);
         server.game.getPlayers().get(0).getHand().addAll(hand);
@@ -91,12 +91,12 @@ class AITurnVisibilityTest {
         ShitheadGame spectator = SerializerUtil.fromJSON(SerializerUtil.toJSON(server.game, "spectator"));
         LobbySession observer = new LobbySession();
         server.getAllClients().add(observer);
-        List<String> messages = Collections.synchronizedList(new ArrayList<>());
+        List<String> mutationCommands = Collections.synchronizedList(new ArrayList<>());
         List<Collection<LobbySession>> recipients = Collections.synchronizedList(new ArrayList<>());
         CountDownLatch humanTurn = new CountDownLatch(1);
         ServerGameListener listener = mock(ServerGameListener.class);
         doAnswer(invocation -> {
-            messages.add((String) invocation.getArgument(0));
+            mutationCommands.add((String) invocation.getArgument(0));
             recipients.add(new ArrayList<>(invocation.getArgument(1)));
             return null;
         }).when(listener).messageFromGame(any(), any());
@@ -110,11 +110,11 @@ class AITurnVisibilityTest {
             server.playerResigns("player1");
 
             assertTrue(humanTurn.await(5, TimeUnit.SECONDS), "The resigned player's AI turn must finish");
-            assertEquals(Arrays.asList("rename player1 player1-Resigned", expectedCommand), messages);
+            assertEquals(Arrays.asList("rename player1 player1-Resigned", expectedMutationCommand), mutationCommands);
             assertTrue(recipients.stream().allMatch(clients -> clients.equals(Collections.singletonList(observer))));
             CommandParser parser = new CommandParser();
-            for (String message : messages) {
-                parser.execute(spectator, message);
+            for (String mutationCommand : mutationCommands) {
+                parser.execute(spectator, mutationCommand);
             }
             assertEquals(SerializerUtil.toJSON(server.game, "spectator"), SerializerUtil.toJSON(spectator, "spectator"));
             return server.game;

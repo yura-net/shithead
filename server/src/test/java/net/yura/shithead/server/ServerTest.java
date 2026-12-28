@@ -72,8 +72,8 @@ public class ServerTest {
             game = SerializerUtil.fromJSON((String) gameObj);
         }
 
-        public void mutateGame(Object mutation) {
-            new CommandParser().execute(game, (String) mutation);
+        public void mutateGame(Object mutationCommand) {
+            new CommandParser().execute(game, (String) mutationCommand);
         }
 
         private void resignGame(int id) {
@@ -204,10 +204,10 @@ public class ServerTest {
         MockClient sender = PLAYER_1_NAME.equals(mockClient1.game.getCurrentPlayer().getName()) ? mockClient1 : mockClient2;
         MockClient opponent = sender == mockClient1 ? mockClient2 : mockClient1;
         String renamed = opponent.username + "-Resigned";
-        String command = "rename " + CommandParser.encodePlayerName(opponent.username) + " " + CommandParser.encodePlayerName(renamed);
+        String uiAction = "rename " + CommandParser.encodePlayerName(opponent.username) + " " + CommandParser.encodePlayerName(renamed);
         String before = SerializerUtil.toJSON(sender.game, "spectator");
 
-        sender.connection.sendGameMessage(id, command);
+        sender.connection.sendGameMessage(id, uiAction);
         verify(sender.clientMock, TIMEOUT).error(contains("illegal command from player " + sender.username + ": clients are not allowed to send 'rename' commands"));
         verify(mockClient1.clientMock, never()).messageForGame(eq(id), any());
         verify(mockClient2.clientMock, never()).messageForGame(eq(id), any());
@@ -373,12 +373,12 @@ public class ServerTest {
         return gameCaptor.getValue();
     }
 
-    private void sendGameMessage(MockClient mockClient, int id, String command) {
-        sendGameMessage(mockClient, id, command, Arrays.asList(mockClient1, mockClient2));
+    private void sendGameMessage(MockClient mockClient, int id, String uiAction) {
+        sendGameMessage(mockClient, id, uiAction, Arrays.asList(mockClient1, mockClient2));
     }
 
-    private static void sendGameMessage(MockClient sender, int id, String command, Collection<MockClient> clients) {
-        sender.connection.sendGameMessage(id, command);
+    private static void sendGameMessage(MockClient sender, int id, String uiAction, Collection<MockClient> clients) {
+        sender.connection.sendGameMessage(id, uiAction);
         applyGameMessages(id, 1, clients);
     }
 
@@ -391,8 +391,8 @@ public class ServerTest {
      */
     private static void applyGameMessages(int id, int expectedCount, Collection<MockClient> clients) {
         for (MockClient client : clients) {
-            for (Object mutation : messageForGame(client.clientMock, id, expectedCount)) {
-                client.mutateGame(mutation);
+            for (Object mutationCommand : messageForGame(client.clientMock, id, expectedCount)) {
+                client.mutateGame(mutationCommand);
             }
         }
     }

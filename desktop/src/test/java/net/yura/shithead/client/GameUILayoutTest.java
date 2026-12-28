@@ -146,8 +146,8 @@ class GameUILayoutTest {
     /**
      * bob plays a card that is face down, everyone needs to see it as it moves to where it ended up
      */
-    private void assertShownWhenPlayed(String command, String waste, CardLocation from, CardLocation to, boolean online) throws Exception {
-        Card played = Card.valueOf(command.split(" ")[2]);
+    private void assertShownWhenPlayed(String mutationCommand, String waste, CardLocation from, CardLocation to, boolean online) throws Exception {
+        Card played = Card.valueOf(mutationCommand.split(" ")[2]);
         Deck deck = new Deck(1);
         deck.getCards().removeAll(Arrays.asList(played, Card.valueOf(waste)));
         game = new ShitheadGame(Arrays.asList("alice", "bob"), deck);
@@ -173,10 +173,10 @@ class GameUILayoutTest {
         List<UICard> before = cards(from);
 
         Animation.FPS = 1; // slow enough that the card is still moving when we check it
-        gameUI.newCommand(command);
+        gameUI.newCommand(mutationCommand);
         EventQueue.invokeAndWait(new Thread()); // wait for the paint
 
-        String message = command + " onto " + waste + (online ? " online" : "");
+        String message = mutationCommand + " onto " + waste + (online ? " online" : "");
         UICard card = before.stream().filter(c -> c.getCard() == played).findFirst().orElseThrow(() -> new AssertionError(message));
         assertTrue(card.isFaceUp(), message);
         assertTrue(card.moving(), message);
