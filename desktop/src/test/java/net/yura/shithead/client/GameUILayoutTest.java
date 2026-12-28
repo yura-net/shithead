@@ -2,6 +2,7 @@ package net.yura.shithead.client;
 
 import net.yura.cardsengine.Card;
 import net.yura.cardsengine.Deck;
+import net.yura.mobile.gui.Animation;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.shithead.common.AutoPlay;
 import net.yura.shithead.common.CommandParser;
@@ -16,6 +17,7 @@ import java.awt.Component;
 import java.awt.EventQueue;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
@@ -125,6 +127,60 @@ class GameUILayoutTest {
 
         await().until(() -> waste.stream().noneMatch(UICard::isFaceUp));
         assertTrue(waste.stream().noneMatch(UICard::moving));
+    }
+
+    @Test
+    void hiddenCardsAreShownWhenPlayed() throws Exception {
+        for (boolean online : new boolean[] {false, true}) {
+            assertShownWhenPlayed("play deck 9D", "3S", CardLocation.DECK, CardLocation.WASTE, online);
+            assertShownWhenPlayed("play deck XD", "3S", CardLocation.DECK, CardLocation.BURNED, online);
+            assertShownWhenPlayed("play deck 9D", "AS", CardLocation.DECK, CardLocation.HAND, online);
+            assertShownWhenPlayed("play down 9D", "3S", CardLocation.DOWN_CARDS, CardLocation.WASTE, online);
+            assertShownWhenPlayed("play down XD", "3S", CardLocation.DOWN_CARDS, CardLocation.BURNED, online);
+            assertShownWhenPlayed("play down 9D", "AS", CardLocation.DOWN_CARDS, CardLocation.HAND, online);
+            assertShownWhenPlayed("play hand 9D", "3S", CardLocation.HAND, CardLocation.WASTE, online);
+            assertShownWhenPlayed("play hand XD", "3S", CardLocation.HAND, CardLocation.BURNED, online);
+        }
+    }
+
+    /**
+     * bob plays a card that is face down, everyone needs to see it as it moves to where it ended up
+     */
+    private void assertShownWhenPlayed(String command, String waste, CardLocation from, CardLocation to, boolean online) throws Exception {
+        Card played = Card.valueOf(command.split(" ")[2]);
+        Deck deck = new Deck(1);
+        deck.getCards().removeAll(Arrays.asList(played, Card.valueOf(waste)));
+        game = new ShitheadGame(Arrays.asList("alice", "bob"), deck);
+        game.deal();
+        game.getPlayers().forEach(game::playerReady);
+        game.setCurrentPlayer(1);
+        game.setWastePile(new ArrayList<>(Arrays.asList(Card.valueOf(waste))));
+        Player bob = game.getPlayer("bob");
+        if (from == CardLocation.DOWN_CARDS) {
+            bob.getHand().clear();
+            bob.getUpcards().clear();
+        }
+        List<Card> pile = from == CardLocation.DECK ? game.getDeck().getCards() : from == CardLocation.HAND ? bob.getHand() : bob.getDowncards();
+        pile.set(pile.size() - 1, played);
+        if (online) {
+            Collections.fill(game.getDeck().getCards(), null);
+            Collections.fill(bob.getHand(), null);
+            Collections.fill(bob.getDowncards(), null);
+        }
+        Animation.FPS = 1000; // speed up animation thread
+        openGameUI();
+        cardsOnceArrived();
+        List<UICard> before = cards(from);
+
+        Animation.FPS = 1; // slow enough that the card is still moving when we check it
+        gameUI.newCommand(command);
+        EventQueue.invokeAndWait(new Thread()); // wait for the paint
+
+        String message = command + " onto " + waste + (online ? " online" : "");
+        UICard card = before.stream().filter(c -> c.getCard() == played).findFirst().orElseThrow(() -> new AssertionError(message));
+        assertTrue(card.isFaceUp(), message);
+        assertTrue(card.moving(), message);
+        assertEquals(to, card.getLocation(), message);
     }
 
     private void openGameUI() throws Exception {

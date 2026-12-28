@@ -12,11 +12,13 @@ import net.yura.shithead.common.AcesHighCardComparator;
 import net.yura.shithead.common.CommandParser;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
+import net.yura.shithead.uicomponents.CardLocation;
 import net.yura.shithead.uicomponents.GameView;
 import net.yura.shithead.uicomponents.GameViewListener;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -172,7 +174,17 @@ public class GameUI implements ActionListener, GameViewListener {
         wakelock(false);
     }
 
+    /**
+     * @param message a mutation command, see {@link CommandParser#getMutationCommand(ShitheadGame, String)}
+     */
     public void newCommand(String message) {
+        // any cards after "pickup" are drawn from the deck, and stay hidden
+        String[] tokens = message.split(" pickup ")[0].split(" ");
+        if ("play".equals(tokens[0])) {
+            // up cards are not hidden, so there is no need to show them
+            CardLocation location = "deck".equals(tokens[1]) ? CardLocation.DECK : "down".equals(tokens[1]) ? CardLocation.DOWN_CARDS : CardLocation.HAND;
+            Arrays.stream(tokens).skip(2).forEach(t -> gameView.showPlayedCard(location, Card.valueOf(t)));
+        }
         new CommandParser().execute(game, message);
         updateButton();
         gameView.revalidate();

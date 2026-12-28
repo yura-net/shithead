@@ -74,6 +74,25 @@ public class GameView extends Panel {
         repaint();
     }
 
+    /**
+     * Turn this card face up where it is, so everyone can see it when the next layout moves it to where it ended up.
+     * This can get called from any thread, and needs to be called BEFORE the card is played in the game.
+     */
+    public void showPlayedCard(CardLocation location, Card card) {
+        Stream<UICard> playerCards = playerHands.values().stream().filter(h -> h.player == game.getCurrentPlayer()).flatMap(h -> h.getUiCards().stream());
+        List<UICard> cards = Stream.concat(tableUICards.stream(), playerCards).filter(c -> c.getLocation() == location).collect(Collectors.toList());
+        // if we do not know which card it is, then any unknown one will do
+        // always use the last one, as that is the top of the deck, and if there are 2 the same then it is the one the layout will move
+        UICard uiCard = cards.stream().filter(c -> c.getCard() == card).reduce((a, b) -> b).orElseGet(
+                () -> cards.stream().filter(c -> c.getCard() == null).reduce((a, b) -> b).orElse(null));
+        if (uiCard != null) {
+            if (uiCard.getCard() == null) {
+                uiCard.setCard(card);
+            }
+            uiCard.setFaceUp(true);
+        }
+    }
+
     public List<UICard> getTableCards() {
         return tableUICards;
     }
@@ -109,14 +128,12 @@ public class GameView extends Panel {
     @Override
     public void paintComponent(Graphics2D g) {
         super.paintComponent(g);
+        // the deck is first, so it does not cover any cards that are leaving it
+        tableUICards.stream().filter(c -> c.getLocation() == CardLocation.DECK).forEach(c -> c.paint(g, this, game));
         for (PlayerHand hand : playerHands.values()) {
             hand.paint(g, this);
         }
-
-        // paint deck and waste pile
-        for (int i = 0; i < tableUICards.size(); i++) {
-            tableUICards.get(i).paint(g, this, game);
-        }
+        tableUICards.stream().filter(c -> c.getLocation() != CardLocation.DECK).forEach(c -> c.paint(g, this, game));
 
         if (game.isFinished()) {
             if (game.getPlayer(myUsername) != null) {
@@ -193,7 +210,8 @@ public class GameView extends Panel {
             burned.forEach(c -> c.setPosition(getWidth(), 0));
         }
 
-        List<UICard> available = getUnusedCards(tableUICards.stream().filter(c -> c.getLocation() == CardLocation.DECK).collect(Collectors.toList()), (List<Card>)game.getDeck().getCards());
+        // all cards in the deck are hidden, if we know what one is then it has just been played, see showPlayedCard()
+        List<UICard> available = getUnusedCards(tableUICards.stream().filter(c -> c.getLocation() == CardLocation.DECK).collect(Collectors.toList()), Collections.nCopies(game.getDeck().getCards().size(), null));
         List<UICard> removedFromWaste = getUnusedCards(tableUICards.stream().filter(c -> c.getLocation() == CardLocation.WASTE).collect(Collectors.toList()), game.getWastePile());
         // if no hand has grown then the waste pile was burned, not picked up
         if (!removedFromWaste.isEmpty() && players.stream().noneMatch(p -> p.getHand().size() > playerHands.get(p).getUiCards(CardLocation.HAND).size())) {
