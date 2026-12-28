@@ -199,6 +199,7 @@ class GameViewTest {
         Animation.FPS = 10; // slow enough to check the cards while they are still moving
         game.pickUpWastePile();
         view.doLayout();
+        view.doLayout(); // another layout while the cards are moving does not hide them
 
         List<UICard> hand = view.getPlayerHand("bob").getUiCards(CardLocation.HAND);
         List<UICard> pickedUp = hand.stream().filter(c -> waste.contains(c.getCard())).collect(Collectors.toList());

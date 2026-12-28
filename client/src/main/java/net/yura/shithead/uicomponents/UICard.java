@@ -17,10 +17,6 @@ public class UICard {
     private Card card;
     private CardLocation location;
     private boolean faceUp;
-    /**
-     * the waste pile is public, so a card picked up from it stays face up until it arrives at its new location
-     */
-    private boolean pickedUpFromWaste;
     private int x, y;
     private int targetX, targetY;
     /**
@@ -87,7 +83,7 @@ public class UICard {
     public void paint(Graphics2D g, Component c, ShitheadGame game) {
         Icon icon;
         String text = null;
-        if (isFaceUp() && card != null) {
+        if (faceUp && card != null) {
             icon = CardImageManager.getCardImage(card);
             text = getLabel(card, game);
         }
@@ -128,14 +124,11 @@ public class UICard {
     }
 
     public void setLocation(CardLocation location) {
-        if (this.location == CardLocation.WASTE && location != CardLocation.WASTE) {
-            pickedUpFromWaste = true;
-        }
         this.location = location;
     }
 
     public boolean isFaceUp() {
-        return faceUp || (pickedUpFromWaste && moving());
+        return faceUp;
     }
 
     public void setFaceUp(boolean faceUp) {
@@ -185,9 +178,6 @@ public class UICard {
             double[] pos = moveToward(x, y, targetX, targetY);
             x = (int)pos[0];
             y = (int)pos[1];
-            if (!moving()) {
-                pickedUpFromWaste = false;
-            }
 
             more = true;
         }

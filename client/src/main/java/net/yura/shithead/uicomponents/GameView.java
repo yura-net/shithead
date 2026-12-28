@@ -461,7 +461,8 @@ public class GameView extends Panel {
         }
         uiCard.setPlayable(false);
         uiCard.setLocation(location);
-        uiCard.setFaceUp(isFaceUp);
+        // the waste pile is public, so cards picked up from it stay face up until they arrive, see animate()
+        uiCard.setFaceUp(isFaceUp || (uiCard.isFaceUp() && (oldLocation == CardLocation.WASTE || uiCard.moving())));
     }
 
     @Override
@@ -512,6 +513,9 @@ public class GameView extends Panel {
                 UICard uiCard = cards.get(i);
                 if (uiCard.animate()) {
                     more = true;
+                    if (!uiCard.moving()) {
+                        uiCard.setFaceUp(uiCard.getLocation() == CardLocation.UP_CARDS || (uiCard.getLocation() == CardLocation.HAND && hand.isLocalPlayer));
+                    }
                 }
             }
         }
