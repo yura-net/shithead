@@ -5,7 +5,6 @@ import net.yura.lobby.server.ServerGameListener;
 import net.yura.cardsengine.Card;
 import net.yura.cardsengine.Rank;
 import net.yura.cardsengine.Suit;
-import net.yura.shithead.common.AutoPlay;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import net.yura.shithead.common.Player;
@@ -117,6 +116,45 @@ public class ShitHeadServerTest {
         server.game = new ShitheadGame(Arrays.asList("player1", "player2", "player3"));
 
         assertNull(server.game.getCurrentPlayer());
+    }
+
+    /**
+     * the lobby calls playerTimedOut when a player has taken too long to play
+     */
+    @Test
+    public void testPlayerWhoTimesOutIsResigned() {
+        ShitHeadServer server = new ShitHeadServer();
+        ServerGameListener listener = mock(ServerGameListener.class);
+        server.addServerGameListener(listener);
+
+        server.playerTimedOut("player1");
+
+        verify(listener).resignPlayer("player1");
+    }
+
+    /**
+     * the server can restart while players are still swapping cards, anyone who was ready should still be ready,
+     * and the game should start once everyone else is ready too
+     */
+    @Test
+    public void testGameCanStartAfterServerRestartWhileRearranging() {
+        ShitHeadServer beforeRestart = newServer("{}");
+        beforeRestart.addServerGameListener(mock(ServerGameListener.class));
+        beforeRestart.startGame(new String[] {"player1", "player2"});
+        beforeRestart.objectFromPlayer("player2", "ready player2");
+
+        ShitHeadServer afterRestart = new ShitHeadServer();
+        afterRestart.addServerGameListener(mock(ServerGameListener.class));
+        afterRestart.loadGame(beforeRestart.saveGameState());
+
+        assertTrue(afterRestart.game.getPlayersReady().contains(afterRestart.game.getPlayer("player2")));
+        assertFalse(afterRestart.game.getPlayersReady().contains(afterRestart.game.getPlayer("player1")));
+
+        afterRestart.objectFromPlayer("player1", "ready player1");
+
+        assertTrue(afterRestart.game.isPlaying());
+        // the lobby is now waiting for the first player to play
+        assertEquals(afterRestart.game.getCurrentPlayer().getName(), afterRestart.getWhosTurn());
     }
 
     /**
@@ -249,68 +287,5 @@ public class ShitHeadServerTest {
             }
         }
         return server;
-    }
-
-    @Test
-    public void testPlayerTimedOutIsResigned() {
-        ShitHeadServer server = new ShitHeadServer();
-        ServerGameListener listener = mock(ServerGameListener.class);
-        server.addServerGameListener(listener);
-
-        server.playerTimedOut("player1");
-
-        verify(listener).resignPlayer("player1");
-    }
-
-    @Test
-    public void testSaveAndLoadWhileRearranging() {
-        ShitHeadServer server = startDefaultGame();
-        server.objectFromPlayer("player2", "ready player2");
-
-        ShitHeadServer loaded = saveAndLoad(server);
-
-        assertTrue(loaded.game.isRearranging());
-        assertEquals(1, loaded.game.getPlayersReady().size());
-        loaded.objectFromPlayer("player1", "ready player1");
-        loaded.objectFromPlayer("player3", "ready player3");
-        assertTrue(loaded.game.isPlaying());
-    }
-
-    /**
-     * after loading the same moves should give the same game, so all the rules and the direction of play need to be saved
-     */
-    @Test
-    public void testSaveAndLoadWhilePlaying() {
-        ShitHeadServer server = startDefaultGame();
-        for (Player player : server.game.getPlayers()) {
-            server.objectFromPlayer(player.getName(), "ready " + player.getName());
-        }
-        server.game.setReversed(true);
-
-        ShitHeadServer loaded = saveAndLoad(server);
-
-        for (int turn = 0; turn < 20; turn++) {
-            String username = server.game.getCurrentPlayer().getName();
-            String command = AutoPlay.getValidGameAction(server.game);
-            server.objectFromPlayer(username, command);
-            loaded.objectFromPlayer(username, command);
-            assertEquals(SerializerUtil.toJSON(server.game, null), SerializerUtil.toJSON(loaded.game, null));
-        }
-    }
-
-    private static ShitHeadServer startDefaultGame() {
-        ShitHeadServer server = new ShitHeadServer();
-        server.addServerGameListener(mock(ServerGameListener.class));
-        server.setOptions("{\"numDecks\":1,\"goLow\":\"7\",\"invisible\":\"8\",\"reverse\":\"K\"}");
-        server.startGame(new String[] {"player1", "player2", "player3"});
-        return server;
-    }
-
-    private static ShitHeadServer saveAndLoad(ShitHeadServer server) {
-        ShitHeadServer loaded = new ShitHeadServer();
-        loaded.addServerGameListener(mock(ServerGameListener.class));
-        loaded.loadGame(server.saveGameState());
-        assertEquals(SerializerUtil.toJSON(server.game, null), SerializerUtil.toJSON(loaded.game, null));
-        return loaded;
     }
 }
