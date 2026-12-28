@@ -18,33 +18,28 @@ public class CommandParser {
     private static final Logger logger = Logger.getLogger(CommandParser.class.getName());
 
     /**
-     * commands from UI, can be used for playing hidden cards
-     */
-    public void parse(ShitheadGame game, String command) {
-        execute(game, getMutationCommand(game, command));
-    }
-
-    /**
      * This must be called on a FULL game, NOT spectator game
+     * @param uiGameAction what the player wants to do, hidden cards are not named, e.g. "play deck" or "play down 0"
+     * @return what will happen in the game, with any hidden cards named, e.g. "play deck 9D" or "play down 9D"
      * @see SerializerUtil#toJSON(ShitheadGame, String)
      */
-    public static String getMutationCommand(ShitheadGame game, String command) {
-        if (command.startsWith("play down ")) {
-            int index = Integer.parseInt(command.substring("play down ".length()));
+    public static String getMutationCommand(ShitheadGame game, String uiGameAction) {
+        if (uiGameAction.startsWith("play down ")) {
+            int index = Integer.parseInt(uiGameAction.substring("play down ".length()));
             Player player = game.getCurrentPlayer();
             Card card = player.getDowncards().get(index);
             return "play down " + card;
         }
-        if (command.startsWith("play hand ")) {
-            int playedCount = command.split(" ").length - 2;
+        if (uiGameAction.startsWith("play hand ")) {
+            int playedCount = uiGameAction.split(" ").length - 2;
             int refillCount = Math.max(0, 3 - (game.getCurrentPlayer().getHand().size() - playedCount));
             List<Card> deck = game.getDeck().getCards();
             List<Card> cards = deck.subList(Math.max(0, deck.size() - refillCount), deck.size());
             if (!cards.isEmpty()) {
-                return command + " pickup " + cards.stream().map(Object::toString).collect(Collectors.joining(" "));
+                return uiGameAction + " pickup " + cards.stream().map(Object::toString).collect(Collectors.joining(" "));
             }
         }
-        if (command.equals("play deck")) {
+        if (uiGameAction.equals("play deck")) {
             Card card = game.getTopCardFromDeck();
             if (card == null) {
                 throw new IllegalStateException("no cards in deck");
@@ -52,16 +47,16 @@ public class CommandParser {
             return "play deck " + card;
         }
 
-        return command;
+        return uiGameAction;
     }
 
     /**
      * game engine mutation command (no hidden cards) can be called on spectator game
      */
-    public void execute(ShitheadGame game, String command) {
-        logger.fine(command);
+    public void execute(ShitheadGame game, String mutationCommand) {
+        logger.fine(mutationCommand);
 
-        String[] tokens = command.split(" ");
+        String[] tokens = mutationCommand.split(" ");
         if (tokens.length == 0) {
             throw new IllegalArgumentException("empty command");
         }

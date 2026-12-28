@@ -144,21 +144,21 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
 
     @Override
     public void objectFromPlayer(String username, Object o) {
-        String command = (String) o;
-        String action = command.split(" ")[0];
-        if ("rename".equals(action)) {
-            throw new SecurityException("illegal command from player " + username + ": clients are not allowed to send '" + action + "' commands");
+        String uiGameAction = (String) o;
+        String actionType = uiGameAction.split(" ")[0];
+        if ("rename".equals(actionType)) {
+            throw new SecurityException("illegal command from player " + username + ": clients are not allowed to send '" + actionType + "' commands");
         }
 
-        if (game.isRearranging() && !username.equals(CommandParser.decodePlayerName(command.split(" ")[1]))) {
+        if (game.isRearranging() && !username.equals(CommandParser.decodePlayerName(uiGameAction.split(" ")[1]))) {
             throw new RuntimeException("not your player");
         }
         if (game.isPlaying() && !username.equals(game.getCurrentPlayer().getName())) {
-            logger.warning("not your turn error! currentPlayer=" + game.getCurrentPlayer().getName() +" fromPlayer=" + username +" command=" + command);
+            logger.warning("not your turn error! currentPlayer=" + game.getCurrentPlayer().getName() +" fromPlayer=" + username +" command=" + uiGameAction);
             throw new RuntimeException("not your turn");
         }
 
-        executeAndBroadcast(username, command);
+        executeAndBroadcast(username, uiGameAction);
 
         if (game.isPlaying()) {
             getNextTurn();
@@ -175,23 +175,24 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
      * execute a command on the game and notify all clients of the move
      * @param username the player making the move, only a client with this username will be told any cards picked up
      */
-    private void executeAndBroadcast(String username, String command) {
-        String mutation = CommandParser.getMutationCommand(game, command);
-        commandParser.execute(game, mutation);
+    private void executeAndBroadcast(String username, String uiGameAction) {
+        String mutationCommand = CommandParser.getMutationCommand(game, uiGameAction);
+        commandParser.execute(game, mutationCommand);
 
         Collection<LobbySession> allClients = getAllClients();
-        if (mutation.startsWith("play hand ") && mutation.contains("pickup")) {
+        if (mutationCommand.startsWith("play hand ") && mutationCommand.contains("pickup")) {
             // for picking up a card we ONLY want to tell the actual player what the card is
             Map<Boolean, List<LobbySession>> isPlayer = allClients.stream().collect(Collectors.partitioningBy(c -> username.equals(c.getUsername())));
             if (!isPlayer.get(true).isEmpty()) {
-                listoner.messageFromGame(mutation, isPlayer.get(true));
+                listoner.messageFromGame(mutationCommand, isPlayer.get(true));
             }
             if (!isPlayer.get(false).isEmpty()) {
-                listoner.messageFromGame(command, isPlayer.get(false));
+                // the same mutation command, but without the cards that were picked up
+                listoner.messageFromGame(uiGameAction, isPlayer.get(false));
             }
         }
         else {
-            listoner.messageFromGame(mutation, allClients);
+            listoner.messageFromGame(mutationCommand, allClients);
         }
     }
 
@@ -205,7 +206,7 @@ public class ShitHeadServer extends AbstractTurnBasedServerGame {
 
         if (doAITurn) {
             scheduler.schedule(() -> {
-                executeAndBroadcast(whosTurn.getName(), AutoPlay.getValidGameCommand(game));
+                executeAndBroadcast(whosTurn.getName(), AutoPlay.getValidGameAction(game));
 
                 if (game.isFinished()) {
                     gameFinished((String)null);

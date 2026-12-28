@@ -16,6 +16,7 @@ import java.awt.Component;
 import java.awt.EventQueue;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
@@ -79,7 +80,7 @@ class GameUILayoutTest {
         await().until(() -> cards(CardLocation.WASTE).size() == 2);
         assertCardsInCorrectPlace();
 
-        gameUI.newCommand(CommandParser.getMutationCommand(game, "play hand XS"));
+        gameUI.executeMutationCommand(CommandParser.getMutationCommand(game, "play hand XS"));
         await().until(() -> cards(CardLocation.BURNED).size() == 3);
         List<UICard> burned = cards(CardLocation.BURNED);
         EventQueue.invokeAndWait(this::rotate); // while the 10 is moving to the waste pile
@@ -101,7 +102,7 @@ class GameUILayoutTest {
     private void assertDealtCardsFaceUp() {
         for (Player player : game.getPlayers()) {
             for (UICard card : gameView.getPlayerHand(player.getName()).getUiCards()) {
-                boolean faceUp = card.getLocation() == CardLocation.UP_CARDS
+                boolean faceUp = card.getLocation() == CardLocation.UP
                         || (card.getLocation() == CardLocation.HAND && player.getName().equals("alice"));
                 assertEquals(faceUp, card.isFaceUp(), player.getName() + " " + card.getLocation() + " " + card);
             }
@@ -119,7 +120,7 @@ class GameUILayoutTest {
         cardsOnceArrived();
         List<UICard> waste = cards(CardLocation.WASTE);
 
-        gameUI.newCommand("pickup");
+        gameUI.executeMutationCommand("pickup");
         EventQueue.invokeAndWait(new Thread()); // wait for the paint
         assertTrue(waste.stream().allMatch(c -> c.getLocation() == CardLocation.HAND && c.moving() && c.isFaceUp()));
 
@@ -127,8 +128,91 @@ class GameUILayoutTest {
         assertTrue(waste.stream().noneMatch(UICard::moving));
     }
 
+    @Test
+    void hiddenCardsAreShownWhenPlayed() throws Exception {
+        for (boolean online : new boolean[] {false, true}) {
+            assertShownWhenPlayed("play deck 9D", "3S", CardLocation.DECK, CardLocation.WASTE, online);
+            assertShownWhenPlayed("play deck XD", "3S", CardLocation.DECK, CardLocation.BURNED, online);
+            assertShownWhenPlayed("play deck 9D", "AS", CardLocation.DECK, CardLocation.HAND, online);
+            assertShownWhenPlayed("play down 9D", "3S", CardLocation.DOWN, CardLocation.WASTE, online);
+            assertShownWhenPlayed("play down XD", "3S", CardLocation.DOWN, CardLocation.BURNED, online);
+            assertShownWhenPlayed("play down 9D", "AS", CardLocation.DOWN, CardLocation.HAND, online);
+            assertShownWhenPlayed("play hand 9D", "3S", CardLocation.HAND, CardLocation.WASTE, online);
+            assertShownWhenPlayed("play hand XD", "3S", CardLocation.HAND, CardLocation.BURNED, online);
+        }
+    }
+
+    /**
+     * bob plays a card that is face down, everyone needs to see it as it moves to where it ended up
+     */
+    private void assertShownWhenPlayed(String mutationCommand, String waste, CardLocation from, CardLocation to, boolean online) throws Exception {
+        Card played = Card.valueOf(mutationCommand.split(" ")[2]);
+        Deck deck = new Deck(1);
+        deck.getCards().removeAll(Arrays.asList(played, Card.valueOf(waste)));
+        game = new ShitheadGame(Arrays.asList("alice", "bob"), deck);
+        game.deal();
+        game.getPlayers().forEach(game::playerReady);
+        game.setCurrentPlayer(1);
+        game.setWastePile(new ArrayList<>(Arrays.asList(Card.valueOf(waste))));
+        Player bob = game.getPlayer("bob");
+        if (from == CardLocation.DOWN) {
+            bob.getHand().clear();
+            bob.getUpcards().clear();
+        }
+        List<Card> pile = from == CardLocation.DECK ? game.getDeck().getCards() : from == CardLocation.HAND ? bob.getHand() : bob.getDowncards();
+        pile.set(pile.size() - 1, played);
+        if (online) {
+            Collections.fill(game.getDeck().getCards(), null);
+            Collections.fill(bob.getHand(), null);
+            Collections.fill(bob.getDowncards(), null);
+        }
+        openGameUI();
+        GameUIPlayTest.layoutCards(gameView);
+        List<UICard> before = cards(from);
+
+        gameUI.executeMutationCommand(mutationCommand);
+        EventQueue.invokeAndWait(new Thread()); // wait for the paint
+
+        String message = mutationCommand + " onto " + waste + (online ? " online" : "");
+        UICard card = before.stream().filter(c -> c.getCard() == played).findFirst().orElseThrow(() -> new AssertionError(message));
+        assertTrue(card.isFaceUp(), message);
+        assertTrue(card.moving(), message);
+        assertEquals(to, card.getLocation(), message);
+    }
+
+    /**
+     * with 2 decks a player can draw a card that is identical to one they have just played
+     */
+    @Test
+    void playedCardsComeFromTheHandWhenAnIdenticalCardIsDrawn() throws Exception {
+        for (String player : new String[] {"alice", "bob"}) {
+            assertPlayedFromHand(player, "3S", CardLocation.WASTE);
+            assertPlayedFromHand(player, "9S 9H", CardLocation.BURNED); // 4 of a kind
+        }
+    }
+
+    private void assertPlayedFromHand(String player, String waste, CardLocation to) throws Exception {
+        game = new ShitheadGame(Arrays.asList("alice", "bob"), 2);
+        game.deal();
+        game.getPlayers().forEach(game::playerReady);
+        game.setCurrentPlayer(game.getPlayers().indexOf(game.getPlayer(player)));
+        game.setWastePile(Arrays.stream(waste.split(" ")).map(Card::valueOf).collect(Collectors.toList()));
+        List<Card> hand = game.getPlayer(player).getHand();
+        hand.clear();
+        hand.addAll(Arrays.asList(Card.valueOf("9C"), Card.valueOf("9D"), Card.valueOf("4C")));
+        game.getDeck().getCards().addAll(Arrays.asList(Card.valueOf("5C"), Card.valueOf("9D")));
+        openGameUI();
+        GameUIPlayTest.layoutCards(gameView);
+        List<UICard> played = gameView.getPlayerHand(player).getUiCards(CardLocation.HAND).subList(0, 2);
+
+        gameUI.executeMutationCommand("play hand 9C 9D pickup 5C 9D");
+        EventQueue.invokeAndWait(new Thread()); // wait for the paint
+
+        assertTrue(cards(to).containsAll(played), player + " onto " + waste);
+    }
+
     private void openGameUI() throws Exception {
-        gameUI = new GameUI(NewGameSettingsTest.gameText(), game, command -> { });
+        gameUI = new GameUI(NewGameSettingsTest.gameText(), game);
         gameUI.setMyUsername("alice");
         gameView = GameUIPlayTest.findGameView(DesktopPane.getDesktopPane().getSelectedFrame());
         await().until(() -> gameView.getWidth() > 0); // the UI thread sets the size
@@ -137,7 +221,7 @@ class GameUILayoutTest {
 
     private void playMoves(int moves) {
         for (int i = 0; i < moves; i++) {
-            gameUI.newCommand(CommandParser.getMutationCommand(game, AutoPlay.getValidGameCommand(game)));
+            gameUI.executeMutationCommand(CommandParser.getMutationCommand(game, AutoPlay.getValidGameAction(game)));
         }
     }
 

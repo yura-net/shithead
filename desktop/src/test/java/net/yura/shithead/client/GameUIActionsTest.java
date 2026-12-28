@@ -56,7 +56,9 @@ class GameUIActionsTest {
         other.getUpcards().addAll(cards("7S", "8S", "9S"));
         other.getDowncards().addAll(cards("7D", "8D", "9D"));
 
-        new GameUI(NewGameSettingsTest.gameText(), game, commands::add).setMyUsername(ME);
+        GameUI gameUI = new GameUI(NewGameSettingsTest.gameText(), game);
+        gameUI.uiGameActionListener = commands::add;
+        gameUI.setMyUsername(ME);
         gameView = GameUIPlayTest.findGameView(DesktopPane.getDesktopPane().getSelectedFrame());
         await().until(() -> gameView.getWidth() > 0); // the UI thread sets the size
     }

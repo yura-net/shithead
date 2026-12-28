@@ -12,6 +12,7 @@ import net.yura.shithead.common.AcesHighCardComparator;
 import net.yura.shithead.common.CommandParser;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
+import net.yura.shithead.uicomponents.CardLocation;
 import net.yura.shithead.uicomponents.GameView;
 import net.yura.shithead.uicomponents.GameViewListener;
 import java.io.InputStream;
@@ -29,16 +30,16 @@ public class GameUI implements ActionListener, GameViewListener {
     private final Button playButton;
     private final Menu menu;
 
-    final ActionListener gameCommandListener;
+    private final CommandParser commandParser = new CommandParser();
+    ActionListener uiGameActionListener;
     ActionListener closeActionListener;
 
     // game properties
     final ShitheadGame game;
     private String playerUsername;
 
-    public GameUI(Properties properties, ShitheadGame game, ActionListener gameCommandActionListener) {
+    public GameUI(Properties properties, ShitheadGame game) {
         this.game = game;
-        this.gameCommandListener = gameCommandActionListener;
         this.uiTextString = properties;
 
         XULLoader loader = new XULLoader();
@@ -91,28 +92,28 @@ public class GameUI implements ActionListener, GameViewListener {
 
     @Override
     public void swapCards(Card card1, Card card2) {
-        gameCommandListener.actionPerformed("swap " + CommandParser.encodePlayerName(playerUsername) +" " + card1 + " " + card2);
+        uiGameActionListener.actionPerformed("swap " + CommandParser.encodePlayerName(playerUsername) +" " + card1 + " " + card2);
     }
 
     @Override
     public void playVisibleCard(boolean hand, List<Card> cards) {
-        gameCommandListener.actionPerformed("play " + (hand ? "hand " : "up ") + cards.stream().map(Object::toString).collect(Collectors.joining(" ")));
+        uiGameActionListener.actionPerformed("play " + (hand ? "hand " : "up ") + cards.stream().map(Object::toString).collect(Collectors.joining(" ")));
         updateButton();
     }
 
     @Override
     public void pickUpWaste() {
-        gameCommandListener.actionPerformed("pickup");
+        uiGameActionListener.actionPerformed("pickup");
     }
 
     @Override
     public void playDeck() {
-        gameCommandListener.actionPerformed("play deck");
+        uiGameActionListener.actionPerformed("play deck");
     }
 
     @Override
     public void playDowncard() {
-        gameCommandListener.actionPerformed("play down 0");
+        uiGameActionListener.actionPerformed("play down 0");
     }
 
     @Override
@@ -126,7 +127,7 @@ public class GameUI implements ActionListener, GameViewListener {
         else if ("play".equals(actionCommand)) {
             if (game.isRearranging()) {
                 gameView.clearSelectedCards(); // just in case we left anything selected
-                gameCommandListener.actionPerformed("ready " + CommandParser.encodePlayerName(playerUsername));
+                uiGameActionListener.actionPerformed("ready " + CommandParser.encodePlayerName(playerUsername));
             }
             else {
                 List<Card> cards = gameView.getSelectedCards();
@@ -172,8 +173,24 @@ public class GameUI implements ActionListener, GameViewListener {
         wakelock(false);
     }
 
-    public void newCommand(String message) {
-        new CommandParser().execute(game, message);
+    /**
+     * @param mutationCommand see {@link CommandParser#getMutationCommand(ShitheadGame, String)}
+     */
+    public void executeMutationCommand(String mutationCommand) {
+        Player player = game.getCurrentPlayer();
+        commandParser.execute(game, mutationCommand);
+
+        // e.g. "play hand 9D 9H pickup 4C", the cards after "pickup" are drawn from the deck, and stay hidden
+        String[] tokens = mutationCommand.split(" ");
+        if ("play".equals(tokens[0])) {
+            CardLocation location = CardLocation.valueOf(tokens[1].toUpperCase());
+            List<Card> cards = new ArrayList<>();
+            for (int i = 2; i < tokens.length && !"pickup".equals(tokens[i]); i++) {
+                cards.add(Card.valueOf(tokens[i]));
+            }
+            gameView.showPlayedCards(player, location, cards);
+        }
+
         updateButton();
         gameView.revalidate();
         gameView.repaint();

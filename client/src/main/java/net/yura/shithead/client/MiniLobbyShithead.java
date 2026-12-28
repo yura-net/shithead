@@ -154,12 +154,13 @@ public class MiniLobbyShithead implements MiniLobbyGame {
     public void stringForGame(String message) {
         if (openGameUI == null) {
             ShitheadGame onlineGame = SerializerUtil.fromJSON(message);
-            openGameUI = new GameUI(strings, onlineGame, new ActionListener() {
+            openGameUI = new GameUI(strings, onlineGame);
+            openGameUI.uiGameActionListener = new ActionListener() {
                 @Override
-                public void actionPerformed(String gameAction) {
-                    lobby.sendGameMessage(gameAction);
+                public void actionPerformed(String uiGameAction) {
+                    lobby.sendGameMessage(uiGameAction);
                 }
-            });
+            };
             openGameUI.setMyUsername(lobby.whoAmI());
 
             // TODO getCurrentOpenGame does not work when opened from notification!!!
@@ -210,7 +211,7 @@ public class MiniLobbyShithead implements MiniLobbyGame {
             }
         }
         else {
-            openGameUI.newCommand(message);
+            openGameUI.executeMutationCommand(message);
 
             // check we are still in the game
             if (resignButton != null && openGameUI.game.getPlayers().stream().noneMatch(p -> p.getName().equals(lobby.whoAmI()))) {

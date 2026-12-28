@@ -81,12 +81,12 @@ class GameUIPlayTest {
         Player me = game.getPlayer(ShitHeadApplication.SINGLE_PLAYER_NAME);
         GameView gameView = findGameView(DesktopPane.getDesktopPane().getSelectedFrame());
         String startState = SerializerUtil.toJSON(game, null);
-        List<String> commands = new Vector<>(); // the AI turns are on another thread
+        List<String> mutationCommands = new Vector<>(); // the AI turns are on another thread
         Logger commandLogger = Logger.getLogger(CommandParser.class.getName());
         Handler commandHandler = new Handler() {
             @Override
             public void publish(LogRecord record) {
-                commands.add(record.getMessage());
+                mutationCommands.add(record.getMessage());
             }
 
             @Override
@@ -110,7 +110,7 @@ class GameUIPlayTest {
             assertTrue(game.isFinished(), "game not finished after 200 turns");
         }
         catch (AssertionError | Exception ex) {
-            String log = "start state:\n" + startState + "\ncommands:\n" + String.join("\n", commands)
+            String log = "start state:\n" + startState + "\ncommands:\n" + String.join("\n", mutationCommands)
                     + "\nend state:\n" + SerializerUtil.toJSON(game, null) + "\n";
             File outputFolder = new File("testOutput");
             outputFolder.mkdir();
@@ -125,8 +125,8 @@ class GameUIPlayTest {
         // check the commands are all we need to replay the game
         ShitheadGame replay = SerializerUtil.fromJSON(startState);
         CommandParser parser = new CommandParser();
-        for (String command : commands) {
-            parser.execute(replay, command);
+        for (String mutationCommand : mutationCommands) {
+            parser.execute(replay, mutationCommand);
         }
         assertEquals(SerializerUtil.toJSON(game, null), SerializerUtil.toJSON(replay, null));
     }
@@ -154,8 +154,8 @@ class GameUIPlayTest {
         }
     }
 
-    static void click(GameView gameView, UICard card) {
-        gameView.processMouseEvent(DesktopPane.RELEASED, card.getX() + CardImageManager.cardWidth / 2, card.getY() + 1, null);
+    static void click(GameView gameView, UICard card) throws Exception {
+        EventQueue.invokeAndWait(() -> gameView.processMouseEvent(DesktopPane.RELEASED, card.getX() + CardImageManager.cardWidth / 2, card.getY() + 1, null));
     }
 
     static GameView findGameView(Component comp) {

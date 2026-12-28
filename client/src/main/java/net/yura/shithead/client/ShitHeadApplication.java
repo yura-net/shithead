@@ -58,7 +58,6 @@ public class ShitHeadApplication extends Application implements ActionListener {
     static final String MULTIPLAYER_SETTINGS = "multiplayer.json";
 
     static final Border background = new EdgeToEdgeBorder(new BackgroundBorder(createImageNoScale("/table.jpg")));
-    final CommandParser parser = new CommandParser();
 
     private Properties properties;
 
@@ -278,17 +277,14 @@ public class ShitHeadApplication extends Application implements ActionListener {
     private void openSinglePlayerGame(ShitheadGame game) {
         this.singlePlayerGame = game;
 
-        final GameUI gameUI = new GameUI(properties, singlePlayerGame, new ActionListener() {
+        GameUI gameUI = new GameUI(properties, singlePlayerGame);
+        gameUI.uiGameActionListener = new ActionListener() {
             @Override
-            public void actionPerformed(String actionCommand) {
-                parser.parse(singlePlayerGame, actionCommand);
-                // TODO ideally we would call GameView.layoutCards() directly as when we use revalidate it may or not get called
-                DesktopPane.getDesktopPane().getSelectedFrame().revalidate();
-                DesktopPane.getDesktopPane().getSelectedFrame().repaint();
-
-                doAITurn();
+            public void actionPerformed(String uiGameAction) {
+                gameUI.executeMutationCommand(CommandParser.getMutationCommand(singlePlayerGame, uiGameAction));
+                doAITurn(gameUI);
             }
-        });
+        };
         gameUI.setMyUsername(SINGLE_PLAYER_NAME);
         gameUI.closeActionListener = new ActionListener() {
             @Override
@@ -298,11 +294,11 @@ public class ShitHeadApplication extends Application implements ActionListener {
         };
 
         if (game.isPlaying() && !SINGLE_PLAYER_NAME.equals(game.getCurrentPlayer().getName())) {
-            doAITurn();
+            doAITurn(gameUI);
         }
     }
 
-    private void doAITurn() {
+    private void doAITurn(GameUI gameUI) {
         ShitheadGame game = singlePlayerGame;
         Player me = game.getPlayer(SINGLE_PLAYER_NAME);
         new Thread() {
@@ -314,9 +310,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
                     } catch (InterruptedException e) {
                         break;
                     }
-                    parser.parse(game, AutoPlay.getValidGameCommand(game));
-                    DesktopPane.getDesktopPane().getSelectedFrame().revalidate();
-                    DesktopPane.getDesktopPane().getSelectedFrame().repaint();
+                    gameUI.executeMutationCommand(CommandParser.getMutationCommand(game, AutoPlay.getValidGameAction(game)));
                 }
             }
         }.start();

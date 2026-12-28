@@ -16,31 +16,30 @@ public class MoveSequenceGenerator {
     }
 
     public void generateMoveSequence() throws IOException {
-        CommandParser parser = new CommandParser();
         ShitheadGame game = new ShitheadGame(2);
         Deck deck = game.getDeck();
         deck.setRandom(new Random(123)); // Same seed as in the test
         game.deal();
 
-        List<String> commands = new ArrayList<>();
+        List<String> uiGameActions = new ArrayList<>();
         for (Player player : game.getPlayers()) {
-            String command = "ready " + CommandParser.encodePlayerName(player.getName());
-            parser.parse(game, command);
-            commands.add(command);
+            String uiGameAction = "ready " + CommandParser.encodePlayerName(player.getName());
+            CommandParserTest.executeUiGameAction(game, uiGameAction);
+            uiGameActions.add(uiGameAction);
         }
 
         while (!game.isFinished()) {
-            String command = AutoPlay.getValidGameCommand(game);
+            String uiGameAction = AutoPlay.getValidGameAction(game);
 
-            System.out.println("playing: " + command);
+            System.out.println("playing: " + uiGameAction);
 
-            commands.add(command);
-            parser.parse(game, command);
+            uiGameActions.add(uiGameAction);
+            CommandParserTest.executeUiGameAction(game, uiGameAction);
         }
 
         try (BufferedWriter writer = new BufferedWriter(new FileWriter("src/test/resources/hardcoded-game-sequence.txt"))) {
-            for (String command : commands) {
-                writer.write(command);
+            for (String uiGameAction : uiGameActions) {
+                writer.write(uiGameAction);
                 writer.newLine();
             }
         }

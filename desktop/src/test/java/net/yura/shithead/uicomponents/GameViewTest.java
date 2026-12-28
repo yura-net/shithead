@@ -318,8 +318,8 @@ class GameViewTest {
 
     private static void assertPlayerCards(String name, PlayerHand hand,
                                           int cx, int downY, int upY, int handY) {
-        assertLayer(name + " down", hand.getUiCards(CardLocation.DOWN_CARDS), cx, downY);
-        assertLayer(name + " up",   hand.getUiCards(CardLocation.UP_CARDS),   cx, upY);
+        assertLayer(name + " down", hand.getUiCards(CardLocation.DOWN), cx, downY);
+        assertLayer(name + " up",   hand.getUiCards(CardLocation.UP),   cx, upY);
         assertLayer(name + " hand", hand.getUiCards(CardLocation.HAND),       cx, handY);
     }
 

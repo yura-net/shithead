@@ -93,7 +93,7 @@ public class AutoPlayTest {
     }
 
     @Test
-    void testGetValidGameCommandForRearrangingReady() {
+    void testGetValidGameActionForRearrangingReady() {
         ShitheadGame game = new ShitheadGame(Arrays.asList("player1"));
         Player player = game.getPlayers().get(0);
 
@@ -108,12 +108,12 @@ public class AutoPlayTest {
                 Card.getCardByRankSuit(Rank.EIGHT, Suit.SPADES)
         ));
 
-        String command = AutoPlay.getValidGameCommand(game, "player1");
-        assertEquals("ready player1", command);
+        String uiGameAction = AutoPlay.getValidGameAction(game, "player1");
+        assertEquals("ready player1", uiGameAction);
     }
 
     @Test
-    void testGetValidGameCommandForRearrangingSwap() {
+    void testGetValidGameActionForRearrangingSwap() {
         ShitheadGame game = new ShitheadGame(Arrays.asList("player1"));
         Player player = game.getPlayers().get(0);
 
@@ -128,8 +128,8 @@ public class AutoPlayTest {
                 Card.getCardByRankSuit(Rank.FIVE, Suit.SPADES)
         ));
 
-        String command = AutoPlay.getValidGameCommand(game, "player1");
-        assertEquals("swap player1 3S 6S", command);
+        String uiGameAction = AutoPlay.getValidGameAction(game, "player1");
+        assertEquals("swap player1 3S 6S", uiGameAction);
     }
 
     @Test
@@ -190,7 +190,7 @@ public class AutoPlayTest {
         // only play one joker at a time
         player.getHand().remove(jack);
         assertEquals(Collections.singletonList(Card.BLACK_JOKER), AutoPlay.findBestVisibleCards(game));
-        assertEquals("play hand BJ", AutoPlay.getValidGameCommand(game));
+        assertEquals("play hand BJ", AutoPlay.getValidGameAction(game));
     }
 
     @Test
