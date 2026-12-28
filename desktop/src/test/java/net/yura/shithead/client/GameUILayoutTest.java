@@ -215,7 +215,7 @@ class GameUILayoutTest {
     }
 
     private void openGameUI() throws Exception {
-        gameUI = new GameUI(NewGameSettingsTest.gameText(), game, command -> { });
+        gameUI = new GameUI(NewGameSettingsTest.gameText(), game);
         gameUI.setMyUsername("alice");
         gameView = GameUIPlayTest.findGameView(DesktopPane.getDesktopPane().getSelectedFrame());
         await().until(() -> gameView.getWidth() > 0); // the UI thread sets the size

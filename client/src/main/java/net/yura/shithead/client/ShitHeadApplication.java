@@ -62,7 +62,6 @@ public class ShitHeadApplication extends Application implements ActionListener {
     private Properties properties;
 
     ShitheadGame singlePlayerGame;
-    private GameUI singlePlayerGameUI;
     int aiTurnDelay = 2000;
 
     private MiniLobbyClient minilobby;
@@ -278,15 +277,16 @@ public class ShitHeadApplication extends Application implements ActionListener {
     private void openSinglePlayerGame(ShitheadGame game) {
         this.singlePlayerGame = game;
 
-        singlePlayerGameUI = new GameUI(properties, singlePlayerGame, new ActionListener() {
+        GameUI gameUI = new GameUI(properties, singlePlayerGame);
+        gameUI.gameCommandListener = new ActionListener() {
             @Override
             public void actionPerformed(String uiAction) {
-                singlePlayerGameUI.executeMutationCommand(CommandParser.getMutationCommand(singlePlayerGame, uiAction));
-                doAITurn();
+                gameUI.executeMutationCommand(CommandParser.getMutationCommand(singlePlayerGame, uiAction));
+                doAITurn(gameUI);
             }
-        });
-        singlePlayerGameUI.setMyUsername(SINGLE_PLAYER_NAME);
-        singlePlayerGameUI.closeActionListener = new ActionListener() {
+        };
+        gameUI.setMyUsername(SINGLE_PLAYER_NAME);
+        gameUI.closeActionListener = new ActionListener() {
             @Override
             public void actionPerformed(String actionCommand) {
                 singlePlayerGame = null;
@@ -294,13 +294,12 @@ public class ShitHeadApplication extends Application implements ActionListener {
         };
 
         if (game.isPlaying() && !SINGLE_PLAYER_NAME.equals(game.getCurrentPlayer().getName())) {
-            doAITurn();
+            doAITurn(gameUI);
         }
     }
 
-    private void doAITurn() {
+    private void doAITurn(GameUI gameUI) {
         ShitheadGame game = singlePlayerGame;
-        GameUI gameUI = singlePlayerGameUI;
         Player me = game.getPlayer(SINGLE_PLAYER_NAME);
         new Thread() {
             @Override

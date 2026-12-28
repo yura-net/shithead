@@ -31,17 +31,16 @@ public class GameUI implements ActionListener, GameViewListener {
     private final Button playButton;
     private final Menu menu;
 
-    final ActionListener gameCommandListener;
     private final CommandParser commandParser = new CommandParser();
+    ActionListener gameCommandListener;
     ActionListener closeActionListener;
 
     // game properties
     final ShitheadGame game;
     private String playerUsername;
 
-    public GameUI(Properties properties, ShitheadGame game, ActionListener gameCommandActionListener) {
+    public GameUI(Properties properties, ShitheadGame game) {
         this.game = game;
-        this.gameCommandListener = gameCommandActionListener;
         this.uiTextString = properties;
 
         XULLoader loader = new XULLoader();
