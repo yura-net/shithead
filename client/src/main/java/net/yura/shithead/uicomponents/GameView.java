@@ -191,13 +191,15 @@ public class GameView extends Panel {
 
         tableUICards.removeIf(c -> c.getLocation() == CardLocation.BURNED && c.getX() >= getWidth());
 
-        List<UICard> available = getUnusedCards(tableUICards.stream().filter(c -> c.getLocation() == CardLocation.WASTE).collect(Collectors.toList()), game.getWastePile());
-        // if no hand has grown then the waste pile was burned, not picked up, so do not reuse its cards
-        if (!available.isEmpty() && players.stream().noneMatch(p -> p.getHand().size() > playerHands.get(p).getUiCards(CardLocation.HAND).size())) {
-            available.forEach(c -> c.setLocation(CardLocation.BURNED));
-            available.clear();
+        List<UICard> available = getUnusedCards(tableUICards.stream().filter(c -> c.getLocation() == CardLocation.DECK).collect(Collectors.toList()), (List<Card>)game.getDeck().getCards());
+        List<UICard> removedFromWaste = getUnusedCards(tableUICards.stream().filter(c -> c.getLocation() == CardLocation.WASTE).collect(Collectors.toList()), game.getWastePile());
+        // if no hand has grown then the waste pile was burned, not picked up
+        if (!removedFromWaste.isEmpty() && players.stream().noneMatch(p -> p.getHand().size() > playerHands.get(p).getUiCards(CardLocation.HAND).size())) {
+            removedFromWaste.forEach(c -> c.setLocation(CardLocation.BURNED));
         }
-        available.addAll(getUnusedCards(tableUICards.stream().filter(c -> c.getLocation() == CardLocation.DECK).collect(Collectors.toList()), (List<Card>)game.getDeck().getCards()));
+        else {
+            available.addAll(removedFromWaste);
+        }
         available.forEach(tableUICards::remove);
 
         // we always want to keep a slot for the current player, regardless if they are still alive or not
