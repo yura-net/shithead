@@ -32,6 +32,7 @@ public class GameUI implements ActionListener, GameViewListener {
     private final Menu menu;
 
     final ActionListener gameCommandListener;
+    private final CommandParser commandParser = new CommandParser();
     ActionListener closeActionListener;
 
     // game properties
@@ -185,7 +186,7 @@ public class GameUI implements ActionListener, GameViewListener {
             CardLocation location = "deck".equals(tokens[1]) ? CardLocation.DECK : "down".equals(tokens[1]) ? CardLocation.DOWN_CARDS : CardLocation.HAND;
             Arrays.stream(tokens).skip(2).forEach(t -> gameView.showPlayedCard(location, Card.valueOf(t)));
         }
-        new CommandParser().execute(game, mutationCommand);
+        commandParser.execute(game, mutationCommand);
         updateButton();
         gameView.revalidate();
         gameView.repaint();
