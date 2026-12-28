@@ -486,10 +486,7 @@ public class GameView extends Panel {
         }
         uiCard.setPlayable(false);
         uiCard.setLocation(location);
-        // cards are only turned face down when they arrive in another player's hand, see PlayerHand.paint()
-        if (isFaceUp) {
-            uiCard.setFaceUp(true);
-        }
+        uiCard.setFaceUp(isFaceUp);
     }
 
     @Override

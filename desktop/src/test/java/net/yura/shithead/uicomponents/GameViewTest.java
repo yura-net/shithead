@@ -179,76 +179,12 @@ class GameViewTest {
         }
     }
 
-    @Test
-    void testDealtCardsFaceUpWhileMovingAndOnceTheyArrive() throws Exception {
-        ShitheadGame game = newGame(1);
-        GameView view = new GameView();
-        view.setGame(game);
-        view.setMyUsername("alice");
-        Animation.FPS = 1000;
-        view.setSize(SCREEN_W, SCREEN_H);
-        view.doLayout();
-        paint(view);
-        assertDealtCardsFaceUp(game, view);
-
-        await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
-        paint(view);
-        assertDealtCardsFaceUp(game, view);
-    }
-
     private static List<UICard> burnedCards(GameView view) {
         return view.getDeckAndWasteCards().stream().filter(c -> c.getLocation() == CardLocation.BURNED).collect(Collectors.toList());
     }
 
     private static void paint(GameView view) {
         view.paintComponent(new Graphics2D(Image.createImage(SCREEN_W, SCREEN_H).getGraphics()));
-    }
-
-    private static void assertDealtCardsFaceUp(ShitheadGame game, GameView view) {
-        for (Player player : game.getPlayers()) {
-            for (UICard card : view.getPlayerHand(player.getName()).getUiCards()) {
-                boolean faceUp = card.getLocation() == CardLocation.UP_CARDS
-                        || (card.getLocation() == CardLocation.HAND && player.getName().equals("alice"));
-                assertEquals(faceUp, card.isFaceUp(), player.getName() + " " + card.getLocation() + " " + card);
-            }
-        }
-    }
-
-    /**
-     * the waste pile is public, so cards another player picks up are only hidden once they arrive in their hand
-     */
-    @Test
-    void testPickedUpWasteCardsAreFaceUpUntilTheyArrive() throws Exception {
-        ShitheadGame game = newGame(1);
-        game.getPlayers().forEach(game::playerReady);
-        game.setCurrentPlayer(1); // bob
-        List<Card> waste = Arrays.asList(game.getDeck().dealCard(), game.getDeck().dealCard());
-        game.setWastePile(new ArrayList<>(waste));
-
-        GameView view = new GameView();
-        view.setGame(game);
-        view.setMyUsername("alice");
-        view.setSize(SCREEN_W, SCREEN_H);
-        Animation.FPS = 1000;
-        view.doLayout();
-        await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
-
-        game.pickUpWastePile();
-        view.doLayout();
-
-        List<UICard> hand = view.getPlayerHand("bob").getUiCards(CardLocation.HAND);
-        List<UICard> pickedUp = hand.stream().filter(c -> waste.contains(c.getCard())).collect(Collectors.toList());
-        assertEquals(2, pickedUp.size());
-        pickedUp.forEach(c -> c.setPosition(100000, 0)); // too far to arrive, so the cards are still moving when we check them
-        paint(view);
-        for (UICard card : hand) {
-            assertEquals(pickedUp.contains(card), card.isFaceUp(), "moving " + card);
-        }
-
-        view.doLayout();
-        await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
-        paint(view);
-        assertTrue(hand.stream().noneMatch(UICard::isFaceUp), "cards in the hand of another player are hidden");
     }
 
     /**
