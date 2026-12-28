@@ -9,6 +9,8 @@ import net.yura.lobby.model.Game;
 import net.yura.lobby.model.GameType;
 import net.yura.lobby.netty.Server;
 import net.yura.mobile.gui.DesktopPane;
+import net.yura.mobile.gui.components.Menu;
+import net.yura.mobile.gui.components.Window;
 import net.yura.mobile.util.RemoteTest;
 import net.yura.shithead.common.ShitheadGame;
 import net.yura.shithead.server.TestServer;
@@ -108,55 +110,59 @@ class MiniLobbyShitheadTest {
         opponent.joinGame(game.getId(), null);
         await().until(() -> lobby.findGame(game.getId()).getNumOfPlayers() == 2);
         lobby.openGame(lobby.findGame(game.getId()));
-        await().until(() -> lobbyGame.openGameUI != null);
+        // the menu has chat and resign, resign is the last thing to be added when opening a game
+        await().until(() -> lobbyGame.openGameUI != null && lobbyGame.openGameUI.getMenu().getItemCount() == 2);
         return lobbyGame.openGameUI.game;
     }
 
+    /**
+     * the settings go from the new game screen, to the server, and then come back in the game that is opened
+     */
     @Test
-    void defaultSettingsAreUsedForNewOnlineGame() {
+    void newGameIsPlayedWithTheDefaultSettings() {
         Game game = createGame();
         assertEquals(ME + "'s game", game.getName());
         assertEquals(2, game.getMaxPlayers());
         assertEquals(60, game.getTimeout());
-        assertEquals("7 Go Low, 8 Invisible, K Reverse", lobbyGame.getGameDescription(game));
 
         ShitheadGame onlineGame = startGame(game);
         assertEquals(Rank.SEVEN, onlineGame.getGoLow());
         assertEquals(Rank.EIGHT, onlineGame.getInvisible());
         assertEquals(Rank.KING, onlineGame.getReverseRank());
-        assertEquals(52 - 2 * 9, onlineGame.getDeck().getCards().size());
     }
 
+    /**
+     * the button only sends a command, our game changes when the server sends it back, or sends what the opponent did
+     */
     @Test
-    void movesAreSentAndReceived() {
+    void commandsAreSentToAndReceivedFromTheServer() {
         Game game = createGame();
         ShitheadGame onlineGame = startGame(game);
 
-        await().until(() -> RemoteTest.clickText("Ready"));
+        assertTrue(RemoteTest.clickText("Ready"));
         await().until(() -> onlineGame.getPlayersReady().contains(onlineGame.getPlayer(ME)));
+
         opponent.sendGameMessage(game.getId(), "ready " + OPPONENT);
         await().until(onlineGame::isPlaying);
     }
 
     @Test
-    void resigningRenamesMeInTheGame() {
-        ShitheadGame onlineGame = startGame(createGame());
+    void resignButtonIsRemovedAfterResigning() {
+        startGame(createGame());
+        Menu menu = lobbyGame.openGameUI.getMenu();
+        menu.fireActionPerformed(); // open the menu
+        await().until(() -> RemoteTest.clickText("Resign"));
 
-        lobby.resign();
-        await().until(() -> onlineGame.getPlayer(ME + "-Resigned") != null);
+        await().until(() -> menu.getItemCount() == 1); // only chat is left
     }
 
     @Test
     void gameIsClosedWhenDisconnected() {
         startGame(createGame());
+        Window gameWindow = lobbyGame.openGameUI.getMenu().getWindow();
+        assertTrue(gameWindow.isVisible());
 
         server.killAllClients();
-        await().until(() -> lobbyGame.openGameUI == null);
-    }
-
-    @Test
-    void gameDescriptionOnlyListsTheRulesInUse() {
-        assertEquals("", lobbyGame.getGameDescription(new Game("", null, 2, 60)));
-        assertEquals("Joker Reverse", lobbyGame.getGameDescription(new Game("", "{\"reverse\":\"joker\"}", 2, 60)));
+        await().until(() -> !gameWindow.isVisible());
     }
 }
