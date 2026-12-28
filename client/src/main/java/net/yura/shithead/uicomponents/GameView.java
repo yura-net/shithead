@@ -39,8 +39,8 @@ public class GameView extends Panel {
     private final List<UICard> tableUICards = new CopyOnWriteArrayList<UICard>();
     private final Map<Player, PlayerHand> playerHands = new ConcurrentHashMap<Player, PlayerHand>();
     /**
-     * moves can come from any thread, but only the layout can change the UICards, so this is what it needs to do first
-     * if there was more than 1 move since the last layout, we only show the last one
+     * marks the last cards that were played, see showPlayedCards()
+     * moves can come from any thread, but only the layout can change the UICards, so it runs this before anything else
      */
     private final AtomicReference<Runnable> lastPlayed = new AtomicReference<>();
 
@@ -230,7 +230,7 @@ public class GameView extends Panel {
         int wasteX = getWidth() / 2 + padding / 2;
         List<UICard> oldPile = tableUICards.stream().filter(c -> c.getLocation() == CardLocation.WASTE && c.getX() == wasteX).collect(Collectors.toList());
         // if a player has more cards then the waste pile was picked up, otherwise any cards missing from it were burned
-        boolean pickedUp = !playerHands.isEmpty() && players.stream().anyMatch(p -> p.getNoCards() > playerHands.get(p).getUiCards().size());
+        boolean pickedUp = playerHands.values().stream().anyMatch(h -> h.player.getNoCards() > h.getUiCards().size());
         // take the cards that were just played out of the hands, see showPlayedCards()
         for (PlayerHand hand : playerHands.values()) {
             tableUICards.addAll(hand.getUiCards(CardLocation.WASTE));

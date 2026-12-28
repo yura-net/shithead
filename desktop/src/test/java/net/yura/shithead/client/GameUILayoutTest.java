@@ -2,7 +2,6 @@ package net.yura.shithead.client;
 
 import net.yura.cardsengine.Card;
 import net.yura.cardsengine.Deck;
-import net.yura.mobile.gui.Animation;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.shithead.common.AutoPlay;
 import net.yura.shithead.common.CommandParser;
@@ -167,12 +166,10 @@ class GameUILayoutTest {
             Collections.fill(bob.getHand(), null);
             Collections.fill(bob.getDowncards(), null);
         }
-        Animation.FPS = 1000; // speed up animation thread
         openGameUI();
-        cardsOnceArrived();
+        GameUIPlayTest.layoutCards(gameView);
         List<UICard> before = cards(from);
 
-        Animation.FPS = 1; // slow enough that the card is still moving when we check it
         gameUI.executeMutationCommand(mutationCommand);
         EventQueue.invokeAndWait(new Thread()); // wait for the paint
 
@@ -205,7 +202,7 @@ class GameUILayoutTest {
         hand.addAll(Arrays.asList(Card.valueOf("9C"), Card.valueOf("9D"), Card.valueOf("4C")));
         game.getDeck().getCards().addAll(Arrays.asList(Card.valueOf("5C"), Card.valueOf("9D")));
         openGameUI();
-        cardsOnceArrived();
+        GameUIPlayTest.layoutCards(gameView);
         List<UICard> played = gameView.getPlayerHand(player).getUiCards(CardLocation.HAND).subList(0, 2);
 
         gameUI.executeMutationCommand("play hand 9C 9D pickup 5C 9D");
