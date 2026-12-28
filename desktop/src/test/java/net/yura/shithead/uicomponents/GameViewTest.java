@@ -280,7 +280,7 @@ class GameViewTest {
         assertTrue(burned.stream().allMatch(UICard::isFaceUp));
 
         await().atMost(10, TimeUnit.SECONDS).until(() -> burned.stream().noneMatch(UICard::moving));
-        burned.forEach(c -> assertCardAt("burned " + c, c, SCREEN_W, -CardImageManager.cardHeight));
+        burned.forEach(c -> assertCardAt("burned " + c, c, SCREEN_W, 0));
         paint(view);
         assertTrue(view.getBurnedCards().isEmpty());
     }

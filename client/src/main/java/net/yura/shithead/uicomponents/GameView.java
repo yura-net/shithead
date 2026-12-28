@@ -290,7 +290,7 @@ public class GameView extends Panel {
         burned.forEach(c -> {
             c.setFaceUp(true);
             c.setPlayable(false);
-            c.setPosition(getWidth(), -CardImageManager.cardHeight);
+            c.setPosition(getWidth(), 0);
         });
         burnedUICards = Stream.concat(burnedUICards.stream(), burned.stream()).collect(Collectors.toList());
 
