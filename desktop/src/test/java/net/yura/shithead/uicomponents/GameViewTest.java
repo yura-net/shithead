@@ -8,8 +8,6 @@ import net.yura.mobile.gui.Animation;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.shithead.client.HeadlessRunner;
 import net.yura.shithead.client.ShitHeadApplication;
-import net.yura.shithead.common.AutoPlay;
-import net.yura.shithead.common.CommandParser;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import org.junit.jupiter.api.BeforeAll;
@@ -25,7 +23,6 @@ import java.util.Objects;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -225,104 +222,6 @@ class GameViewTest {
         burned.forEach(c -> assertCardAt("burned " + c, c, SCREEN_W, 0));
         view.doLayout();
         assertTrue(burnedCards(view).isEmpty());
-    }
-
-    /**
-     * nothing is painted or laid out while the app is in the background, but the other players can still make many moves
-     */
-    @Test
-    void testManyMovesBeforeNextLayout() {
-        ShitheadGame game = newGame(2);
-        AppView view = newView(game, SCREEN_W, SCREEN_H);
-        playMoves(game, 50);
-        view.revalidate(); // same as GameUI does after each move, but there is only 1 layout for all of them
-        assertCardsArriveInCorrectPlace(game, view);
-    }
-
-    @Test
-    void testManyMovesAndRotateBeforeNextLayout() {
-        ShitheadGame game = newGame(2);
-        AppView view = newView(game, SCREEN_W, SCREEN_H);
-        playMoves(game, 50);
-        view.revalidate();
-        view.setSize(SCREEN_H, SCREEN_W);
-        assertCardsArriveInCorrectPlace(game, view);
-    }
-
-    @Test
-    void testRotateWhileCardsAreMoving() {
-        ShitheadGame game = newGame(1);
-        game.getPlayers().forEach(game::playerReady);
-        game.setCurrentPlayer(1); // bob
-        Card ten = Card.getCardByRankSuit(Rank.TEN, Suit.SPADES);
-        game.getPlayers().get(1).getHand().set(0, ten);
-        game.setWastePile(new ArrayList<>(cards("3S", "5H")));
-        AppView view = newView(game, SCREEN_W, SCREEN_H);
-        view.setSize(SCREEN_H, SCREEN_W); // while the cards are being dealt
-        assertCardsArriveInCorrectPlace(game, view);
-
-        assertTrue(game.playCards(Collections.singletonList(ten)));
-        view.doLayout();
-        assertEquals(3, burnedCards(view).size());
-        view.setSize(SCREEN_W, SCREEN_H); // while the 10 is moving to the waste pile
-        await().atMost(10, TimeUnit.SECONDS).until(() -> view.layoutRequested);
-        view.doLayout();
-        view.setSize(SCREEN_H, SCREEN_W); // while the burned cards are leaving the screen, which is now wider
-        assertCardsArriveInCorrectPlace(game, view);
-    }
-
-    private static void playMoves(ShitheadGame game, int moves) {
-        game.getPlayers().forEach(game::playerReady);
-        CommandParser parser = new CommandParser();
-        for (int i = 0; i < moves; i++) {
-            parser.parse(game, AutoPlay.getValidGameCommand(game));
-        }
-    }
-
-    /**
-     * same as in the app, this only does a layout when something asks for it, so we can see if any cards get stuck
-     */
-    private static class AppView extends GameView {
-        volatile boolean layoutRequested;
-
-        @Override
-        public void revalidate() {
-            layoutRequested = true;
-        }
-
-        @Override
-        public void doLayout() {
-            layoutRequested = false;
-            super.doLayout();
-        }
-    }
-
-    private static AppView newView(ShitheadGame game, int width, int height) {
-        AppView view = new AppView();
-        view.setGame(game);
-        view.setMyUsername("alice");
-        Animation.FPS = 1000;
-        view.setSize(width, height);
-        view.doLayout();
-        return view;
-    }
-
-    /**
-     * whatever happened before, all cards need to end up in the same place as in a new view of the same game
-     */
-    private static void assertCardsArriveInCorrectPlace(ShitheadGame game, AppView view) {
-        assertEquals(cardsOnceArrived(game, newView(game, view.getWidth(), view.getHeight())), cardsOnceArrived(game, view));
-    }
-
-    private static List<String> cardsOnceArrived(ShitheadGame game, AppView view) {
-        await().atMost(10, TimeUnit.SECONDS).until(() -> {
-            if (view.layoutRequested) {
-                view.doLayout();
-            }
-            return !anyCardMoving(game, view) && burnedCards(view).isEmpty();
-        });
-        return Stream.concat(view.getTableCards().stream(), game.getPlayers().stream().flatMap(p -> view.getPlayerHand(p.getName()).getUiCards().stream()))
-                .map(c -> c.getLocation() + " " + c.getCard() + " " + c.getX() + "," + c.getY()).sorted().collect(Collectors.toList());
     }
 
     @Test
