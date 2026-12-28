@@ -177,6 +177,34 @@ class GameViewTest {
         }
     }
 
+    @Test
+    void testDealtCardsFaceUpWhileMovingAndOnceTheyArrive() throws Exception {
+        ShitheadGame game = newGame(1);
+        GameView view = new GameView();
+        view.setGame(game);
+        view.setMyUsername("alice");
+        Animation.FPS = 10; // slow enough to check the cards while they are still moving
+        view.setSize(SCREEN_W, SCREEN_H);
+        view.doLayout();
+
+        assertTrue(anyCardMoving(game, view));
+        assertDealtCardsFaceUp(game, view);
+
+        Animation.FPS = 1000;
+        await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
+        assertDealtCardsFaceUp(game, view);
+    }
+
+    private static void assertDealtCardsFaceUp(ShitheadGame game, GameView view) {
+        for (Player player : game.getPlayers()) {
+            for (UICard card : view.getPlayerHand(player.getName()).getUiCards()) {
+                boolean faceUp = card.getLocation() == CardLocation.UP_CARDS
+                        || (card.getLocation() == CardLocation.HAND && player.getName().equals("alice"));
+                assertEquals(faceUp, card.isFaceUp(), player.getName() + " " + card.getLocation() + " " + card);
+            }
+        }
+    }
+
     /**
      * the waste pile is public, so cards another player picks up are only hidden once they arrive in their hand
      */
