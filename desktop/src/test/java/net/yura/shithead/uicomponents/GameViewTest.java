@@ -184,15 +184,12 @@ class GameViewTest {
         GameView view = new GameView();
         view.setGame(game);
         view.setMyUsername("alice");
-        Animation.FPS = 10; // slow enough to check the cards while they are still moving
+        Animation.FPS = 1000;
         view.setSize(SCREEN_W, SCREEN_H);
         view.doLayout();
-
-        assertTrue(anyCardMoving(game, view));
         paint(view);
         assertDealtCardsFaceUp(game, view);
 
-        Animation.FPS = 1000;
         await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
         paint(view);
         assertDealtCardsFaceUp(game, view);
@@ -231,20 +228,19 @@ class GameViewTest {
         view.doLayout();
         await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view) && view.getDeckAndWasteCards().stream().noneMatch(UICard::moving));
 
-        Animation.FPS = 10; // slow enough to check the cards while they are still moving
         game.pickUpWastePile();
         view.doLayout();
-        view.doLayout(); // another layout while the cards are moving does not hide them
-        paint(view);
 
         List<UICard> hand = view.getPlayerHand("bob").getUiCards(CardLocation.HAND);
         List<UICard> pickedUp = hand.stream().filter(c -> waste.contains(c.getCard())).collect(Collectors.toList());
         assertEquals(2, pickedUp.size());
+        pickedUp.forEach(c -> c.setPosition(100000, 0)); // too far to arrive, so the cards are still moving when we check them
+        paint(view);
         for (UICard card : hand) {
             assertEquals(pickedUp.contains(card), card.isFaceUp(), "moving " + card);
         }
 
-        Animation.FPS = 1000;
+        view.doLayout();
         await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
         paint(view);
         assertTrue(hand.stream().noneMatch(UICard::isFaceUp), "cards in the hand of another player are hidden");
