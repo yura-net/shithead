@@ -3,6 +3,7 @@ package net.yura.shithead.uicomponents;
 import net.yura.cardsengine.Card;
 import net.yura.cardsengine.Deck;
 import net.yura.cardsengine.Rank;
+import net.yura.cardsengine.Suit;
 import net.yura.mobile.gui.Animation;
 import net.yura.mobile.gui.DesktopPane;
 import net.yura.shithead.client.HeadlessRunner;
@@ -165,15 +166,62 @@ class GameViewTest {
         Animation.FPS = 1000;
         view.doLayout();
 
-        await().atMost(10, TimeUnit.SECONDS).until(() -> view.getDeckAndWasteCards().stream().noneMatch(UICard::moving));
+        await().atMost(10, TimeUnit.SECONDS).until(() -> view.getTableCards().stream().noneMatch(UICard::moving));
 
-        List<UICard> waste = view.getDeckAndWasteCards().stream().filter(c -> c.getLocation() == CardLocation.WASTE).collect(Collectors.toList());
+        List<UICard> waste = view.getTableCards().stream().filter(c -> c.getLocation() == CardLocation.WASTE).collect(Collectors.toList());
         assertEquals(cards.length, waste.size(), "waste visible card count");
         for (int i = 0; i < cards.length; i++) {
             Card card = Card.valueOf(cards[i]);
             UICard uiCard = waste.stream().filter(c -> card.equals(c.getCard())).findFirst().orElseThrow(() -> new AssertionError("no UICard for " + card));
             assertCardAt("waste[" + i + "] " + card, uiCard, WASTE_X, expectedYs[i]);
         }
+    }
+
+    private static List<UICard> burnedCards(GameView view) {
+        return view.getTableCards().stream().filter(c -> c.getLocation() == CardLocation.BURNED).collect(Collectors.toList());
+    }
+
+    /**
+     * the drawn card is identical to one that was just burned, as can happen with more than 1 deck
+     */
+    @Test
+    void testBurnedCardsGatherOnWastePileThenLeaveScreenAndAreNotReused() throws Exception {
+        ShitheadGame game = newGame(2);
+        game.getPlayers().forEach(game::playerReady);
+        game.setCurrentPlayer(1); // bob
+        Card ten = Card.getCardByRankSuit(Rank.TEN, Suit.SPADES);
+        game.getPlayers().get(1).getHand().set(0, ten);
+        Card drawn = game.getTopCardFromDeck();
+        game.setWastePile(new ArrayList<>(Collections.singletonList(drawn)));
+
+        GameView view = new GameView();
+        view.setGame(game);
+        view.setMyUsername("alice");
+        Animation.FPS = 1000;
+        view.setSize(SCREEN_W, SCREEN_H);
+        view.doLayout();
+        await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
+
+        assertTrue(game.playCards(Collections.singletonList(ten)));
+        assertTrue(game.getWastePile().isEmpty());
+        assertTrue(game.getPlayer("bob").getHand().contains(drawn));
+        view.doLayout();
+
+        assertTrue(view.getPlayerHand("bob").getUiCards(CardLocation.HAND).stream().noneMatch(UICard::isFaceUp));
+        List<UICard> burned = burnedCards(view);
+        assertEquals(Arrays.asList(drawn, ten), burned.stream().map(UICard::getCard).collect(Collectors.toList()));
+        assertTrue(burned.stream().allMatch(UICard::isFaceUp));
+
+        await().atMost(10, TimeUnit.SECONDS).until(() -> burned.stream().noneMatch(UICard::moving));
+        for (int i = 0; i < burned.size(); i++) {
+            assertCardAt("burned " + burned.get(i), burned.get(i), WASTE_X, new int[] {240, 248}[i]);
+        }
+
+        view.doLayout();
+        await().atMost(10, TimeUnit.SECONDS).until(() -> burned.stream().noneMatch(UICard::moving));
+        burned.forEach(c -> assertCardAt("burned " + c, c, SCREEN_W, 0));
+        view.doLayout();
+        assertTrue(burnedCards(view).isEmpty());
     }
 
     @Test
@@ -256,7 +304,7 @@ class GameViewTest {
         }
 
         // Deck
-        List<UICard> deckCards = view.getDeckAndWasteCards();
+        List<UICard> deckCards = view.getTableCards();
         assertEquals(3, deckCards.size(), "deck visible card count");
         for (int i = 0; i < deckCards.size(); i++) {
             assertEquals(CardLocation.DECK, deckCards.get(i).getLocation());
@@ -289,7 +337,7 @@ class GameViewTest {
 
     private static void assertAllUICardsUnique(ShitheadGame game, GameView view) {
         IdentityHashMap<UICard, String> seen = new IdentityHashMap<>();
-        List<UICard> allCards = new ArrayList<>(view.getDeckAndWasteCards());
+        List<UICard> allCards = new ArrayList<>(view.getTableCards());
         for (Player player : game.getPlayers()) {
             PlayerHand hand = view.getPlayerHand(player.getName());
             if (hand != null) {
@@ -305,6 +353,7 @@ class GameViewTest {
     }
 
     private static boolean anyCardMoving(ShitheadGame game, GameView view) {
+        if (view.getTableCards().stream().anyMatch(UICard::moving)) return true;
         for (Player player : game.getPlayers()) {
             PlayerHand hand = view.getPlayerHand(player.getName());
             if (hand == null) continue;

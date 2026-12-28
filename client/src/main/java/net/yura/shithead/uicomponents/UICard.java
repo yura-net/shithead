@@ -127,6 +127,10 @@ public class UICard {
         this.location = location;
     }
 
+    public boolean isFaceUp() {
+        return faceUp;
+    }
+
     public void setFaceUp(boolean faceUp) {
         this.faceUp = faceUp;
     }
