@@ -32,7 +32,7 @@ public class GameUI implements ActionListener, GameViewListener {
     private final Menu menu;
 
     private final CommandParser commandParser = new CommandParser();
-    ActionListener gameCommandListener;
+    ActionListener uiActionListener;
     ActionListener closeActionListener;
 
     // game properties
@@ -93,28 +93,28 @@ public class GameUI implements ActionListener, GameViewListener {
 
     @Override
     public void swapCards(Card card1, Card card2) {
-        gameCommandListener.actionPerformed("swap " + CommandParser.encodePlayerName(playerUsername) +" " + card1 + " " + card2);
+        uiActionListener.actionPerformed("swap " + CommandParser.encodePlayerName(playerUsername) +" " + card1 + " " + card2);
     }
 
     @Override
     public void playVisibleCard(boolean hand, List<Card> cards) {
-        gameCommandListener.actionPerformed("play " + (hand ? "hand " : "up ") + cards.stream().map(Object::toString).collect(Collectors.joining(" ")));
+        uiActionListener.actionPerformed("play " + (hand ? "hand " : "up ") + cards.stream().map(Object::toString).collect(Collectors.joining(" ")));
         updateButton();
     }
 
     @Override
     public void pickUpWaste() {
-        gameCommandListener.actionPerformed("pickup");
+        uiActionListener.actionPerformed("pickup");
     }
 
     @Override
     public void playDeck() {
-        gameCommandListener.actionPerformed("play deck");
+        uiActionListener.actionPerformed("play deck");
     }
 
     @Override
     public void playDowncard() {
-        gameCommandListener.actionPerformed("play down 0");
+        uiActionListener.actionPerformed("play down 0");
     }
 
     @Override
@@ -128,7 +128,7 @@ public class GameUI implements ActionListener, GameViewListener {
         else if ("play".equals(actionCommand)) {
             if (game.isRearranging()) {
                 gameView.clearSelectedCards(); // just in case we left anything selected
-                gameCommandListener.actionPerformed("ready " + CommandParser.encodePlayerName(playerUsername));
+                uiActionListener.actionPerformed("ready " + CommandParser.encodePlayerName(playerUsername));
             }
             else {
                 List<Card> cards = gameView.getSelectedCards();

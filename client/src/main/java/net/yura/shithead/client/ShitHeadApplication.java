@@ -278,7 +278,7 @@ public class ShitHeadApplication extends Application implements ActionListener {
         this.singlePlayerGame = game;
 
         GameUI gameUI = new GameUI(properties, singlePlayerGame);
-        gameUI.gameCommandListener = new ActionListener() {
+        gameUI.uiActionListener = new ActionListener() {
             @Override
             public void actionPerformed(String uiAction) {
                 gameUI.executeMutationCommand(CommandParser.getMutationCommand(singlePlayerGame, uiAction));
