@@ -14,7 +14,9 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -37,6 +39,10 @@ public class GameView extends Panel {
      */
     private final List<UICard> tableUICards = new CopyOnWriteArrayList<UICard>();
     private final Map<Player, PlayerHand> playerHands = new ConcurrentHashMap<Player, PlayerHand>();
+    /**
+     * moves can come from any thread, but only the layout can change the UICards, so this is what it needs to do first
+     */
+    private final Queue<Runnable> playedCards = new ConcurrentLinkedQueue<>();
 
     private final int padding = XULLoader.adjustSizeToDensity(2);
     private static final Font bigFont = new Font(javax.microedition.lcdui.Font.FACE_PROPORTIONAL, javax.microedition.lcdui.Font.STYLE_PLAIN, javax.microedition.lcdui.Font.SIZE_LARGE);
@@ -75,12 +81,18 @@ public class GameView extends Panel {
     }
 
     /**
-     * Turn this card face up where it is and mark it as WASTE, so everyone can see it when the next layout moves it to the waste pile,
-     * or to where the waste pile went if this card burned it or could not be played.
-     * This can get called from any thread, and needs to be called BEFORE the card is played in the game.
+     * tell the next layout which card was played and where from, this can get called from any thread
      */
-    public void showPlayedCard(CardLocation location, Card card) {
-        Stream<UICard> playerCards = playerHands.values().stream().filter(h -> h.player == game.getCurrentPlayer()).flatMap(h -> h.getUiCards().stream());
+    public void showPlayedCard(Player player, CardLocation location, Card card) {
+        playedCards.add(() -> markAsPlayed(player, location, card));
+    }
+
+    /**
+     * Turn this card face up where it is and mark it as WASTE, so everyone can see it when the layout moves it to the waste pile,
+     * or to where the waste pile went if this card burned it or could not be played.
+     */
+    private void markAsPlayed(Player player, CardLocation location, Card card) {
+        Stream<UICard> playerCards = playerHands.values().stream().filter(h -> h.player == player).flatMap(h -> h.getUiCards().stream());
         List<UICard> cards = Stream.concat(tableUICards.stream(), playerCards).filter(c -> c.getLocation() == location).collect(Collectors.toList());
         // if we do not know which card it is, then any unknown one will do
         // always use the last one, as that is the top of the deck
@@ -193,6 +205,9 @@ public class GameView extends Panel {
      * 4) the cards that are left have burned the waste pile, move them onto it, they leave the screen in a later layout, see animate()
      */
     private void layoutCards() {
+        while (!playedCards.isEmpty()) {
+            playedCards.remove().run();
+        }
 
         List<Player> players = game.getPlayers();
         int localPlayerIndex = -1;

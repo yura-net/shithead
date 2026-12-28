@@ -179,13 +179,14 @@ public class GameUI implements ActionListener, GameViewListener {
      * @param mutationCommand see {@link CommandParser#getMutationCommand(ShitheadGame, String)}
      */
     public void executeMutationCommand(String mutationCommand) {
+        Player player = game.getCurrentPlayer();
+        commandParser.execute(game, mutationCommand);
         // any cards after "pickup" are drawn from the deck, and stay hidden
         String[] tokens = mutationCommand.split(" pickup ")[0].split(" ");
         if ("play".equals(tokens[0])) {
             CardLocation location = CardLocation.valueOf(tokens[1].toUpperCase());
-            Arrays.stream(tokens).skip(2).forEach(t -> gameView.showPlayedCard(location, Card.valueOf(t)));
+            Arrays.stream(tokens).skip(2).forEach(t -> gameView.showPlayedCard(player, location, Card.valueOf(t)));
         }
-        commandParser.execute(game, mutationCommand);
         updateButton();
         gameView.revalidate();
         gameView.repaint();

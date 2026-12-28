@@ -230,6 +230,9 @@ public class UICard {
     }
 
     public void setCard(Card card) {
+        if (this.card != null) {
+            throw new IllegalStateException("already has card " + this.card);
+        }
         this.card = card;
     }
 
