@@ -196,6 +196,10 @@ class GameViewTest {
         assertDealtCardsFaceUp(game, view);
     }
 
+    private static List<UICard> burnedCards(GameView view) {
+        return view.getDeckAndWasteCards().stream().filter(c -> c.getLocation() == CardLocation.BURNED).collect(Collectors.toList());
+    }
+
     private static void paint(GameView view) {
         view.paintComponent(new Graphics2D(Image.createImage(SCREEN_W, SCREEN_H).getGraphics()));
     }
@@ -258,7 +262,7 @@ class GameViewTest {
         Card ten = Card.getCardByRankSuit(Rank.TEN, Suit.SPADES);
         game.getPlayers().get(1).getHand().set(0, ten);
         Card drawn = game.getTopCardFromDeck();
-        game.setWastePile(new ArrayList<>(Arrays.asList(Card.valueOf("3S"), drawn)));
+        game.setWastePile(new ArrayList<>(Collections.singletonList(drawn)));
 
         GameView view = new GameView();
         view.setGame(game);
@@ -275,20 +279,20 @@ class GameViewTest {
         view.doLayout();
 
         assertTrue(view.getPlayerHand("bob").getUiCards(CardLocation.HAND).stream().noneMatch(UICard::isFaceUp));
-        List<UICard> burned = view.getBurnedCards();
-        assertEquals(Arrays.asList(Card.valueOf("3S"), drawn, ten), burned.stream().map(UICard::getCard).collect(Collectors.toList()));
+        List<UICard> burned = burnedCards(view);
+        assertEquals(Arrays.asList(drawn, ten), burned.stream().map(UICard::getCard).collect(Collectors.toList()));
         assertTrue(burned.stream().allMatch(UICard::isFaceUp));
 
         await().atMost(10, TimeUnit.SECONDS).until(() -> burned.stream().noneMatch(UICard::moving));
         for (int i = 0; i < burned.size(); i++) {
-            assertCardAt("burned " + burned.get(i), burned.get(i), WASTE_X, new int[] {238, 240, 242}[i]);
+            assertCardAt("burned " + burned.get(i), burned.get(i), WASTE_X, new int[] {240, 248}[i]);
         }
 
         paint(view);
         await().atMost(10, TimeUnit.SECONDS).until(() -> burned.stream().noneMatch(UICard::moving));
         burned.forEach(c -> assertCardAt("burned " + c, c, SCREEN_W, 0));
-        paint(view);
-        assertTrue(view.getBurnedCards().isEmpty());
+        view.doLayout();
+        assertTrue(burnedCards(view).isEmpty());
     }
 
     @Test

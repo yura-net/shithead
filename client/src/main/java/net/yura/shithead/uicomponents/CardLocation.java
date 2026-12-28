@@ -5,5 +5,9 @@ public enum CardLocation {
     UP_CARDS,
     DOWN_CARDS,
     DECK,
-    WASTE
+    WASTE,
+    /**
+     * on the way from the waste pile to off the screen
+     */
+    BURNED
 }
