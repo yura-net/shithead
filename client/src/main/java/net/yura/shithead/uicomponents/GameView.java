@@ -81,29 +81,32 @@ public class GameView extends Panel {
     }
 
     /**
-     * tell the next layout which card was played and where from, this can get called from any thread
+     * tell the next layout which cards were played and where from, this can get called from any thread
      */
-    public void showPlayedCard(Player player, CardLocation location, Card card) {
-        playedCards.add(() -> markAsPlayed(player, location, card));
+    public void showPlayedCards(Player player, CardLocation location, List<Card> cards) {
+        playedCards.add(() -> markAsPlayed(player, location, cards));
     }
 
     /**
-     * Turn this card face up where it is and mark it as WASTE, so everyone can see it when the layout moves it to the waste pile,
-     * or to where the waste pile went if this card burned it or could not be played.
+     * Turn these cards face up where they are and mark them as WASTE, so everyone can see them when the layout moves them to the waste pile,
+     * or to where the waste pile went if they burned it or could not be played.
      */
-    private void markAsPlayed(Player player, CardLocation location, Card card) {
+    private void markAsPlayed(Player player, CardLocation location, List<Card> cards) {
         Stream<UICard> playerCards = playerHands.values().stream().filter(h -> h.player == player).flatMap(h -> h.getUiCards().stream());
-        // if we do not know which card it is, then any unknown one will do
-        List<UICard> cards = Stream.concat(tableUICards.stream(), playerCards)
-                .filter(c -> c.getLocation() == location && (c.getCard() == card || c.getCard() == null)).collect(Collectors.toList());
-        // the last one is the top of the deck
-        UICard uiCard = cards.stream().filter(c -> c.getCard() == card).findFirst().orElseGet(() -> cards.isEmpty() ? null : cards.get(cards.size() - 1));
-        if (uiCard != null) {
-            if (uiCard.getCard() == null) {
-                uiCard.setCard(card);
+        List<UICard> uiCards = Stream.concat(tableUICards.stream(), playerCards).collect(Collectors.toList());
+        for (Card card : cards) {
+            // if we do not know which card it is, then any unknown one will do
+            List<UICard> matching = uiCards.stream()
+                    .filter(c -> c.getLocation() == location && (c.getCard() == card || c.getCard() == null)).collect(Collectors.toList());
+            // the last one is the top of the deck
+            UICard uiCard = matching.stream().filter(c -> c.getCard() == card).findFirst().orElseGet(() -> matching.isEmpty() ? null : matching.get(matching.size() - 1));
+            if (uiCard != null) {
+                if (uiCard.getCard() == null) {
+                    uiCard.setCard(card);
+                }
+                uiCard.setFaceUp(true);
+                uiCard.setLocation(CardLocation.WASTE);
             }
-            uiCard.setFaceUp(true);
-            uiCard.setLocation(CardLocation.WASTE);
         }
     }
 
@@ -231,7 +234,7 @@ public class GameView extends Panel {
         List<UICard> oldPile = tableUICards.stream().filter(c -> c.getLocation() == CardLocation.WASTE && c.getX() == wasteX).collect(Collectors.toList());
         // if a player has more cards then the waste pile was picked up, otherwise any cards missing from it were burned
         boolean pickedUp = !playerHands.isEmpty() && players.stream().anyMatch(p -> p.getNoCards() > playerHands.get(p).getUiCards().size());
-        // take the cards that were just played out of the hands, see showPlayedCard()
+        // take the cards that were just played out of the hands, see showPlayedCards()
         for (PlayerHand hand : playerHands.values()) {
             tableUICards.addAll(hand.getUiCards(CardLocation.WASTE));
             hand.setCards(hand.getUiCards().stream().filter(c -> c.getLocation() != CardLocation.WASTE).collect(Collectors.toList()));

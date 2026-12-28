@@ -184,9 +184,11 @@ public class GameUI implements ActionListener, GameViewListener {
         String[] tokens = mutationCommand.split(" ");
         if ("play".equals(tokens[0])) {
             CardLocation location = CardLocation.valueOf(tokens[1].toUpperCase());
+            List<Card> cards = new ArrayList<>();
             for (int i = 2; i < tokens.length && !"pickup".equals(tokens[i]); i++) {
-                gameView.showPlayedCard(player, location, Card.valueOf(tokens[i]));
+                cards.add(Card.valueOf(tokens[i]));
             }
+            gameView.showPlayedCards(player, location, cards);
         }
 
         updateButton();
