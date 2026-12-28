@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -174,6 +175,45 @@ class GameViewTest {
             UICard uiCard = waste.stream().filter(c -> card.equals(c.getCard())).findFirst().orElseThrow(() -> new AssertionError("no UICard for " + card));
             assertCardAt("waste[" + i + "] " + card, uiCard, WASTE_X, expectedYs[i]);
         }
+    }
+
+    /**
+     * the waste pile is public, so cards another player picks up are only hidden once they arrive in their hand
+     */
+    @Test
+    void testPickedUpWasteCardsAreFaceUpUntilTheyArrive() throws Exception {
+        ShitheadGame game = newGame(1);
+        game.getPlayers().forEach(game::playerReady);
+        game.setCurrentPlayer(1); // bob
+        List<Card> waste = Arrays.asList(game.getDeck().dealCard(), game.getDeck().dealCard());
+        game.setWastePile(new ArrayList<>(waste));
+
+        GameView view = new GameView();
+        view.setGame(game);
+        view.setMyUsername("alice");
+        view.setSize(SCREEN_W, SCREEN_H);
+        Animation.FPS = 1000;
+        view.doLayout();
+        await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view) && view.getDeckAndWasteCards().stream().noneMatch(UICard::moving));
+
+        Animation.FPS = 10; // slow enough to check the cards while they are still moving
+        game.pickUpWastePile();
+        view.doLayout();
+
+        List<UICard> hand = view.getPlayerHand("bob").getUiCards(CardLocation.HAND);
+        List<UICard> pickedUp = hand.stream().filter(c -> waste.contains(c.getCard())).collect(Collectors.toList());
+        assertEquals(2, pickedUp.size());
+        for (UICard card : hand) {
+            assertEquals(pickedUp.contains(card), card.isFaceUp(), "moving " + card);
+        }
+
+        Animation.FPS = 1000;
+        await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
+        assertTrue(hand.stream().noneMatch(UICard::isFaceUp), "cards in the hand of another player are hidden");
+
+        // moving around within the hand does not show the card again
+        pickedUp.get(0).setPosition(0, 0);
+        assertFalse(pickedUp.get(0).isFaceUp());
     }
 
     @Test
