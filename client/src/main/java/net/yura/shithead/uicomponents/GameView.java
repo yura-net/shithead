@@ -12,9 +12,10 @@ import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
@@ -30,11 +31,12 @@ public class GameView extends Panel {
     private String myUsername;
     private String title;
     private Properties resBundle;
+    // these 2 collections are changed by the layout while animate() is looping over them on another thread
     /**
      * cards that do not belong to a player: the deck, the waste pile and burned cards that are leaving the screen
      */
-    private final List<UICard> tableUICards = new ArrayList<UICard>();
-    private final Map<Player, PlayerHand> playerHands = new HashMap<Player, PlayerHand>();
+    private final List<UICard> tableUICards = new CopyOnWriteArrayList<UICard>();
+    private final Map<Player, PlayerHand> playerHands = new ConcurrentHashMap<Player, PlayerHand>();
 
     private final int padding = XULLoader.adjustSizeToDensity(2);
     private static final Font bigFont = new Font(javax.microedition.lcdui.Font.FACE_PROPORTIONAL, javax.microedition.lcdui.Font.STYLE_PLAIN, javax.microedition.lcdui.Font.SIZE_LARGE);
@@ -77,7 +79,9 @@ public class GameView extends Panel {
     }
 
     public PlayerHand getPlayerHand(String username) {
-        return playerHands.get(game.getPlayer(username));
+        Player player = game.getPlayer(username);
+        // the player may have finished, and this map does not allow null
+        return player == null ? null : playerHands.get(player);
     }
 
     public List<Card> getSelectedCards() {
@@ -105,6 +109,8 @@ public class GameView extends Panel {
     @Override
     public void paintComponent(Graphics2D g) {
         super.paintComponent(g);
+        // if the animation has stopped, e.g. the app was in the background, this will carry on moving any cards that have not arrived
+        Animation.registerAnimated(this);
         for (PlayerHand hand : playerHands.values()) {
             hand.paint(g, this);
         }
@@ -535,8 +541,7 @@ public class GameView extends Panel {
     public void animate() {
         boolean more = false;
         boolean burned = false;
-        for (int i = tableUICards.size() - 1; i >= 0; i--) {
-            UICard uiCard = tableUICards.get(i);
+        for (UICard uiCard : tableUICards) {
             if (uiCard.animate()) {
                 more = true;
             }

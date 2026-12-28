@@ -6,8 +6,11 @@ import net.yura.cardsengine.Rank;
 import net.yura.cardsengine.Suit;
 import net.yura.mobile.gui.Animation;
 import net.yura.mobile.gui.DesktopPane;
+import net.yura.mobile.gui.Graphics2D;
 import net.yura.shithead.client.HeadlessRunner;
 import net.yura.shithead.client.ShitHeadApplication;
+import net.yura.shithead.common.AutoPlay;
+import net.yura.shithead.common.CommandParser;
 import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import org.junit.jupiter.api.BeforeAll;
@@ -23,6 +26,7 @@ import java.util.Objects;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import javax.microedition.lcdui.Image;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -222,6 +226,54 @@ class GameViewTest {
         burned.forEach(c -> assertCardAt("burned " + c, c, SCREEN_W, 0));
         view.doLayout();
         assertTrue(burnedCards(view).isEmpty());
+    }
+
+    /**
+     * nothing is painted or laid out while the app is in the background, but the other players can still make many moves
+     */
+    @Test
+    void testManyMovesAndRotateBeforeNextLayout() throws Exception {
+        ShitheadGame game = newGame(2);
+        GameView view = new GameView();
+        view.setGame(game);
+        view.setMyUsername("alice");
+        Animation.FPS = 1000;
+        view.setSize(SCREEN_W, SCREEN_H);
+        view.doLayout();
+
+        game.getPlayers().forEach(game::playerReady);
+        CommandParser parser = new CommandParser();
+        for (int i = 0; i < 50; i++) {
+            parser.parse(game, AutoPlay.getValidGameCommand(game));
+        }
+        view.setSize(SCREEN_H, SCREEN_W);
+
+        await().atMost(10, TimeUnit.SECONDS).until(() -> {
+            view.doLayout();
+            return !anyCardMoving(game, view) && burnedCards(view).isEmpty();
+        });
+        for (Player player : game.getPlayers()) {
+            assertEquals(player.getHand(), view.getPlayerHand(player.getName()).getUiCards(CardLocation.HAND).stream().map(UICard::getCard).collect(Collectors.toList()));
+        }
+        assertAllUICardsUnique(game, view);
+    }
+
+    /**
+     * the animation stops if the app is frozen for more than a second, painting needs to start it again
+     */
+    @Test
+    void testPaintCarriesOnStoppedAnimation() {
+        ShitheadGame game = newGame(1);
+        GameView view = new GameView();
+        view.setGame(game);
+        view.setMyUsername("alice");
+        view.setSize(SCREEN_W, SCREEN_H);
+        view.doLayout();
+        Animation.deregisterAnimated(view);
+        assertTrue(anyCardMoving(game, view));
+
+        view.paintComponent(new Graphics2D(Image.createImage(SCREEN_W, SCREEN_H).getGraphics()));
+        await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
     }
 
     @Test
