@@ -231,7 +231,7 @@ class GameViewTest {
         view.setSize(SCREEN_W, SCREEN_H);
         Animation.FPS = 1000;
         view.doLayout();
-        await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view) && view.getDeckAndWasteCards().stream().noneMatch(UICard::moving));
+        await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
 
         game.pickUpWastePile();
         view.doLayout();
@@ -271,7 +271,6 @@ class GameViewTest {
         view.setSize(SCREEN_W, SCREEN_H);
         view.doLayout();
         await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
-        paint(view);
 
         assertTrue(game.playCards(Collections.singletonList(ten)));
         assertTrue(game.getWastePile().isEmpty());
@@ -424,6 +423,7 @@ class GameViewTest {
     }
 
     private static boolean anyCardMoving(ShitheadGame game, GameView view) {
+        if (view.getDeckAndWasteCards().stream().anyMatch(UICard::moving)) return true;
         for (Player player : game.getPlayers()) {
             PlayerHand hand = view.getPlayerHand(player.getName());
             if (hand == null) continue;
