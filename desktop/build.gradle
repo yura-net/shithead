@@ -28,9 +28,7 @@ dependencies {
     testImplementation 'com.github.romankh3:image-comparison:4.4.0'
     testImplementation 'org.awaitility:awaitility:4.3.0'
     // to test the online client with a real server
-    testImplementation project(':server').sourceSets.main.output
-    testImplementation project(':server').sourceSets.test.output
-    testImplementation "net.yura:lobby-server:$lobbyServerVersion"
+    testImplementation project(':server').sourceSets.test.runtimeClasspath
 }
 
 jar {
