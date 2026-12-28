@@ -18,7 +18,6 @@ import net.yura.shithead.uicomponents.GameViewListener;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -180,12 +179,16 @@ public class GameUI implements ActionListener, GameViewListener {
     public void executeMutationCommand(String mutationCommand) {
         Player player = game.getCurrentPlayer();
         commandParser.execute(game, mutationCommand);
-        // any cards after "pickup" are drawn from the deck, and stay hidden
-        String[] tokens = mutationCommand.split(" pickup ")[0].split(" ");
+
+        // e.g. "play hand 9D 9H pickup 4C", the cards after "pickup" are drawn from the deck, and stay hidden
+        String[] tokens = mutationCommand.split(" ");
         if ("play".equals(tokens[0])) {
             CardLocation location = CardLocation.valueOf(tokens[1].toUpperCase());
-            Arrays.stream(tokens).skip(2).forEach(t -> gameView.showPlayedCard(player, location, Card.valueOf(t)));
+            for (int i = 2; i < tokens.length && !"pickup".equals(tokens[i]); i++) {
+                gameView.showPlayedCard(player, location, Card.valueOf(tokens[i]));
+            }
         }
+
         updateButton();
         gameView.revalidate();
         gameView.repaint();
