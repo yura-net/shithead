@@ -145,21 +145,12 @@ public class GameView extends Panel {
         // the deck is first, so it does not cover any cards that are leaving it
         paintTableCards(g, true);
         List<Player> players = game.getPlayers();
-        PlayerHand myHand = null;
-        for (int i = 0; i < players.size(); i++) {
-            PlayerHand hand = playerHands.get(players.get(i));
-            if (hand != null) { // it is created by the layout
-                if (hand.isLocalPlayer) {
-                    myHand = hand;
-                }
-                else {
-                    hand.paint(g, this);
-                }
-            }
-        }
-        // my hand is last, so it is never covered by the cards of other players
-        if (myHand != null) {
-            myHand.paint(g, this);
+        int numPlayers = players.size();
+        int firstIndex = Math.max(getMyIndex(players), 0);
+        // the layout goes clockwise from me, so go backwards to paint anti-clockwise
+        // this ends with my hand, so it is never covered by the cards of other players
+        for (int i = 1; i <= numPlayers; i++) {
+            playerHands.get(players.get((firstIndex - i + numPlayers) % numPlayers)).paint(g, this);
         }
         paintTableCards(g, false);
 
@@ -183,6 +174,18 @@ public class GameView extends Panel {
         //int w = getRadiusX() * 2;
         //int h = getRadiusY() * 2;
         //g.drawArc((getWidth() - w) / 2, (getHeight() - h) / 2,w,h,0,360);
+    }
+
+    /**
+     * @return -1 if I am not one of the players
+     */
+    private int getMyIndex(List<Player> players) {
+        for (int i = 0; i < players.size(); i++) {
+            if (players.get(i).getName().equals(myUsername)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private void paintTableCards(Graphics2D g, boolean deck) {
@@ -234,15 +237,7 @@ public class GameView extends Panel {
         }
 
         List<Player> players = game.getPlayers();
-        int localPlayerIndex = -1;
-        if (myUsername != null) {
-            for (int i = 0; i < players.size(); i++) {
-                if (myUsername.equals(players.get(i).getName())) {
-                    localPlayerIndex = i;
-                    break;
-                }
-            }
-        }
+        int localPlayerIndex = getMyIndex(players);
 
         // do not use removeIf, CopyOnWriteArrayList does not support it on iOS, on Android 7.1 and older,
         // or on any Android version when minSdkVersion is less than 24, as desugaring replaces it with the default method
