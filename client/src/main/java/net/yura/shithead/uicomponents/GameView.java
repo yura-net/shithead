@@ -113,7 +113,7 @@ public class GameView extends Panel {
     }
 
     public PlayerHand getPlayerHand(String username) {
-        return getPlayerHand(game.getPlayer(username));
+        return playerHands.stream().filter(h -> h.player.getName().equals(username)).findFirst().orElse(null);
     }
 
     private PlayerHand getPlayerHand(Player player) {
