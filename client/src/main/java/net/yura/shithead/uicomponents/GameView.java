@@ -36,7 +36,7 @@ public class GameView extends Panel {
      */
     private final List<UICard> tableUICards = new CopyOnWriteArrayList<UICard>();
     /**
-     * in the order they are painted: anti-clockwise, ending with mine, so it is never covered by the cards of other players
+     * in the order they are painted: in reverse player order, but with mine last, so it is never covered by the cards of other players
      */
     private final List<PlayerHand> playerHands = new CopyOnWriteArrayList<PlayerHand>();
     /**
@@ -140,13 +140,13 @@ public class GameView extends Panel {
     @Override
     public void paintComponent(Graphics2D g) {
         super.paintComponent(g);
-        // this runs on every frame of the animation, so avoid creating any objects, even an iterator
         // the deck is first, so it does not cover any cards that are leaving it
-        paintTableCards(g, true);
+        tableUICards.stream().filter(c -> c.getLocation() == CardLocation.DECK).forEach(c -> c.paint(g, this, game));
+        // not a for-each, as that creates a new iterator on every paint
         for (int i = 0; i < playerHands.size(); i++) {
             playerHands.get(i).paint(g, this);
         }
-        paintTableCards(g, false);
+        tableUICards.stream().filter(c -> c.getLocation() != CardLocation.DECK).forEach(c -> c.paint(g, this, game));
 
         if (game.isFinished()) {
             if (game.getPlayer(myUsername) != null) {
@@ -168,15 +168,6 @@ public class GameView extends Panel {
         //int w = getRadiusX() * 2;
         //int h = getRadiusY() * 2;
         //g.drawArc((getWidth() - w) / 2, (getHeight() - h) / 2,w,h,0,360);
-    }
-
-    private void paintTableCards(Graphics2D g, boolean deck) {
-        for (int i = 0; i < tableUICards.size(); i++) {
-            UICard uiCard = tableUICards.get(i);
-            if (deck == (uiCard.getLocation() == CardLocation.DECK)) {
-                uiCard.paint(g, this, game);
-            }
-        }
     }
 
     private void paintLoserBanner(Graphics2D g) {
@@ -218,8 +209,7 @@ public class GameView extends Panel {
             played.run();
         }
 
-        // use a copy, as a player can finish on another thread during the layout, and that removes them from the list of the game
-        List<Player> players = new ArrayList<>(game.getPlayers());
+        List<Player> players = game.getPlayers();
         int localPlayerIndex = -1;
         if (myUsername != null) {
             for (int i = 0; i < players.size(); i++) {
@@ -264,11 +254,10 @@ public class GameView extends Panel {
 
         double spaceForOthers = 1.6 * Math.PI; // (288 deg)
 
-        // layoutPlayer() adds the hands to playerHands in the order it is called, and that is the order they are painted in,
-        // so go anti-clockwise, ending with the current player at playerPosition 0
-        for (int playerPosition = numSlots - 1; playerPosition >= numSlots - players.size(); playerPosition--) { // zero is very bottom
-            int i = (localPlayerIndex + playerPosition) % numSlots;
+        for (int i = 0; i < players.size(); i++) {
             Player player = players.get(i);
+            // makes sure this player is always at playerPosition 0, goes from 0 to players.size()-1
+            int playerPosition = (i - localPlayerIndex + numSlots) % numSlots; // zero is very bottom
             // 360 deg is 2 * PI, ZERO DEGREES POINTS TO THE RIGHT!!!
             double angle = Math.PI/2 + ((Math.PI*2)-spaceForOthers)/2 + (spaceForOthers / numSlots * playerPosition);
             // WARNING! this calculation sends an incorrect value for position 0, but it is ignored by the method
@@ -422,10 +411,10 @@ public class GameView extends Panel {
 
         PlayerHand hand = playerHands.stream().filter(h -> h.player == player).findFirst()
                 .orElseGet(() -> new PlayerHand(game, player, gameCommandListener));
-        // every hand is moved to the end in turn, so playerHands ends up in the order this method is called
-        // that order can change, as setMyUsername() can get called after the first layout
+        // every hand is placed again on every layout, as setMyUsername() can get called after the first one
+        // mine goes to the end and the others to the front, see playerHands
         playerHands.remove(hand);
-        playerHands.add(hand);
+        playerHands.add(isLocalPlayer ? playerHands.size() : 0, hand);
         // this can get updated if the player resigns
         hand.isLocalPlayer = isLocalPlayer;
         hand.setWaitingForInput(game.isRearranging() ? !game.getPlayersReady().contains(player) : game.getCurrentPlayer() == player);

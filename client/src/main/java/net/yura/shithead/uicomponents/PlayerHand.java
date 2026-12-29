@@ -153,13 +153,20 @@ public class PlayerHand {
         g.setFont(font);
         drawOutline(g, 0xFFFFFFFF, 0xFF000000, player.getName(), x -g.getFont().getWidth(player.getName()) / 2, labelY - g.getFont().getHeight());
 
-        int rowStart = 0;
-        for (int i = 0; i < uiCards.size(); i++) {
-            UICard card = uiCards.get(i);
-            if (card.getY() != uiCards.get(rowStart).getY()) {
+        int currentY = 0;
+        List<UICard> selected = new ArrayList<>();
+
+        for (UICard card : uiCards) {
+
+            int cardY = card.getY();
+            if (cardY != currentY) {
                 // we are done for this row, paint all selected cards now before moving onto next row
-                drawSelectedOutline(g, c, rowStart, i);
-                rowStart = i;
+                drawSelectedOutline(g, c, selected);
+                currentY = cardY;
+            }
+
+            if (card.isSelected()) {
+                selected.add(card);
             }
 
             // if the card is currently in the process of moving, do NOT rotate it, let it fly free
@@ -174,17 +181,17 @@ public class PlayerHand {
             }
         }
 
-        drawSelectedOutline(g, c, rowStart, uiCards.size());
+        drawSelectedOutline(g, c, selected);
 
         rotate(g, -angle);
     }
 
-    private void drawSelectedOutline(Graphics2D g, Component c, int start, int end) {
-        for (int i = start; i < end; i++) {
-            if (uiCards.get(i).isSelected()) {
-                uiCards.get(i).paintSelection(g, c);
-            }
+    private void drawSelectedOutline(Graphics2D g, Component c, List<UICard> selected) {
+        for (UICard card : selected) {
+            card.paintSelection(g, c);
         }
+
+        selected.clear();
     }
 
     public static void drawOutline(Graphics2D g, int color, int outlineColor, String text, int x, int y) {
