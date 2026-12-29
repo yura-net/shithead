@@ -219,8 +219,7 @@ public class GameView extends Panel {
             played.run();
         }
 
-        // use a copy, as a player can finish on another thread during the layout, and that removes them from the list of the game
-        List<Player> players = new ArrayList<>(game.getPlayers());
+        List<Player> players = game.getPlayers();
         int localPlayerIndex = -1;
         if (myUsername != null) {
             for (int i = 0; i < players.size(); i++) {
