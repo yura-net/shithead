@@ -227,12 +227,12 @@ class GameViewTest {
 
     @Test
     void testMyLastCardStaysUnderNextPlayersCard() throws Exception {
-        assertMyLastCardStaysUnderNextPlayersCard("9S", true, false);
+        assertMyLastCardStaysUnderNextPlayersCard("9S", "JD", true, false);
     }
 
     @Test
     void testMyLastCardStaysUnderNextPlayersCard_burn() throws Exception {
-        assertMyLastCardStaysUnderNextPlayersCard("XS", true, false);
+        assertMyLastCardStaysUnderNextPlayersCard("XS", "JD", true, false);
     }
 
     /**
@@ -240,12 +240,25 @@ class GameViewTest {
      */
     @Test
     void testMyLastCardStaysUnderNextPlayersCard_sameLayout() throws Exception {
-        assertMyLastCardStaysUnderNextPlayersCard("9S", false, false);
+        assertMyLastCardStaysUnderNextPlayersCard("9S", "JD", false, false);
     }
 
     @Test
     void testMyLastCardStaysUnderNextPlayersCard_burnSameLayout() throws Exception {
-        assertMyLastCardStaysUnderNextPlayersCard("XS", false, false);
+        assertMyLastCardStaysUnderNextPlayersCard("XS", "JD", false, false);
+    }
+
+    /**
+     * with more than 1 deck the next player can play a card identical to mine
+     */
+    @Test
+    void testMyLastCardStaysUnderNextPlayersCard_identical() throws Exception {
+        assertMyLastCardStaysUnderNextPlayersCard("9S", "9S", true, false);
+    }
+
+    @Test
+    void testMyLastCardStaysUnderNextPlayersCard_identicalSameLayout() throws Exception {
+        assertMyLastCardStaysUnderNextPlayersCard("9S", "9S", false, false);
     }
 
     /**
@@ -253,16 +266,16 @@ class GameViewTest {
      */
     @Test
     void testMyLastCardStaysUnderNextPlayersCard_layoutDuringPlay() throws Exception {
-        assertMyLastCardStaysUnderNextPlayersCard("9S", true, true);
+        assertMyLastCardStaysUnderNextPlayersCard("9S", "JD", true, true);
     }
 
     /**
      * alice plays her last card, and while it is still moving to the waste pile bob plays his card
      */
-    private static void assertMyLastCardStaysUnderNextPlayersCard(String myLastCard, boolean layoutBetweenPlays, boolean layoutDuringBobsPlay) throws Exception {
+    private static void assertMyLastCardStaysUnderNextPlayersCard(String myLastCard, String nextCard, boolean layoutBetweenPlays, boolean layoutDuringBobsPlay) throws Exception {
         Card myCard = Card.valueOf(myLastCard);
-        Card bobsCard = Card.valueOf("JD");
-        ShitheadGame game = newGame(1);
+        Card bobsCard = Card.valueOf(nextCard);
+        ShitheadGame game = newGame(2);
         game.getPlayers().forEach(game::playerReady);
         game.setCurrentPlayer(0); // alice
         game.getDeck().getCards().clear();
@@ -282,6 +295,8 @@ class GameViewTest {
         view.setSize(SCREEN_W, SCREEN_H);
         view.doLayout();
         await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
+        UICard myUICard = view.getPlayerHand("alice").getUiCards().get(0);
+        UICard bobsUICard = view.getPlayerHand("bob").getUiCards(CardLocation.HAND).get(0);
 
         assertTrue(game.playCards(Collections.singletonList(myCard)));
         view.showPlayedCards(alice, CardLocation.DOWN, Collections.singletonList(myCard));
@@ -302,8 +317,8 @@ class GameViewTest {
         view.doLayout();
 
         // the table cards are painted in this order, so the last one is on top
-        List<Card> played = view.getTableCards().stream().map(UICard::getCard).filter(c -> c == myCard || c == bobsCard).collect(Collectors.toList());
-        assertEquals(Arrays.asList(myCard, bobsCard), played);
+        List<UICard> played = view.getTableCards().stream().filter(c -> c == myUICard || c == bobsUICard).collect(Collectors.toList());
+        assertEquals(Arrays.asList(myUICard, bobsUICard), played);
     }
 
     @Test
