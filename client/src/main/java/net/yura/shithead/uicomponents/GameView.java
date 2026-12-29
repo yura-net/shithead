@@ -36,7 +36,7 @@ public class GameView extends Panel {
      */
     private final List<UICard> tableUICards = new CopyOnWriteArrayList<UICard>();
     /**
-     * in the order they are painted, mine is last, so it is never covered by the cards of other players
+     * in the order they are painted: anti-clockwise, ending with mine, so it is never covered by the cards of other players
      */
     private final List<PlayerHand> playerHands = new CopyOnWriteArrayList<PlayerHand>();
     /**
@@ -218,7 +218,7 @@ public class GameView extends Panel {
             played.run();
         }
 
-        // a player can leave the game on another thread at any time
+        // use a copy, as a player can finish on another thread during the layout, and that removes them from the list of the game
         List<Player> players = new ArrayList<>(game.getPlayers());
         int localPlayerIndex = -1;
         if (myUsername != null) {
@@ -264,7 +264,8 @@ public class GameView extends Panel {
 
         double spaceForOthers = 1.6 * Math.PI; // (288 deg)
 
-        // go anti-clockwise, ending with the current player at playerPosition 0, as this is the order the hands are painted in
+        // layoutPlayer() adds the hands to playerHands in the order it is called, and that is the order they are painted in,
+        // so go anti-clockwise, ending with the current player at playerPosition 0
         for (int playerPosition = numSlots - 1; playerPosition >= numSlots - players.size(); playerPosition--) { // zero is very bottom
             int i = (localPlayerIndex + playerPosition) % numSlots;
             Player player = players.get(i);
@@ -421,7 +422,8 @@ public class GameView extends Panel {
 
         PlayerHand hand = playerHands.stream().filter(h -> h.player == player).findFirst()
                 .orElseGet(() -> new PlayerHand(game, player, gameCommandListener));
-        // we WANT to remove it and add it to make sure mine is last, as setMyUsername() can get called after the first layout
+        // every hand is moved to the end in turn, so playerHands ends up in the order this method is called
+        // that order can change, as setMyUsername() can get called after the first layout
         playerHands.remove(hand);
         playerHands.add(hand);
         // this can get updated if the player resigns
