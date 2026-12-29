@@ -23,6 +23,7 @@ public class HeadlessRunner {
 
     /**
      * starts the app and waits for the first screen to open
+     * @return the component the app is painted on, resize it to change the screen size
      */
     static Component startTestApp() {
         Component screen = runApplication(ShitHeadApplicationTest.TestApp.class);
