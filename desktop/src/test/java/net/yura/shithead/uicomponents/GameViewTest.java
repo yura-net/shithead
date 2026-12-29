@@ -6,6 +6,7 @@ import net.yura.cardsengine.Rank;
 import net.yura.cardsengine.Suit;
 import net.yura.mobile.gui.Animation;
 import net.yura.mobile.gui.DesktopPane;
+import net.yura.mobile.gui.Graphics2D;
 import net.yura.shithead.client.HeadlessRunner;
 import net.yura.shithead.client.ShitHeadApplication;
 import net.yura.shithead.common.Player;
@@ -23,6 +24,7 @@ import java.util.Objects;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
+import javax.microedition.lcdui.Image;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -222,6 +224,33 @@ class GameViewTest {
         burned.forEach(c -> assertCardAt("burned " + c, c, SCREEN_W, 0));
         view.doLayout();
         assertTrue(burnedCards(view).isEmpty());
+    }
+
+    /**
+     * with a lot of cards my hand can overlap the other players, so it needs to be painted on top of them
+     */
+    @Test
+    void testMyHandIsPaintedAfterOtherPlayers() {
+        ShitheadGame game = newGame(1);
+        GameView view = new GameView();
+        view.setGame(game);
+        view.setSize(SCREEN_W, SCREEN_H);
+        List<String> names = game.getPlayers().stream().map(Player::getName).collect(Collectors.toList());
+        for (String me : names) {
+            view.setMyUsername(me);
+            view.doLayout();
+            List<String> painted = new ArrayList<>();
+            view.paintComponent(new Graphics2D(Image.createImage(SCREEN_W, SCREEN_H).getGraphics()) {
+                @Override
+                public void drawString(String text, int x, int y) {
+                    if (names.contains(text)) {
+                        painted.add(text);
+                    }
+                }
+            });
+            assertEquals(new HashSet<>(names), new HashSet<>(painted));
+            assertEquals(me, painted.get(painted.size() - 1));
+        }
     }
 
     @Test

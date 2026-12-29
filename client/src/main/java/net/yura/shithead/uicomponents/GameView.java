@@ -143,9 +143,9 @@ public class GameView extends Panel {
         super.paintComponent(g);
         // the deck is first, so it does not cover any cards that are leaving it
         tableUICards.stream().filter(c -> c.getLocation() == CardLocation.DECK).forEach(c -> c.paint(g, this, game));
-        for (PlayerHand hand : playerHands.values()) {
-            hand.paint(g, this);
-        }
+        // my cards are last, so they are never covered by the cards of other players
+        playerHands.values().stream().filter(h -> !h.isLocalPlayer).forEach(h -> h.paint(g, this));
+        playerHands.values().stream().filter(h -> h.isLocalPlayer).forEach(h -> h.paint(g, this));
         tableUICards.stream().filter(c -> c.getLocation() != CardLocation.DECK).forEach(c -> c.paint(g, this, game));
 
         if (game.isFinished()) {

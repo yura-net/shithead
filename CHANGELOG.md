@@ -12,6 +12,7 @@
 - fixed: on very large iPhone screen cards look too small
 - fixed: new game screen went off the top and bottom of the screen when the on-screen keyboard opened
 - fixed: some cards played by other players moved from the deck and not from the player
+- fixed: cards of other players could cover your cards when you had a lot of them
 
 ## [1.0.0]
 
