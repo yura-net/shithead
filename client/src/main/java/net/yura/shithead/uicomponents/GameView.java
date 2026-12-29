@@ -141,12 +141,12 @@ public class GameView extends Panel {
     public void paintComponent(Graphics2D g) {
         super.paintComponent(g);
         // the deck is first, so it does not cover any cards that are leaving it
-        tableUICards.stream().filter(c -> c.getLocation() == CardLocation.DECK).forEach(c -> c.paint(g, this, game));
-        // not a for-each, as that creates a new iterator on every paint
+        // this runs on every frame of the animation, so avoid creating objects, even an iterator
+        paintTableCards(g, true);
         for (int i = 0; i < playerHands.size(); i++) {
             playerHands.get(i).paint(g, this);
         }
-        tableUICards.stream().filter(c -> c.getLocation() != CardLocation.DECK).forEach(c -> c.paint(g, this, game));
+        paintTableCards(g, false);
 
         if (game.isFinished()) {
             if (game.getPlayer(myUsername) != null) {
@@ -168,6 +168,15 @@ public class GameView extends Panel {
         //int w = getRadiusX() * 2;
         //int h = getRadiusY() * 2;
         //g.drawArc((getWidth() - w) / 2, (getHeight() - h) / 2,w,h,0,360);
+    }
+
+    private void paintTableCards(Graphics2D g, boolean deck) {
+        for (int i = 0; i < tableUICards.size(); i++) {
+            UICard uiCard = tableUICards.get(i);
+            if (deck == (uiCard.getLocation() == CardLocation.DECK)) {
+                uiCard.paint(g, this, game);
+            }
+        }
     }
 
     private void paintLoserBanner(Graphics2D g) {

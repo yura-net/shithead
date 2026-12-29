@@ -38,14 +38,15 @@ public class CardImageManager {
         }
     }
 
-    private static final Map<String, Icon> cardImages = new HashMap<>();
+    // the key is the card and not its name, so painting a card does not create a new string, null is the back of a card
+    private static final Map<Card, Icon> cardImages = new HashMap<>();
 
     public static Icon getCardImage(Card card) {
         if (card == null) {
             return getCardBackImage();
         }
-        String cardName = getCardName(card);
-        if (!cardImages.containsKey(cardName)) {
+        if (!cardImages.containsKey(card)) {
+            String cardName = getCardName(card);
             GameRenderer.ScaledIcon icon = new GameRenderer.ScaledIcon(cardWidth, cardHeight);
 
             // avoid any system scaling, load images just as bin resources
@@ -62,18 +63,17 @@ public class CardImageManager {
             //    throw new IllegalStateException("invalid icon size for card " + cardName + " " + cardIcon);
             //}
             //icon.setIcon(cardIcon);
-            cardImages.put(cardName, icon);
+            cardImages.put(card, icon);
         }
-        return cardImages.get(cardName);
+        return cardImages.get(card);
     }
 
     public static Icon getCardBackImage() {
-        String cardName = "back";
-        if (!cardImages.containsKey(cardName)) {
+        if (!cardImages.containsKey(null)) {
             Icon icon = new CardBack(cardWidth, cardHeight);
-            cardImages.put(cardName, icon);
+            cardImages.put(null, icon);
         }
-        return cardImages.get(cardName);
+        return cardImages.get(null);
     }
 
     private static String getCardName(Card card) {
