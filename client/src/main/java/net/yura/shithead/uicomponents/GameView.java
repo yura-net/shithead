@@ -220,7 +220,8 @@ public class GameView extends Panel {
             }
         }
 
-        tableUICards.removeIf(c -> c.getLocation() == CardLocation.BURNED && c.getX() >= getWidth());
+        // do not use removeIf, on iOS CopyOnWriteArrayList does not support it
+        tableUICards.removeAll(tableUICards.stream().filter(c -> c.getLocation() == CardLocation.BURNED && c.getX() >= getWidth()).collect(Collectors.toList()));
         // once the card that did the burn has arrived on the waste pile, they all leave the screen together
         List<UICard> burned = tableUICards.stream().filter(c -> c.getLocation() == CardLocation.BURNED).collect(Collectors.toList());
         if (burned.stream().noneMatch(UICard::moving)) {
