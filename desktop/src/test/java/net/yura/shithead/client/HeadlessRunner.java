@@ -1,6 +1,7 @@
 package net.yura.shithead.client;
 
 import net.yura.mobile.gui.Application;
+import net.yura.mobile.gui.DesktopPane;
 import org.me4se.JadFile;
 import org.mockito.Mockito;
 import java.awt.Component;
@@ -15,9 +16,20 @@ import javax.imageio.ImageIO;
 import javax.microedition.midlet.ApplicationManager;
 import javax.swing.JPanel;
 
+import static org.awaitility.Awaitility.await;
 import static org.mockito.ArgumentMatchers.anyInt;
 
 public class HeadlessRunner {
+
+    /**
+     * starts the app and waits for the first screen to open
+     * @return the component the app is painted on, resize it to change the screen size
+     */
+    static Component startTestApp() {
+        Component screen = runApplication(ShitHeadApplicationTest.TestApp.class);
+        await().until(() -> !DesktopPane.getDesktopPane().getAllFrames().isEmpty());
+        return screen;
+    }
 
     public static Component runApplication(Class<? extends Application> appClass) {
 

@@ -38,8 +38,7 @@ class GameUILayoutTest {
 
     @BeforeEach
     void openGame() throws Exception {
-        screen = HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class).getParent();
-        await().until(() -> !DesktopPane.getDesktopPane().getAllFrames().isEmpty());
+        screen = HeadlessRunner.startTestApp();
 
         Deck deck = new Deck(2);
         deck.setRandom(new Random(123));
@@ -227,7 +226,6 @@ class GameUILayoutTest {
 
     private void rotate() {
         screen.setSize(screen.getHeight(), screen.getWidth());
-        screen.doLayout();
     }
 
     /**

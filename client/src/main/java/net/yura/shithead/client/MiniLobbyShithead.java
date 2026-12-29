@@ -40,7 +40,7 @@ public class MiniLobbyShithead implements MiniLobbyGame {
     Properties strings;
 
     protected MiniLobbyClient lobby;
-    private GameUI openGameUI;
+    GameUI openGameUI;
     private Button resignButton;
 
     public MiniLobbyShithead(Properties strings) {
@@ -237,9 +237,12 @@ public class MiniLobbyShithead implements MiniLobbyGame {
 
     @Override
     public void disconnected() {
-        openGameUI.close();
-        openGameUI = null;
-        resignButton = null;
+        // the game may not have loaded yet
+        if (openGameUI != null) {
+            openGameUI.close();
+            openGameUI = null;
+            resignButton = null;
+        }
     }
 
     @Override

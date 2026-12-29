@@ -21,11 +21,9 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Hashtable;
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 import javax.imageio.ImageIO;
 import javax.microedition.lcdui.Image;
 
-import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ShitHeadApplicationTest {
@@ -52,10 +50,7 @@ class ShitHeadApplicationTest {
     @Test
     public void doTest() throws Exception {
 
-        Component comp = HeadlessRunner.runApplication(TestApp.class);
-
-        // wait for frame to be open
-        await().atMost(5, TimeUnit.SECONDS).until(() -> !DesktopPane.getDesktopPane().getAllFrames().isEmpty());
+        Component comp = HeadlessRunner.startTestApp();
         // wait for all
         EventQueue.invokeAndWait(new Thread());
 

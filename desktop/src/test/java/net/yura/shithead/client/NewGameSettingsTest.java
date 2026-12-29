@@ -10,12 +10,8 @@ import net.yura.mobile.gui.components.TextComponent;
 import net.yura.mobile.gui.layout.XULLoader;
 import net.yura.mobile.util.Option;
 import net.yura.mobile.util.Properties;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import java.awt.Component;
-import java.io.File;
 import java.util.Hashtable;
 import java.util.ResourceBundle;
 import java.util.concurrent.TimeUnit;
@@ -25,24 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class NewGameSettingsTest {
+class NewGameSettingsTest extends TempAppConfig {
 
-    @TempDir
-    File tempHome;
-
-    String userHome;
     Component screen;
-
-    @BeforeEach
-    void setUserHome() {
-        userHome = System.getProperty("user.home");
-        System.setProperty("user.home", tempHome.getPath());
-    }
-
-    @AfterEach
-    void restoreUserHome() {
-        System.setProperty("user.home", userHome);
-    }
 
     @Test
     void savedSettingsAreLoadedIntoNextNewGameScreen() throws Exception {
@@ -187,8 +168,7 @@ class NewGameSettingsTest {
     }
 
     private Properties startApplication() {
-        screen = HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
-        await().atMost(5, TimeUnit.SECONDS).until(() -> !DesktopPane.getDesktopPane().getAllFrames().isEmpty());
+        screen = HeadlessRunner.startTestApp();
         return gameText();
     }
 

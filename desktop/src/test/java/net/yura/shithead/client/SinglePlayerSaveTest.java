@@ -9,9 +9,7 @@ import net.yura.shithead.common.ShitheadGame;
 import net.yura.shithead.common.json.SerializerUtil;
 import net.yura.shithead.uicomponents.GameView;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import java.awt.EventQueue;
 import java.io.File;
 
@@ -21,27 +19,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class SinglePlayerSaveTest {
-
-    /**
-     * the app keeps the saved game in the home dir, so without this the test would overwrite your own saved game
-     */
-    @TempDir
-    File tempHome;
-
-    String userHome;
-
-    @BeforeEach
-    void setUserHome() {
-        userHome = System.getProperty("user.home");
-        System.setProperty("user.home", tempHome.getPath());
-    }
+class SinglePlayerSaveTest extends TempAppConfig {
 
     @AfterEach
-    void restoreUserHome() {
-        // stops any AI turns
+    void stopAITurns() {
         ((ShitHeadApplication) Application.getInstance()).singlePlayerGame = null;
-        System.setProperty("user.home", userHome);
     }
 
     @Test
@@ -150,7 +132,7 @@ class SinglePlayerSaveTest {
     }
 
     private static ShitHeadApplication openApp() {
-        HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
+        HeadlessRunner.startTestApp();
         return (ShitHeadApplication) Application.getInstance();
     }
 }
