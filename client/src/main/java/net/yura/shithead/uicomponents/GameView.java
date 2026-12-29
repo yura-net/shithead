@@ -36,10 +36,9 @@ public class GameView extends Panel {
      */
     private final List<UICard> tableUICards = new CopyOnWriteArrayList<UICard>();
     /**
-     * in the order they are painted, anti-clockwise and ending with mine, so it is never covered by the cards of other players
-     * the layout replaces this list and never changes it
+     * in the order they are painted, mine is last, so it is never covered by the cards of other players
      */
-    private volatile List<PlayerHand> playerHands = Collections.emptyList();
+    private final List<PlayerHand> playerHands = new CopyOnWriteArrayList<PlayerHand>();
     /**
      * marks the last cards that were played, see showPlayedCards()
      * moves can come from any thread, but only the layout can change the UICards, so it runs this before anything else
@@ -219,7 +218,8 @@ public class GameView extends Panel {
             played.run();
         }
 
-        List<Player> players = game.getPlayers();
+        // a player can leave the game on another thread at any time
+        List<Player> players = new ArrayList<>(game.getPlayers());
         int localPlayerIndex = -1;
         if (myUsername != null) {
             for (int i = 0; i < players.size(); i++) {
@@ -263,23 +263,20 @@ public class GameView extends Panel {
         int numSlots = players.size() + (localPlayerIndex == -1 ? 1 : 0);
 
         double spaceForOthers = 1.6 * Math.PI; // (288 deg)
-        List<PlayerHand> hands = new ArrayList<>();
 
-        for (int i = 0; i < players.size(); i++) {
+        // go anti-clockwise, ending with the current player at playerPosition 0, as this is the order the hands are painted in
+        for (int playerPosition = numSlots - 1; playerPosition >= numSlots - players.size(); playerPosition--) { // zero is very bottom
+            int i = (localPlayerIndex + playerPosition) % numSlots;
             Player player = players.get(i);
-            // makes sure this player is always at playerPosition 0, goes from 0 to players.size()-1
-            int playerPosition = (i - localPlayerIndex + numSlots) % numSlots; // zero is very bottom
             // 360 deg is 2 * PI, ZERO DEGREES POINTS TO THE RIGHT!!!
             double angle = Math.PI/2 + ((Math.PI*2)-spaceForOthers)/2 + (spaceForOthers / numSlots * playerPosition);
             // WARNING! this calculation sends an incorrect value for position 0, but it is ignored by the method
-            hands.add(layoutPlayer(available, player, angle, i == localPlayerIndex));
+            layoutPlayer(available, player, angle, i == localPlayerIndex);
         }
         // check if any player has got rid of all cards and left the game
-        playerHands.stream().filter(h -> !hands.contains(h)).forEach(h -> available.addAll(h.getUiCards()));
-        // players are laid out clockwise, so reverse them, and then move mine to the end
-        Collections.reverse(hands);
-        Collections.rotate(hands, Math.max(localPlayerIndex, 0));
-        playerHands = hands;
+        List<PlayerHand> finished = playerHands.stream().filter(h -> !players.contains(h.player)).collect(Collectors.toList());
+        finished.forEach(h -> available.addAll(h.getUiCards()));
+        playerHands.removeAll(finished);
 
 
         int centerX = getWidth() / 2;
@@ -288,7 +285,7 @@ public class GameView extends Panel {
         // this is the lowest Y that is allowed for the deck and waste, they should not overlap this point as then they overlap the player
         int lowestY = getHeight();
         if (localPlayerIndex >= 0) {
-            PlayerHand localPlayerhand = hands.get(hands.size() - 1);
+            PlayerHand localPlayerhand = playerHands.get(playerHands.size() - 1);
             lowestY = localPlayerhand.getYCardsStart() - XULLoader.adjustSizeToDensity(20) - padding;
         }
 
@@ -415,7 +412,7 @@ public class GameView extends Panel {
                 height / 2 - XULLoader.adjustSizeToDensity(90));
     }
 
-    private PlayerHand layoutPlayer(List<UICard> available, Player player, double angle, boolean isLocalPlayer) {
+    private void layoutPlayer(List<UICard> available, Player player, double angle, boolean isLocalPlayer) {
         int centerX = width / 2;
         int centerY = height / 2;
         int radiusX = getRadiusX();
@@ -424,6 +421,9 @@ public class GameView extends Panel {
 
         PlayerHand hand = playerHands.stream().filter(h -> h.player == player).findFirst()
                 .orElseGet(() -> new PlayerHand(game, player, gameCommandListener));
+        // we WANT to remove it and add it to make sure mine is last, as setMyUsername() can get called after the first layout
+        playerHands.remove(hand);
+        playerHands.add(hand);
         // this can get updated if the player resigns
         hand.isLocalPlayer = isLocalPlayer;
         hand.setWaitingForInput(game.isRearranging() ? !game.getPlayersReady().contains(player) : game.getCurrentPlayer() == player);
@@ -503,7 +503,6 @@ public class GameView extends Panel {
             hand.layoutHand(upUiCards, PlayerHand.overlap, threeCardsWidth);
             hand.layoutHand(handUiCards, PlayerHand.overlap * 2, threeCardsWidth);
         }
-        return hand;
     }
 
     private UICard getUICard(List<UICard> available, List<UICard> currentHandCardsAtLocation, Card card, CardLocation location, boolean isFaceUp) {
