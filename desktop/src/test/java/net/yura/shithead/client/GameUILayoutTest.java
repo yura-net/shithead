@@ -14,11 +14,19 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.awt.Component;
 import java.awt.EventQueue;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
+import java.util.Iterator;
 import java.util.List;
+import java.util.ListIterator;
 import java.util.Random;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -88,6 +96,78 @@ class GameUILayoutTest {
         await().until(() -> burned.get(0).getX() > wasteX);
         EventQueue.invokeAndWait(this::rotate); // while the burned cards are leaving the screen, which is now wider
         assertCardsInCorrectPlace();
+    }
+
+    @Test
+    void burnedCardsLeaveTheScreenOnAndroidApi24to25AndIOS() throws Exception {
+        Field tableUICards = GameView.class.getDeclaredField("tableUICards");
+        tableUICards.setAccessible(true);
+        EventQueue.invokeAndWait(() -> {
+            try {
+                tableUICards.set(gameView, new AndroidApi24to25AndIOSCopyOnWriteArrayList<>(gameView.getTableCards()));
+            }
+            catch (IllegalAccessException ex) {
+                throw new IllegalStateException(ex);
+            }
+        });
+        game.getPlayers().get(0).getHand().set(0, Card.valueOf("XS"));
+        game.setWastePile(new ArrayList<>(Arrays.asList(Card.valueOf("3S"), Card.valueOf("5H"))));
+        GameUIPlayTest.layoutCards(gameView);
+
+        gameUI.executeMutationCommand(CommandParser.getMutationCommand(game, "play hand XS"));
+        GameUIPlayTest.layoutCards(gameView); // the 10 moves to the waste pile
+        GameUIPlayTest.layoutCards(gameView); // the burned cards leave the screen
+        GameUIPlayTest.layoutCards(gameView); // the burned cards are removed
+        assertTrue(cards(CardLocation.BURNED).isEmpty());
+    }
+
+    /**
+     * This class is missing these methods, so it gets the default ones, that use {@link ListIterator#remove()} and
+     * {@link ListIterator#set(Object)}, which this class does not support:
+     * <ul>
+     * <li>Android API 24 to 25 (7.0 and 7.1): removeIf, this was fixed in API 26 (8.0)</li>
+     * <li>ALL versions of Android when minSdkVersion is less than 24: removeIf, replaceAll and sort,
+     * as desugaring always uses the default methods</li>
+     * <li>iOS (Multi-OS Engine): removeIf, replaceAll and sort</li>
+     * </ul>
+     */
+    private static class AndroidApi24to25AndIOSCopyOnWriteArrayList<E> extends CopyOnWriteArrayList<E> {
+
+        AndroidApi24to25AndIOSCopyOnWriteArrayList(Collection<E> elements) {
+            super(elements);
+        }
+
+        @Override
+        public boolean removeIf(Predicate<? super E> filter) {
+            boolean removed = false;
+            Iterator<E> each = iterator();
+            while (each.hasNext()) {
+                if (filter.test(each.next())) {
+                    each.remove();
+                    removed = true;
+                }
+            }
+            return removed;
+        }
+
+        @Override
+        public void replaceAll(UnaryOperator<E> operator) {
+            ListIterator<E> each = listIterator();
+            while (each.hasNext()) {
+                each.set(operator.apply(each.next()));
+            }
+        }
+
+        @Override
+        public void sort(Comparator<? super E> comparator) {
+            List<E> sorted = new ArrayList<>(this);
+            sorted.sort(comparator);
+            ListIterator<E> each = listIterator();
+            for (E element : sorted) {
+                each.next();
+                each.set(element);
+            }
+        }
     }
 
     @Test
