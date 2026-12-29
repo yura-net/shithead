@@ -7,7 +7,6 @@ import net.yura.lobby.client.LobbyCom;
 import net.yura.lobby.mini.MiniLobbyClient;
 import net.yura.lobby.model.Game;
 import net.yura.lobby.netty.Server;
-import net.yura.mobile.gui.DesktopPane;
 import net.yura.mobile.gui.components.Menu;
 import net.yura.mobile.gui.components.Window;
 import net.yura.mobile.util.RemoteTest;
@@ -16,8 +15,6 @@ import net.yura.shithead.server.TestServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import java.io.File;
 
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -32,15 +29,11 @@ import static org.mockito.Mockito.verify;
 /**
  * tests the online client with a real server, and another player using only a lobby connection
  */
-class MiniLobbyShitheadTest {
+class MiniLobbyShitheadTest extends TempUserHome {
 
     private static final String OPPONENT = "test-guest"; // a user that MemoryDatabase always has
     private static final int GAME_ID = 1; // the first game on a new server
 
-    @TempDir
-    File tempHome;
-
-    private String userHome;
     private Server server;
     private MiniLobbyShithead lobbyGame;
     private MiniLobbyClient lobby;
@@ -48,11 +41,7 @@ class MiniLobbyShitheadTest {
 
     @BeforeEach
     void connectBothPlayers() {
-        userHome = System.getProperty("user.home");
-        System.setProperty("user.home", tempHome.getPath());
-
-        HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
-        await().until(() -> !DesktopPane.getDesktopPane().getAllFrames().isEmpty());
+        HeadlessRunner.startTestApp();
 
         server = TestServer.startTestServer(0);
         lobbyGame = new MiniLobbyShithead(NewGameSettingsTest.gameText());
@@ -71,7 +60,6 @@ class MiniLobbyShitheadTest {
     @AfterEach
     void disconnect() {
         // same order as they are set up, so as much as possible is cleaned up if the setup fails
-        System.setProperty("user.home", userHome);
         server.shutdown();
         lobby.destroy();
         opponent.disconnect();

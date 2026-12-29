@@ -38,8 +38,7 @@ class GameUILayoutTest {
 
     @BeforeEach
     void openGame() throws Exception {
-        screen = HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class).getParent();
-        await().until(() -> !DesktopPane.getDesktopPane().getAllFrames().isEmpty());
+        screen = HeadlessRunner.startTestApp().getParent();
 
         Deck deck = new Deck(2);
         deck.setRandom(new Random(123));

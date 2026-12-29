@@ -15,10 +15,7 @@ import net.yura.shithead.uicomponents.CardImageManager;
 import net.yura.shithead.uicomponents.CardLocation;
 import net.yura.shithead.uicomponents.GameView;
 import net.yura.shithead.uicomponents.UICard;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 import java.awt.EventQueue;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
@@ -37,26 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class GameUIPlayTest {
-
-    /**
-     * the app keeps the last used game settings in the home dir, so without this the test would overwrite your own settings
-     */
-    @TempDir
-    File tempHome;
-
-    String userHome;
-
-    @BeforeEach
-    void setUserHome() {
-        userHome = System.getProperty("user.home");
-        System.setProperty("user.home", tempHome.getPath());
-    }
-
-    @AfterEach
-    void restoreUserHome() {
-        System.setProperty("user.home", userHome);
-    }
+class GameUIPlayTest extends TempUserHome {
 
     /**
      * if this fails, the game at the start, every mutation command and the game at the end are in the failure message
@@ -69,7 +47,7 @@ class GameUIPlayTest {
         gameDir.mkdir();
         Files.write(new File(gameDir, ShitHeadApplication.SINGLE_PLAYER_SETTINGS).toPath(),
                 "{\"goLow\":\"none\",\"invisible\":\"none\",\"reverse\":\"none\"}".getBytes(StandardCharsets.UTF_8));
-        HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
+        HeadlessRunner.startTestApp();
         await().until(() -> RemoteTest.clickText("Single Player"));
         ShitHeadApplication app = (ShitHeadApplication) Application.getInstance();
         app.aiTurnDelay = 0;

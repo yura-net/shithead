@@ -41,8 +41,7 @@ class GameUIActionsTest {
 
     @BeforeEach
     void openGame() {
-        HeadlessRunner.runApplication(ShitHeadApplicationTest.TestApp.class);
-        await().until(() -> !DesktopPane.getDesktopPane().getAllFrames().isEmpty());
+        HeadlessRunner.startTestApp();
 
         game = new ShitheadGame(Arrays.asList(ME, "other"));
         game.getDeck().getCards().clear();
