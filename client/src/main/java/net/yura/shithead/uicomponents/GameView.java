@@ -13,8 +13,6 @@ import net.yura.shithead.common.ShitheadGame;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -37,7 +35,10 @@ public class GameView extends Panel {
      * cards that do not belong to a player: the deck, the waste pile and burned cards that are leaving the screen
      */
     private final List<UICard> tableUICards = new CopyOnWriteArrayList<UICard>();
-    private final Map<Player, PlayerHand> playerHands = new ConcurrentHashMap<Player, PlayerHand>();
+    /**
+     * in the order they are painted: in reverse player order, but with mine last, so it is never covered by the cards of other players
+     */
+    private final List<PlayerHand> playerHands = new CopyOnWriteArrayList<PlayerHand>();
     /**
      * marks the last cards that were played, see showPlayedCards()
      * moves can come from any thread, but only the layout can change the UICards, so it runs this before anything else
@@ -87,7 +88,7 @@ public class GameView extends Panel {
      */
     public void showPlayedCards(Player player, CardLocation location, List<Card> cards) {
         lastPlayed.set(() -> {
-            Stream<UICard> playerCards = playerHands.values().stream().filter(h -> h.player == player).flatMap(h -> h.getUiCards().stream());
+            Stream<UICard> playerCards = playerHands.stream().filter(h -> h.player == player).flatMap(h -> h.getUiCards().stream());
             List<UICard> uiCards = Stream.concat(tableUICards.stream(), playerCards).collect(Collectors.toList());
             for (Card card : cards) {
                 // if we do not know which card it is, then any unknown one will do
@@ -111,9 +112,7 @@ public class GameView extends Panel {
     }
 
     public PlayerHand getPlayerHand(String username) {
-        Player player = game.getPlayer(username);
-        // the player may have finished, and this map does not allow null
-        return player == null ? null : playerHands.get(player);
+        return playerHands.stream().filter(h -> h.player.getName().equals(username)).findFirst().orElse(null);
     }
 
     public List<Card> getSelectedCards() {
@@ -142,10 +141,10 @@ public class GameView extends Panel {
     public void paintComponent(Graphics2D g) {
         super.paintComponent(g);
         // the deck is first, so it does not cover any cards that are leaving it
-        // this runs on every frame of the animation, so avoid creating objects
+        // this runs on every frame of the animation, so avoid creating objects, even an iterator
         paintTableCards(g, true);
-        for (PlayerHand hand : playerHands.values()) {
-            hand.paint(g, this);
+        for (int i = 0; i < playerHands.size(); i++) {
+            playerHands.get(i).paint(g, this);
         }
         paintTableCards(g, false);
 
@@ -242,9 +241,9 @@ public class GameView extends Panel {
         int wasteX = getWidth() / 2 + padding / 2;
         List<UICard> oldPile = tableUICards.stream().filter(c -> c.getLocation() == CardLocation.WASTE && c.getX() == wasteX).collect(Collectors.toList());
         // if a player has more cards then the waste pile was picked up, otherwise any cards missing from it were burned
-        boolean pickedUp = playerHands.values().stream().anyMatch(h -> h.player.getNoCards() > h.getUiCards().size());
+        boolean pickedUp = playerHands.stream().anyMatch(h -> h.player.getNoCards() > h.getUiCards().size());
         // take the cards that were just played out of the hands, see showPlayedCards()
-        for (PlayerHand hand : playerHands.values()) {
+        for (PlayerHand hand : playerHands) {
             tableUICards.addAll(hand.getUiCards(CardLocation.WASTE));
             hand.setCards(hand.getUiCards().stream().filter(c -> c.getLocation() != CardLocation.WASTE).collect(Collectors.toList()));
         }
@@ -274,11 +273,9 @@ public class GameView extends Panel {
             layoutPlayer(available, player, angle, i == localPlayerIndex);
         }
         // check if any player has got rid of all cards and left the game
-        playerHands.entrySet().removeIf(h -> {
-            boolean remove = !players.contains(h.getKey());
-            if (remove) available.addAll(h.getValue().getUiCards());
-            return remove;
-        });
+        List<PlayerHand> finished = playerHands.stream().filter(h -> !players.contains(h.player)).collect(Collectors.toList());
+        finished.forEach(h -> available.addAll(h.getUiCards()));
+        playerHands.removeAll(finished);
 
 
         int centerX = getWidth() / 2;
@@ -287,7 +284,7 @@ public class GameView extends Panel {
         // this is the lowest Y that is allowed for the deck and waste, they should not overlap this point as then they overlap the player
         int lowestY = getHeight();
         if (localPlayerIndex >= 0) {
-            PlayerHand localPlayerhand = playerHands.get(players.get(localPlayerIndex));
+            PlayerHand localPlayerhand = playerHands.get(playerHands.size() - 1);
             lowestY = localPlayerhand.getYCardsStart() - XULLoader.adjustSizeToDensity(20) - padding;
         }
 
@@ -421,11 +418,12 @@ public class GameView extends Panel {
         int radiusY = getRadiusY();
 
 
-        PlayerHand hand = playerHands.get(player);
-        if (hand == null) {
-            hand = new PlayerHand(game, player, gameCommandListener);
-            playerHands.put(player, hand);
-        }
+        PlayerHand hand = playerHands.stream().filter(h -> h.player == player).findFirst()
+                .orElseGet(() -> new PlayerHand(game, player, gameCommandListener));
+        // every hand is placed again on every layout, as setMyUsername() can get called after the first one
+        // mine goes to the end and the others to the front, see playerHands
+        playerHands.remove(hand);
+        playerHands.add(isLocalPlayer ? playerHands.size() : 0, hand);
         // this can get updated if the player resigns
         hand.isLocalPlayer = isLocalPlayer;
         hand.setWaitingForInput(game.isRearranging() ? !game.getPlayersReady().contains(player) : game.getCurrentPlayer() == player);
@@ -581,7 +579,7 @@ public class GameView extends Panel {
                     }
                 }
             }
-            for (PlayerHand hand : playerHands.values()) {
+            for (PlayerHand hand : playerHands) {
                 // only allow clicking on my own cards
                 if (hand.player.getName().equals(myUsername) && hand.isWaitingForInput()) {
                     if (hand.processMouseEvent(type, x, y, buttons)) {
@@ -605,7 +603,7 @@ public class GameView extends Panel {
                 arrived = true;
             }
         }
-        for (PlayerHand hand : playerHands.values()) {
+        for (PlayerHand hand : playerHands) {
             List<UICard> cards = hand.getUiCards();
             for (int i = cards.size() - 1; i >= 0; i--) {
                 UICard uiCard = cards.get(i);
