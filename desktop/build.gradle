@@ -3,8 +3,6 @@ plugins {
     id 'java'
 }
 
-evaluationDependsOn(':server')
-
 java {
     sourceCompatibility = JavaVersion.VERSION_1_8
     targetCompatibility = JavaVersion.VERSION_1_8
@@ -28,7 +26,7 @@ dependencies {
     testImplementation 'com.github.romankh3:image-comparison:4.4.0'
     testImplementation 'org.awaitility:awaitility:4.3.0'
     // to test the online client with a real server
-    testImplementation project(':server').sourceSets.test.runtimeClasspath
+    testImplementation files({ project(':server').sourceSets.test.runtimeClasspath })
 }
 
 jar {
