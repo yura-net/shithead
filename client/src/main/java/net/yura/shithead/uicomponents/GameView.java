@@ -13,8 +13,6 @@ import net.yura.shithead.common.ShitheadGame;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -37,7 +35,11 @@ public class GameView extends Panel {
      * cards that do not belong to a player: the deck, the waste pile and burned cards that are leaving the screen
      */
     private final List<UICard> tableUICards = new CopyOnWriteArrayList<UICard>();
-    private final Map<Player, PlayerHand> playerHands = new ConcurrentHashMap<Player, PlayerHand>();
+    /**
+     * in the order they are painted, anti-clockwise and ending with mine, so it is never covered by the cards of other players
+     * the layout replaces this list and never changes it
+     */
+    private volatile List<PlayerHand> playerHands = Collections.emptyList();
     /**
      * marks the last cards that were played, see showPlayedCards()
      * moves can come from any thread, but only the layout can change the UICards, so it runs this before anything else
@@ -87,7 +89,7 @@ public class GameView extends Panel {
      */
     public void showPlayedCards(Player player, CardLocation location, List<Card> cards) {
         lastPlayed.set(() -> {
-            Stream<UICard> playerCards = playerHands.values().stream().filter(h -> h.player == player).flatMap(h -> h.getUiCards().stream());
+            Stream<UICard> playerCards = playerHands.stream().filter(h -> h.player == player).flatMap(h -> h.getUiCards().stream());
             List<UICard> uiCards = Stream.concat(tableUICards.stream(), playerCards).collect(Collectors.toList());
             for (Card card : cards) {
                 // if we do not know which card it is, then any unknown one will do
@@ -111,9 +113,11 @@ public class GameView extends Panel {
     }
 
     public PlayerHand getPlayerHand(String username) {
-        Player player = game.getPlayer(username);
-        // the player may have finished, and this map does not allow null
-        return player == null ? null : playerHands.get(player);
+        return getPlayerHand(game.getPlayer(username));
+    }
+
+    private PlayerHand getPlayerHand(Player player) {
+        return playerHands.stream().filter(h -> h.player == player).findFirst().orElse(null);
     }
 
     public List<Card> getSelectedCards() {
@@ -141,16 +145,11 @@ public class GameView extends Panel {
     @Override
     public void paintComponent(Graphics2D g) {
         super.paintComponent(g);
-        // do not create any objects here, not even an iterator, as this runs on every frame of the animation
+        // this runs on every frame of the animation, so avoid creating any objects, even an iterator
         // the deck is first, so it does not cover any cards that are leaving it
         paintTableCards(g, true);
-        List<Player> players = game.getPlayers();
-        int numPlayers = players.size();
-        int firstIndex = Math.max(getMyIndex(players), 0);
-        // the layout goes clockwise from me, so go backwards to paint anti-clockwise
-        // this ends with my hand, so it is never covered by the cards of other players
-        for (int i = 1; i <= numPlayers; i++) {
-            playerHands.get(players.get((firstIndex - i + numPlayers) % numPlayers)).paint(g, this);
+        for (int i = 0; i < playerHands.size(); i++) {
+            playerHands.get(i).paint(g, this);
         }
         paintTableCards(g, false);
 
@@ -174,18 +173,6 @@ public class GameView extends Panel {
         //int w = getRadiusX() * 2;
         //int h = getRadiusY() * 2;
         //g.drawArc((getWidth() - w) / 2, (getHeight() - h) / 2,w,h,0,360);
-    }
-
-    /**
-     * @return -1 if I am not one of the players
-     */
-    private int getMyIndex(List<Player> players) {
-        for (int i = 0; i < players.size(); i++) {
-            if (players.get(i).getName().equals(myUsername)) {
-                return i;
-            }
-        }
-        return -1;
     }
 
     private void paintTableCards(Graphics2D g, boolean deck) {
@@ -237,7 +224,15 @@ public class GameView extends Panel {
         }
 
         List<Player> players = game.getPlayers();
-        int localPlayerIndex = getMyIndex(players);
+        int localPlayerIndex = -1;
+        if (myUsername != null) {
+            for (int i = 0; i < players.size(); i++) {
+                if (myUsername.equals(players.get(i).getName())) {
+                    localPlayerIndex = i;
+                    break;
+                }
+            }
+        }
 
         // do not use removeIf, CopyOnWriteArrayList does not support it on iOS, on Android 7.1 and older,
         // or on any Android version when minSdkVersion is less than 24, as desugaring replaces it with the default method
@@ -251,9 +246,9 @@ public class GameView extends Panel {
         int wasteX = getWidth() / 2 + padding / 2;
         List<UICard> oldPile = tableUICards.stream().filter(c -> c.getLocation() == CardLocation.WASTE && c.getX() == wasteX).collect(Collectors.toList());
         // if a player has more cards then the waste pile was picked up, otherwise any cards missing from it were burned
-        boolean pickedUp = playerHands.values().stream().anyMatch(h -> h.player.getNoCards() > h.getUiCards().size());
+        boolean pickedUp = playerHands.stream().anyMatch(h -> h.player.getNoCards() > h.getUiCards().size());
         // take the cards that were just played out of the hands, see showPlayedCards()
-        for (PlayerHand hand : playerHands.values()) {
+        for (PlayerHand hand : playerHands) {
             tableUICards.addAll(hand.getUiCards(CardLocation.WASTE));
             hand.setCards(hand.getUiCards().stream().filter(c -> c.getLocation() != CardLocation.WASTE).collect(Collectors.toList()));
         }
@@ -272,6 +267,7 @@ public class GameView extends Panel {
         int numSlots = players.size() + (localPlayerIndex == -1 ? 1 : 0);
 
         double spaceForOthers = 1.6 * Math.PI; // (288 deg)
+        List<PlayerHand> hands = new ArrayList<>();
 
         for (int i = 0; i < players.size(); i++) {
             Player player = players.get(i);
@@ -280,14 +276,14 @@ public class GameView extends Panel {
             // 360 deg is 2 * PI, ZERO DEGREES POINTS TO THE RIGHT!!!
             double angle = Math.PI/2 + ((Math.PI*2)-spaceForOthers)/2 + (spaceForOthers / numSlots * playerPosition);
             // WARNING! this calculation sends an incorrect value for position 0, but it is ignored by the method
-            layoutPlayer(available, player, angle, i == localPlayerIndex);
+            hands.add(layoutPlayer(available, player, angle, i == localPlayerIndex));
         }
         // check if any player has got rid of all cards and left the game
-        playerHands.entrySet().removeIf(h -> {
-            boolean remove = !players.contains(h.getKey());
-            if (remove) available.addAll(h.getValue().getUiCards());
-            return remove;
-        });
+        playerHands.stream().filter(h -> !hands.contains(h)).forEach(h -> available.addAll(h.getUiCards()));
+        // players are laid out clockwise, so reverse them, and then move mine to the end
+        Collections.reverse(hands);
+        Collections.rotate(hands, Math.max(localPlayerIndex, 0));
+        playerHands = hands;
 
 
         int centerX = getWidth() / 2;
@@ -296,7 +292,7 @@ public class GameView extends Panel {
         // this is the lowest Y that is allowed for the deck and waste, they should not overlap this point as then they overlap the player
         int lowestY = getHeight();
         if (localPlayerIndex >= 0) {
-            PlayerHand localPlayerhand = playerHands.get(players.get(localPlayerIndex));
+            PlayerHand localPlayerhand = getPlayerHand(players.get(localPlayerIndex));
             lowestY = localPlayerhand.getYCardsStart() - XULLoader.adjustSizeToDensity(20) - padding;
         }
 
@@ -423,17 +419,16 @@ public class GameView extends Panel {
                 height / 2 - XULLoader.adjustSizeToDensity(90));
     }
 
-    private void layoutPlayer(List<UICard> available, Player player, double angle, boolean isLocalPlayer) {
+    private PlayerHand layoutPlayer(List<UICard> available, Player player, double angle, boolean isLocalPlayer) {
         int centerX = width / 2;
         int centerY = height / 2;
         int radiusX = getRadiusX();
         int radiusY = getRadiusY();
 
 
-        PlayerHand hand = playerHands.get(player);
+        PlayerHand hand = getPlayerHand(player);
         if (hand == null) {
             hand = new PlayerHand(game, player, gameCommandListener);
-            playerHands.put(player, hand);
         }
         // this can get updated if the player resigns
         hand.isLocalPlayer = isLocalPlayer;
@@ -514,6 +509,7 @@ public class GameView extends Panel {
             hand.layoutHand(upUiCards, PlayerHand.overlap, threeCardsWidth);
             hand.layoutHand(handUiCards, PlayerHand.overlap * 2, threeCardsWidth);
         }
+        return hand;
     }
 
     private UICard getUICard(List<UICard> available, List<UICard> currentHandCardsAtLocation, Card card, CardLocation location, boolean isFaceUp) {
@@ -590,7 +586,7 @@ public class GameView extends Panel {
                     }
                 }
             }
-            for (PlayerHand hand : playerHands.values()) {
+            for (PlayerHand hand : playerHands) {
                 // only allow clicking on my own cards
                 if (hand.player.getName().equals(myUsername) && hand.isWaitingForInput()) {
                     if (hand.processMouseEvent(type, x, y, buttons)) {
@@ -614,7 +610,7 @@ public class GameView extends Panel {
                 arrived = true;
             }
         }
-        for (PlayerHand hand : playerHands.values()) {
+        for (PlayerHand hand : playerHands) {
             List<UICard> cards = hand.getUiCards();
             for (int i = cards.size() - 1; i >= 0; i--) {
                 UICard uiCard = cards.get(i);
