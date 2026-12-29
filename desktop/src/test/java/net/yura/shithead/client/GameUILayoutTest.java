@@ -14,11 +14,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.awt.Component;
 import java.awt.EventQueue;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -88,6 +93,53 @@ class GameUILayoutTest {
         await().until(() -> burned.get(0).getX() > wasteX);
         EventQueue.invokeAndWait(this::rotate); // while the burned cards are leaving the screen, which is now wider
         assertCardsInCorrectPlace();
+    }
+
+    @Test
+    void burnedCardsLeaveTheScreenOnIOS() throws Exception {
+        Field tableUICards = GameView.class.getDeclaredField("tableUICards");
+        tableUICards.setAccessible(true);
+        EventQueue.invokeAndWait(() -> {
+            try {
+                tableUICards.set(gameView, new IOSCopyOnWriteArrayList<>(gameView.getTableCards()));
+            }
+            catch (IllegalAccessException ex) {
+                throw new IllegalStateException(ex);
+            }
+        });
+        game.getPlayers().get(0).getHand().set(0, Card.valueOf("XS"));
+        game.setWastePile(new ArrayList<>(Arrays.asList(Card.valueOf("3S"), Card.valueOf("5H"))));
+        GameUIPlayTest.layoutCards(gameView);
+
+        gameUI.executeMutationCommand(CommandParser.getMutationCommand(game, "play hand XS"));
+        GameUIPlayTest.layoutCards(gameView); // the 10 moves to the waste pile
+        GameUIPlayTest.layoutCards(gameView); // the burned cards leave the screen
+        GameUIPlayTest.layoutCards(gameView); // the burned cards are removed
+        assertTrue(cards(CardLocation.BURNED).isEmpty());
+    }
+
+    /**
+     * the iOS (Multi-OS Engine) version of this class does not override {@link Collection#removeIf(Predicate)},
+     * so it gets the default method, that uses {@link Iterator#remove()}, which this class does not support
+     */
+    private static class IOSCopyOnWriteArrayList<E> extends CopyOnWriteArrayList<E> {
+
+        IOSCopyOnWriteArrayList(Collection<E> elements) {
+            super(elements);
+        }
+
+        @Override
+        public boolean removeIf(Predicate<? super E> filter) {
+            boolean removed = false;
+            Iterator<E> each = iterator();
+            while (each.hasNext()) {
+                if (filter.test(each.next())) {
+                    each.remove();
+                    removed = true;
+                }
+            }
+            return removed;
+        }
     }
 
     @Test
