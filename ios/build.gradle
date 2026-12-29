@@ -65,6 +65,7 @@ tasks.withType(org.moe.gradle.tasks.ProGuard.class).configureEach {
 moe.packaging.exclude("META-INF/moe-lib/**")
 
 task copyiOSresources() {
+    dependsOn configurations.runtimeClasspath
     doLast {
         def subDir = "META-INF/moe-lib/ios-res/"
         configurations.runtimeClasspath.files.each { jar ->
