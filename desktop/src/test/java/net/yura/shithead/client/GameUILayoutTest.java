@@ -96,12 +96,12 @@ class GameUILayoutTest {
     }
 
     @Test
-    void burnedCardsLeaveTheScreenOnMobile() throws Exception {
+    void burnedCardsLeaveTheScreenOnIOSAndAndroidApi24to25() throws Exception {
         Field tableUICards = GameView.class.getDeclaredField("tableUICards");
         tableUICards.setAccessible(true);
         EventQueue.invokeAndWait(() -> {
             try {
-                tableUICards.set(gameView, new MobileCopyOnWriteArrayList<>(gameView.getTableCards()));
+                tableUICards.set(gameView, new IOSAndAndroidApi24to25CopyOnWriteArrayList<>(gameView.getTableCards()));
             }
             catch (IllegalAccessException ex) {
                 throw new IllegalStateException(ex);
@@ -119,13 +119,14 @@ class GameUILayoutTest {
     }
 
     /**
-     * on iOS (Multi-OS Engine) and Android 7.1 and older this class does not override {@link Collection#removeIf(Predicate)},
-     * so it gets the default method, that uses {@link Iterator#remove()}, which this class does not support,
-     * desugaring does the same on all versions of Android when minSdkVersion is less than 24
+     * on BOTH iOS (Multi-OS Engine) and Android API 24 to 25 (7.0 and 7.1) this class does not override
+     * {@link Collection#removeIf(Predicate)}, so it gets the default method, that uses {@link Iterator#remove()},
+     * which this class does not support. Android API 26 (8.0) fixed this, but when minSdkVersion is less than 24
+     * desugaring always uses the default method, so then this happens on ALL versions of Android
      */
-    private static class MobileCopyOnWriteArrayList<E> extends CopyOnWriteArrayList<E> {
+    private static class IOSAndAndroidApi24to25CopyOnWriteArrayList<E> extends CopyOnWriteArrayList<E> {
 
-        MobileCopyOnWriteArrayList(Collection<E> elements) {
+        IOSAndAndroidApi24to25CopyOnWriteArrayList(Collection<E> elements) {
             super(elements);
         }
 
