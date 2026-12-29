@@ -12,6 +12,7 @@ import net.yura.shithead.common.Player;
 import net.yura.shithead.common.ShitheadGame;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -38,6 +39,10 @@ public class GameView extends Panel {
      */
     private final List<UICard> tableUICards = new CopyOnWriteArrayList<UICard>();
     private final Map<Player, PlayerHand> playerHands = new ConcurrentHashMap<Player, PlayerHand>();
+    /**
+     * my hand is last, so it is never covered by the cards of other players
+     */
+    private List<PlayerHand> handsInPaintOrder = Collections.emptyList();
     /**
      * marks the last cards that were played, see showPlayedCards()
      * moves can come from any thread, but only the layout can change the UICards, so it runs this before anything else
@@ -141,29 +146,13 @@ public class GameView extends Panel {
     @Override
     public void paintComponent(Graphics2D g) {
         super.paintComponent(g);
-        // no streams here, as they create new objects on every paint
+        // do not create any objects here, not even an iterator, as this runs on every frame of the animation
         // the deck is first, so it does not cover any cards that are leaving it
-        for (UICard uiCard : tableUICards) {
-            if (uiCard.getLocation() == CardLocation.DECK) {
-                uiCard.paint(g, this, game);
-            }
+        paintTableCards(g, true);
+        for (int i = 0; i < handsInPaintOrder.size(); i++) {
+            handsInPaintOrder.get(i).paint(g, this);
         }
-        // my cards are last, so they are never covered by the cards of other players
-        for (PlayerHand hand : playerHands.values()) {
-            if (!hand.isLocalPlayer) {
-                hand.paint(g, this);
-            }
-        }
-        for (PlayerHand hand : playerHands.values()) {
-            if (hand.isLocalPlayer) {
-                hand.paint(g, this);
-            }
-        }
-        for (UICard uiCard : tableUICards) {
-            if (uiCard.getLocation() != CardLocation.DECK) {
-                uiCard.paint(g, this, game);
-            }
-        }
+        paintTableCards(g, false);
 
         if (game.isFinished()) {
             if (game.getPlayer(myUsername) != null) {
@@ -185,6 +174,15 @@ public class GameView extends Panel {
         //int w = getRadiusX() * 2;
         //int h = getRadiusY() * 2;
         //g.drawArc((getWidth() - w) / 2, (getHeight() - h) / 2,w,h,0,360);
+    }
+
+    private void paintTableCards(Graphics2D g, boolean deck) {
+        for (int i = 0; i < tableUICards.size(); i++) {
+            UICard uiCard = tableUICards.get(i);
+            if (deck == (uiCard.getLocation() == CardLocation.DECK)) {
+                uiCard.paint(g, this, game);
+            }
+        }
     }
 
     private void paintLoserBanner(Graphics2D g) {
@@ -286,6 +284,7 @@ public class GameView extends Panel {
             if (remove) available.addAll(h.getValue().getUiCards());
             return remove;
         });
+        handsInPaintOrder = playerHands.values().stream().sorted(Comparator.comparing(h -> h.isLocalPlayer)).collect(Collectors.toList());
 
 
         int centerX = getWidth() / 2;
