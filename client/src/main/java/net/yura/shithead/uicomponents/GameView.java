@@ -220,7 +220,8 @@ public class GameView extends Panel {
             }
         }
 
-        // do not use removeIf, on iOS CopyOnWriteArrayList does not support it
+        // do not use removeIf, CopyOnWriteArrayList does not support it on iOS, on Android 7.1 and older,
+        // or on any Android version when minSdkVersion is less than 24, as desugaring replaces it with the default method
         tableUICards.removeAll(tableUICards.stream().filter(c -> c.getLocation() == CardLocation.BURNED && c.getX() >= getWidth()).collect(Collectors.toList()));
         // once the card that did the burn has arrived on the waste pile, they all leave the screen together
         List<UICard> burned = tableUICards.stream().filter(c -> c.getLocation() == CardLocation.BURNED).collect(Collectors.toList());

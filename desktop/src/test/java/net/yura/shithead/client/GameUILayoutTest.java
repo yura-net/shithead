@@ -96,12 +96,12 @@ class GameUILayoutTest {
     }
 
     @Test
-    void burnedCardsLeaveTheScreenOnIOS() throws Exception {
+    void burnedCardsLeaveTheScreenOnMobile() throws Exception {
         Field tableUICards = GameView.class.getDeclaredField("tableUICards");
         tableUICards.setAccessible(true);
         EventQueue.invokeAndWait(() -> {
             try {
-                tableUICards.set(gameView, new IOSCopyOnWriteArrayList<>(gameView.getTableCards()));
+                tableUICards.set(gameView, new MobileCopyOnWriteArrayList<>(gameView.getTableCards()));
             }
             catch (IllegalAccessException ex) {
                 throw new IllegalStateException(ex);
@@ -119,12 +119,13 @@ class GameUILayoutTest {
     }
 
     /**
-     * the iOS (Multi-OS Engine) version of this class does not override {@link Collection#removeIf(Predicate)},
-     * so it gets the default method, that uses {@link Iterator#remove()}, which this class does not support
+     * on iOS (Multi-OS Engine) and Android 7.1 and older this class does not override {@link Collection#removeIf(Predicate)},
+     * so it gets the default method, that uses {@link Iterator#remove()}, which this class does not support,
+     * desugaring does the same on all versions of Android when minSdkVersion is less than 24
      */
-    private static class IOSCopyOnWriteArrayList<E> extends CopyOnWriteArrayList<E> {
+    private static class MobileCopyOnWriteArrayList<E> extends CopyOnWriteArrayList<E> {
 
-        IOSCopyOnWriteArrayList(Collection<E> elements) {
+        MobileCopyOnWriteArrayList(Collection<E> elements) {
             super(elements);
         }
 
