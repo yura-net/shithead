@@ -225,6 +225,70 @@ class GameViewTest {
     }
 
     @Test
+    void testMyLastCardStaysUnderNextPlayersCard() throws Exception {
+        assertMyLastCardStaysUnderNextPlayersCard("9S", true);
+    }
+
+    @Test
+    void testMyLastCardStaysUnderNextPlayersCard_burn() throws Exception {
+        assertMyLastCardStaysUnderNextPlayersCard("XS", true);
+    }
+
+    /**
+     * both cards are played before the view gets a chance to do a layout, e.g. if the UI thread was busy
+     */
+    @Test
+    void testMyLastCardStaysUnderNextPlayersCard_sameLayout() throws Exception {
+        assertMyLastCardStaysUnderNextPlayersCard("9S", false);
+    }
+
+    @Test
+    void testMyLastCardStaysUnderNextPlayersCard_burnSameLayout() throws Exception {
+        assertMyLastCardStaysUnderNextPlayersCard("XS", false);
+    }
+
+    /**
+     * alice plays her last card, and while it is still moving to the waste pile bob plays his card
+     */
+    private static void assertMyLastCardStaysUnderNextPlayersCard(String myLastCard, boolean layoutBetweenPlays) throws Exception {
+        Card myCard = Card.valueOf(myLastCard);
+        Card bobsCard = Card.valueOf("JD");
+        ShitheadGame game = newGame(1);
+        game.getPlayers().forEach(game::playerReady);
+        game.setCurrentPlayer(0); // alice
+        game.getDeck().getCards().clear();
+        game.setWastePile(cards("5S", "6H"));
+        Player alice = game.getPlayer("alice");
+        alice.getHand().clear();
+        alice.getUpcards().clear();
+        alice.getDowncards().clear();
+        alice.getDowncards().add(myCard);
+        Player bob = game.getPlayer("bob");
+        bob.getHand().set(0, bobsCard);
+
+        GameView view = new GameView();
+        view.setGame(game);
+        view.setMyUsername("alice");
+        Animation.FPS = 1000;
+        view.setSize(SCREEN_W, SCREEN_H);
+        view.doLayout();
+        await().atMost(10, TimeUnit.SECONDS).until(() -> !anyCardMoving(game, view));
+
+        assertTrue(game.playCards(Collections.singletonList(myCard)));
+        view.showPlayedCards(alice, CardLocation.DOWN, Collections.singletonList(myCard));
+        if (layoutBetweenPlays) {
+            view.doLayout();
+        }
+        assertTrue(game.playCards(Collections.singletonList(bobsCard)));
+        view.showPlayedCards(bob, CardLocation.HAND, Collections.singletonList(bobsCard));
+        view.doLayout();
+
+        // the table cards are painted in this order, so the last one is on top
+        List<Card> played = view.getTableCards().stream().map(UICard::getCard).filter(c -> c == myCard || c == bobsCard).collect(Collectors.toList());
+        assertEquals(Arrays.asList(myCard, bobsCard), played);
+    }
+
+    @Test
     void testGetNumberOfWasteCardsToShow() {
         assertEquals(1, GameView.getNumberOfWasteCardsToShow(cards("5S"), null));
         assertEquals(1, GameView.getNumberOfWasteCardsToShow(cards("5S", "6S"), null));
