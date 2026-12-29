@@ -141,12 +141,29 @@ public class GameView extends Panel {
     @Override
     public void paintComponent(Graphics2D g) {
         super.paintComponent(g);
+        // no streams here, as they create new objects on every paint
         // the deck is first, so it does not cover any cards that are leaving it
-        tableUICards.stream().filter(c -> c.getLocation() == CardLocation.DECK).forEach(c -> c.paint(g, this, game));
+        for (UICard uiCard : tableUICards) {
+            if (uiCard.getLocation() == CardLocation.DECK) {
+                uiCard.paint(g, this, game);
+            }
+        }
         // my cards are last, so they are never covered by the cards of other players
-        playerHands.values().stream().filter(h -> !h.isLocalPlayer).forEach(h -> h.paint(g, this));
-        playerHands.values().stream().filter(h -> h.isLocalPlayer).forEach(h -> h.paint(g, this));
-        tableUICards.stream().filter(c -> c.getLocation() != CardLocation.DECK).forEach(c -> c.paint(g, this, game));
+        for (PlayerHand hand : playerHands.values()) {
+            if (!hand.isLocalPlayer) {
+                hand.paint(g, this);
+            }
+        }
+        for (PlayerHand hand : playerHands.values()) {
+            if (hand.isLocalPlayer) {
+                hand.paint(g, this);
+            }
+        }
+        for (UICard uiCard : tableUICards) {
+            if (uiCard.getLocation() != CardLocation.DECK) {
+                uiCard.paint(g, this, game);
+            }
+        }
 
         if (game.isFinished()) {
             if (game.getPlayer(myUsername) != null) {
