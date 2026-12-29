@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-class GameUIPlayTest extends TempUserHome {
+class GameUIPlayTest extends TempAppConfig {
 
     /**
      * if this fails, the game at the start, every mutation command and the game at the end are in the failure message

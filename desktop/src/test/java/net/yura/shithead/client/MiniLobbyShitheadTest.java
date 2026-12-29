@@ -29,7 +29,7 @@ import static org.mockito.Mockito.verify;
 /**
  * tests the online client with a real server, and another player using only a lobby connection
  */
-class MiniLobbyShitheadTest extends TempUserHome {
+class MiniLobbyShitheadTest extends TempAppConfig {
 
     private static final String OPPONENT = "test-guest"; // a user that MemoryDatabase always has
     private static final int GAME_ID = 1; // the first game on a new server

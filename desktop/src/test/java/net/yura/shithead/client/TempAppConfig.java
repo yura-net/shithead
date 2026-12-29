@@ -6,9 +6,10 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.File;
 
 /**
- * the app keeps the saved game and the last used settings in the home dir, so without this the tests would overwrite your own
+ * gives each test its own empty app config folder, with no saved game, last used settings or lobby login,
+ * otherwise tests would depend on what is already there, and overwrite the config of whoever is running them
  */
-abstract class TempUserHome {
+abstract class TempAppConfig {
 
     @TempDir
     File tempHome;
@@ -16,13 +17,14 @@ abstract class TempUserHome {
     private String userHome;
 
     @BeforeEach
-    void setUserHome() {
+    void useTempAppConfig() {
+        // the app config is kept in the user home
         userHome = System.getProperty("user.home");
         System.setProperty("user.home", tempHome.getPath());
     }
 
     @AfterEach
-    void restoreUserHome() {
+    void restoreAppConfig() {
         System.setProperty("user.home", userHome);
     }
 }
