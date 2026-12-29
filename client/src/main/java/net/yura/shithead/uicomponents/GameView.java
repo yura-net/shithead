@@ -116,10 +116,6 @@ public class GameView extends Panel {
         return playerHands.stream().filter(h -> h.player.getName().equals(username)).findFirst().orElse(null);
     }
 
-    private PlayerHand getPlayerHand(Player player) {
-        return playerHands.stream().filter(h -> h.player == player).findFirst().orElse(null);
-    }
-
     public List<Card> getSelectedCards() {
         PlayerHand hand = getPlayerHand(myUsername);
         if (hand == null) {
@@ -292,7 +288,7 @@ public class GameView extends Panel {
         // this is the lowest Y that is allowed for the deck and waste, they should not overlap this point as then they overlap the player
         int lowestY = getHeight();
         if (localPlayerIndex >= 0) {
-            PlayerHand localPlayerhand = getPlayerHand(players.get(localPlayerIndex));
+            PlayerHand localPlayerhand = hands.get(hands.size() - 1);
             lowestY = localPlayerhand.getYCardsStart() - XULLoader.adjustSizeToDensity(20) - padding;
         }
 
@@ -426,10 +422,8 @@ public class GameView extends Panel {
         int radiusY = getRadiusY();
 
 
-        PlayerHand hand = getPlayerHand(player);
-        if (hand == null) {
-            hand = new PlayerHand(game, player, gameCommandListener);
-        }
+        PlayerHand hand = playerHands.stream().filter(h -> h.player == player).findFirst()
+                .orElseGet(() -> new PlayerHand(game, player, gameCommandListener));
         // this can get updated if the player resigns
         hand.isLocalPlayer = isLocalPlayer;
         hand.setWaitingForInput(game.isRearranging() ? !game.getPlayersReady().contains(player) : game.getCurrentPlayer() == player);
