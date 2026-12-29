@@ -548,6 +548,9 @@ public class GameView extends Panel {
         if (isFaceUp || (location == oldLocation && !uiCard.moving())) {
             uiCard.setFaceUp(isFaceUp);
         }
+        else if (location != oldLocation && uiCard.isFaceUp()) {
+            uiCard.pause(); // last chance to see this card before it is hidden
+        }
     }
 
     @Override

@@ -189,7 +189,7 @@ class GameUILayoutTest {
     }
 
     /**
-     * the waste pile is public, so cards another player picks up are only hidden once they arrive in their hand
+     * the waste pile is public, so cards another player picks up pause to be seen, and are only hidden once they arrive in their hand
      */
     @Test
     void pickedUpWasteCardsAreFaceUpUntilTheyArrive() throws Exception {
@@ -198,10 +198,13 @@ class GameUILayoutTest {
         openGameUI();
         cardsOnceArrived();
         List<UICard> waste = cards(CardLocation.WASTE);
+        int wasteX = waste.get(0).getX();
 
         gameUI.executeMutationCommand("pickup");
         EventQueue.invokeAndWait(new Thread()); // wait for the paint
         assertTrue(waste.stream().allMatch(c -> c.getLocation() == CardLocation.HAND && c.moving() && c.isFaceUp()));
+        Thread.sleep(300);
+        assertTrue(waste.stream().allMatch(c -> c.getX() == wasteX));
 
         await().until(() -> waste.stream().noneMatch(UICard::isFaceUp));
         assertTrue(waste.stream().noneMatch(UICard::moving));

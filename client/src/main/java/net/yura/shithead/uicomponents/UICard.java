@@ -19,6 +19,7 @@ public class UICard {
     private boolean faceUp;
     private int x, y;
     private int targetX, targetY;
+    private int pauseFrames;
     /**
      * Allows for selecting multiple cards with red border when multiple cards can be played
      */
@@ -172,7 +173,18 @@ public class UICard {
         return y;
     }
 
+    /**
+     * wait for about 1 second before moving, so everyone has time to see this card
+     */
+    public void pause() {
+        pauseFrames = 30;
+    }
+
     public boolean animate() {
+        if (pauseFrames > 0) {
+            pauseFrames--;
+            return true;
+        }
         boolean more = false;
         if (moving()) {
             double[] pos = moveToward(x, y, targetX, targetY);
