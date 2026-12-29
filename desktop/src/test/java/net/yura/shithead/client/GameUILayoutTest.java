@@ -19,11 +19,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.ListIterator;
 import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -96,12 +99,12 @@ class GameUILayoutTest {
     }
 
     @Test
-    void burnedCardsLeaveTheScreenOnIOSAndAndroidApi24to25() throws Exception {
+    void burnedCardsLeaveTheScreenOnAndroidApi24to25AndIOS() throws Exception {
         Field tableUICards = GameView.class.getDeclaredField("tableUICards");
         tableUICards.setAccessible(true);
         EventQueue.invokeAndWait(() -> {
             try {
-                tableUICards.set(gameView, new IOSAndAndroidApi24to25CopyOnWriteArrayList<>(gameView.getTableCards()));
+                tableUICards.set(gameView, new AndroidApi24to25AndIOSCopyOnWriteArrayList<>(gameView.getTableCards()));
             }
             catch (IllegalAccessException ex) {
                 throw new IllegalStateException(ex);
@@ -119,14 +122,18 @@ class GameUILayoutTest {
     }
 
     /**
-     * on BOTH iOS (Multi-OS Engine) and Android API 24 to 25 (7.0 and 7.1) this class does not override
-     * {@link Collection#removeIf(Predicate)}, so it gets the default method, that uses {@link Iterator#remove()},
-     * which this class does not support. Android API 26 (8.0) fixed this, but when minSdkVersion is less than 24
-     * desugaring always uses the default method, so then this happens on ALL versions of Android
+     * This class is missing these methods, so it gets the default ones, that use {@link ListIterator#remove()} and
+     * {@link ListIterator#set(Object)}, which this class does not support:
+     * <ul>
+     * <li>Android API 24 to 25 (7.0 and 7.1): removeIf, this was fixed in API 26 (8.0)</li>
+     * <li>ALL versions of Android when minSdkVersion is less than 24: removeIf, replaceAll and sort,
+     * as desugaring always uses the default methods</li>
+     * <li>iOS (Multi-OS Engine): removeIf, replaceAll and sort</li>
+     * </ul>
      */
-    private static class IOSAndAndroidApi24to25CopyOnWriteArrayList<E> extends CopyOnWriteArrayList<E> {
+    private static class AndroidApi24to25AndIOSCopyOnWriteArrayList<E> extends CopyOnWriteArrayList<E> {
 
-        IOSAndAndroidApi24to25CopyOnWriteArrayList(Collection<E> elements) {
+        AndroidApi24to25AndIOSCopyOnWriteArrayList(Collection<E> elements) {
             super(elements);
         }
 
@@ -141,6 +148,25 @@ class GameUILayoutTest {
                 }
             }
             return removed;
+        }
+
+        @Override
+        public void replaceAll(UnaryOperator<E> operator) {
+            ListIterator<E> each = listIterator();
+            while (each.hasNext()) {
+                each.set(operator.apply(each.next()));
+            }
+        }
+
+        @Override
+        public void sort(Comparator<? super E> comparator) {
+            List<E> sorted = new ArrayList<>(this);
+            sorted.sort(comparator);
+            ListIterator<E> each = listIterator();
+            for (E element : sorted) {
+                each.next();
+                each.set(element);
+            }
         }
     }
 
