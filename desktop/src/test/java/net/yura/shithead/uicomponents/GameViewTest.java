@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import java.awt.EventQueue;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -226,12 +227,12 @@ class GameViewTest {
 
     @Test
     void testMyLastCardStaysUnderNextPlayersCard() throws Exception {
-        assertMyLastCardStaysUnderNextPlayersCard("9S", true);
+        assertMyLastCardStaysUnderNextPlayersCard("9S", true, false);
     }
 
     @Test
     void testMyLastCardStaysUnderNextPlayersCard_burn() throws Exception {
-        assertMyLastCardStaysUnderNextPlayersCard("XS", true);
+        assertMyLastCardStaysUnderNextPlayersCard("XS", true, false);
     }
 
     /**
@@ -239,18 +240,26 @@ class GameViewTest {
      */
     @Test
     void testMyLastCardStaysUnderNextPlayersCard_sameLayout() throws Exception {
-        assertMyLastCardStaysUnderNextPlayersCard("9S", false);
+        assertMyLastCardStaysUnderNextPlayersCard("9S", false, false);
     }
 
     @Test
     void testMyLastCardStaysUnderNextPlayersCard_burnSameLayout() throws Exception {
-        assertMyLastCardStaysUnderNextPlayersCard("XS", false);
+        assertMyLastCardStaysUnderNextPlayersCard("XS", false, false);
+    }
+
+    /**
+     * the AI plays on its own thread, so the UI thread can do a layout when the card has left the hand but is not on the waste pile yet
+     */
+    @Test
+    void testMyLastCardStaysUnderNextPlayersCard_layoutDuringPlay() throws Exception {
+        assertMyLastCardStaysUnderNextPlayersCard("9S", true, true);
     }
 
     /**
      * alice plays her last card, and while it is still moving to the waste pile bob plays his card
      */
-    private static void assertMyLastCardStaysUnderNextPlayersCard(String myLastCard, boolean layoutBetweenPlays) throws Exception {
+    private static void assertMyLastCardStaysUnderNextPlayersCard(String myLastCard, boolean layoutBetweenPlays, boolean layoutDuringBobsPlay) throws Exception {
         Card myCard = Card.valueOf(myLastCard);
         Card bobsCard = Card.valueOf("JD");
         ShitheadGame game = newGame(1);
@@ -278,6 +287,15 @@ class GameViewTest {
         view.showPlayedCards(alice, CardLocation.DOWN, Collections.singletonList(myCard));
         if (layoutBetweenPlays) {
             view.doLayout();
+        }
+        if (layoutDuringBobsPlay) {
+            game.setWastePile(new ArrayList<Card>(game.getWastePile()) {
+                @Override
+                public boolean addAll(Collection<? extends Card> cards) {
+                    view.doLayout();
+                    return super.addAll(cards);
+                }
+            });
         }
         assertTrue(game.playCards(Collections.singletonList(bobsCard)));
         view.showPlayedCards(bob, CardLocation.HAND, Collections.singletonList(bobsCard));
