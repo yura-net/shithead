@@ -149,6 +149,10 @@ public class GameView extends Panel {
         // the deck is before the waste pile, so it does not cover any cards that are moving onto it
         paintTableCards(g, true);
         paintTableCards(g, false);
+        // cards that are moving to a player go on top of everything, so you can see them leave the deck
+        for (PlayerHand hand : playerHands.values()) {
+            hand.paintMovingCards(g, this);
+        }
 
         if (game.isFinished()) {
             if (game.getPlayer(myUsername) != null) {

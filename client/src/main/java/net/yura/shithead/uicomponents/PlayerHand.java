@@ -136,6 +136,18 @@ public class PlayerHand {
         return y - (CardImageManager.cardHeight + 2 * overlap) / 2;
     }
 
+    /**
+     * paint() also paints these cards, as the animation thread can stop a card moving in between the 2 calls, and then it would be missing
+     */
+    public void paintMovingCards(Graphics2D g, Component c) {
+        for (int i = 0; i < uiCards.size(); i++) {
+            UICard card = uiCards.get(i);
+            if (card.moving()) {
+                card.paint(g, c, game);
+            }
+        }
+    }
+
     public void paint(Graphics2D g, Component c) {
 
         int middleX = c.getWidth() / 2, middleY = c.getHeight() / 2;
