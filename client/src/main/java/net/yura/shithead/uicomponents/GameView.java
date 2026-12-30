@@ -141,13 +141,18 @@ public class GameView extends Panel {
     @Override
     public void paintComponent(Graphics2D g) {
         super.paintComponent(g);
-        // the deck is first, so it does not cover any cards that are leaving it
         // this runs on every frame of the animation, so avoid creating objects
-        paintTableCards(g, true);
+        // the players are first, so their name and turn arrow do not cover the deck or waste pile
         for (PlayerHand hand : playerHands.values()) {
             hand.paint(g, this);
         }
+        // the deck is before the waste pile, so it does not cover any cards that are moving onto it
+        paintTableCards(g, true);
         paintTableCards(g, false);
+        // cards that are moving to a player go on top of everything, so you can see them leave the deck
+        for (PlayerHand hand : playerHands.values()) {
+            hand.paintMovingCards(g, this);
+        }
 
         if (game.isFinished()) {
             if (game.getPlayer(myUsername) != null) {
