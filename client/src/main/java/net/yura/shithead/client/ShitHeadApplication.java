@@ -189,16 +189,19 @@ public class ShitHeadApplication extends Application implements ActionListener {
         else if ("about".equals(actionCommand)) {
             // TODO move about text to properties file
             DesktopPane dp = DesktopPane.getDesktopPane();
-            OptionPane.showMessageDialog(null, new String[] {
+            OptionPane.showMessageDialog(this, new String[] {
                     "Version: " + getVersionString(),
-                    "\u00a9 Copyright 2026 yura.net \ud83c\uddfa\ud83c\udde6",
-                    "https://github.com/yura-net/shithead",
+                    "<html>\u00a9 Copyright 2026 <a href=\"http://yura.net\">yura.net</a> \ud83c\uddfa\ud83c\udde6",
+                    "<html><a href=\"https://github.com/yura-net/shithead\">https://github.com/yura-net/shithead</a>",
                     "license: GNU General Public License 3.0",
                     "Screen: " + System.getProperty("display.size") + " " + dp.getWidth() + " x " + dp.getHeight()},
                     properties.getProperty("about.title"), OptionPane.INFORMATION_MESSAGE);
         }
+        else if (actionCommand.startsWith("http://") || actionCommand.startsWith("https://")) {
+            Application.openURL(actionCommand);
+        }
         else if ("banner".equals(actionCommand)) {
-            Application.openURL("https://silverstreetgames.co.uk");
+            Application.openURL("https://linktr.ee/silverstreetgames"); // https://silverstreetgames.co.uk
         }
         else if ("quit".equals(actionCommand)) {
             Application.exit();
