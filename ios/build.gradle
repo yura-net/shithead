@@ -37,7 +37,7 @@ moe {
 
 dependencies {
     implementation project(':client')
-    implementation 'org.swingme:swingme-binding-ios:1.1.0'
+    implementation 'org.swingme:swingme-binding-ios:1.1.1'
     implementation "net.yura:grasshopper:2.19:ios"
 }
 
