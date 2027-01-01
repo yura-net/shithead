@@ -437,7 +437,8 @@ public class GameView extends Panel {
         }
         // this can get updated if the player resigns
         hand.isLocalPlayer = isLocalPlayer;
-        hand.setWaitingForInput(game.isRearranging() ? !game.getPlayersReady().contains(player) : game.getCurrentPlayer() == player);
+        hand.setWaitingForInput(!game.isFinished()
+                && (game.isRearranging() ? !game.getPlayersReady().contains(player) : game.getCurrentPlayer() == player));
 
         Card top = game.getTopCard();
 
@@ -467,7 +468,7 @@ public class GameView extends Panel {
         oldUpUiCards.removeAll(upUiCards);
         available.addAll(0, oldUpUiCards);
 
-        if (isLocalPlayer && hand.isWaitingForInput() && !game.isFinished()) {
+        if (isLocalPlayer && hand.isWaitingForInput()) {
             boolean handActive = !player.getHand().isEmpty();
             boolean upcardsActive = game.isRearranging() || (player.getHand().isEmpty() && !player.getUpcards().isEmpty());
 

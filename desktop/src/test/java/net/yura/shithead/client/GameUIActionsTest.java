@@ -144,6 +144,7 @@ class GameUIActionsTest {
 
         game.setPlayers(Collections.singletonList(me)); // game over
         GameUIPlayTest.layoutCards(gameView);
+        assertFalse(gameView.getPlayerHand(ME).isWaitingForInput());
         assertEquals(0, highlighted(CardLocation.DOWN));
     }
 
