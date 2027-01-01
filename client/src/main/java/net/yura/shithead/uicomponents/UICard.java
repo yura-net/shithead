@@ -24,7 +24,8 @@ public class UICard {
      */
     private boolean selected;
     /**
-     * used by the UI to draw a yellow border to indicate this card can be played right now
+     * used by the UI to draw an amber border to indicate clicking this card is a possible move right now,
+     * e.g. playing it, or for the top card of the waste pile, picking up the pile
      */
     private boolean playable;
 

@@ -256,7 +256,10 @@ public class GameView extends Panel {
             available.addAll(removedFromWaste);
         }
         else {
-            removedFromWaste.forEach(c -> c.setLocation(CardLocation.BURNED));
+            removedFromWaste.forEach(c -> {
+                c.setLocation(CardLocation.BURNED);
+                c.setPlayable(false);
+            });
         }
         available.forEach(tableUICards::remove);
 
@@ -295,6 +298,9 @@ public class GameView extends Panel {
 
 
 
+        // on our turn we can always click on the deck or waste pile, only the top card of each is highlighted
+        boolean myTurn = isMyTurn();
+
         // Waste Pile
         int dip = XULLoader.adjustSizeToDensity(1);
         List<Card> wastePile = game.getWastePile();
@@ -309,6 +315,7 @@ public class GameView extends Panel {
 
                 UICard wastePileCard = getUICard(available, existingWasteUiCards, card, CardLocation.WASTE, true);
                 wastePileCard.setPosition(wasteX, yStartWaste);
+                wastePileCard.setPlayable(myTurn && i == wastePileSize - 1);
                 if (i >= wastePileSize - cardsToShow) {
                     yStartWaste = yStartWaste + CardImageManager.cardHeight / 10;
                 }
@@ -340,6 +347,7 @@ public class GameView extends Panel {
             for (int i = 0; i < deckCardsToShow; i++) {
                 UICard deckCard = deckUICards.get(i);
                 deckCard.setPosition(centerX - CardImageManager.cardWidth - deckWasteGap / 2, yStartDeck + i * padding);
+                deckCard.setPlayable(myTurn && i == deckCardsToShow - 1);
             }
         }
 
@@ -459,7 +467,7 @@ public class GameView extends Panel {
         oldUpUiCards.removeAll(upUiCards);
         available.addAll(0, oldUpUiCards);
 
-        if (isLocalPlayer && hand.isWaitingForInput()) {
+        if (isLocalPlayer && hand.isWaitingForInput() && !game.isFinished()) {
             boolean handActive = !player.getHand().isEmpty();
             boolean upcardsActive = game.isRearranging() || (player.getHand().isEmpty() && !player.getUpcards().isEmpty());
 
@@ -468,6 +476,10 @@ public class GameView extends Panel {
             }
             if (upcardsActive) {
                 upUiCards.forEach(c -> c.setPlayable(game.isPlayable(c.getCard().getRank(), top)));
+            }
+            if (!handActive && !upcardsActive) {
+                // we do not know what these cards are, so any of them can be tried
+                downUiCards.forEach(c -> c.setPlayable(true));
             }
         }
 
@@ -561,6 +573,11 @@ public class GameView extends Panel {
         }
     }
 
+    private boolean isMyTurn() {
+        Player currentPlayer = game.getCurrentPlayer();
+        return currentPlayer != null && currentPlayer.getName().equals(myUsername) && game.isPlaying();
+    }
+
     @Override
     public void processMouseEvent(int type, int x, int y, KeyEvent buttons) {
 
@@ -568,8 +585,7 @@ public class GameView extends Panel {
             for (int i = tableUICards.size() - 1; i >= 0; i--) {
                 UICard uiCard = tableUICards.get(i);
                 // if user clicks on waste pile during our turn, this mean we should pick up the waste pile
-                Player currentPlayer = game.getCurrentPlayer();
-                if (uiCard.contains(x, y) && currentPlayer != null && currentPlayer.getName().equals(myUsername) && game.isPlaying()) {
+                if (uiCard.contains(x, y) && isMyTurn()) {
                     if (uiCard.getLocation() == CardLocation.WASTE) {
                         clearSelectedCards();
                         gameCommandListener.pickUpWaste();
