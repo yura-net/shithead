@@ -45,6 +45,7 @@ public class GameView extends Panel {
     private final AtomicReference<Runnable> lastPlayed = new AtomicReference<>();
 
     private final int padding = XULLoader.adjustSizeToDensity(2);
+    private final int deckWasteGap = padding * 3;
     private static final Font bigFont = new Font(javax.microedition.lcdui.Font.FACE_PROPORTIONAL, javax.microedition.lcdui.Font.STYLE_PLAIN, javax.microedition.lcdui.Font.SIZE_LARGE);
     private static final int LOSER_BANNER_COLOR = 0xFF111111; // near black
     private static final int LOSER_BANNER_FOREGROUND_COLOR = 0xFFFFFFFF; // white, for the border and text
@@ -239,7 +240,7 @@ public class GameView extends Panel {
             burned.forEach(c -> c.setPosition(getWidth(), 0));
         }
 
-        int wasteX = getWidth() / 2 + padding / 2;
+        int wasteX = getWidth() / 2 + deckWasteGap / 2;
         List<UICard> oldPile = tableUICards.stream().filter(c -> c.getLocation() == CardLocation.WASTE && c.getX() == wasteX).collect(Collectors.toList());
         // if a player has more cards then the waste pile was picked up, otherwise any cards missing from it were burned
         boolean pickedUp = playerHands.values().stream().anyMatch(h -> h.player.getNoCards() > h.getUiCards().size());
@@ -331,14 +332,14 @@ public class GameView extends Panel {
             // create deck cards
             while (deckUICards.size() < deckCardsToShow) {
                 UICard newlyVisibleDeckCard = new UICard(null, CardLocation.DECK, false,
-                        centerX - CardImageManager.cardWidth - padding / 2, yStartDeck);
+                        centerX - CardImageManager.cardWidth - deckWasteGap / 2, yStartDeck);
                 deckUICards.add(newlyVisibleDeckCard);
                 tableUICards.add(newlyVisibleDeckCard);
             }
 
             for (int i = 0; i < deckCardsToShow; i++) {
                 UICard deckCard = deckUICards.get(i);
-                deckCard.setPosition(centerX - CardImageManager.cardWidth - padding / 2, yStartDeck + i * padding);
+                deckCard.setPosition(centerX - CardImageManager.cardWidth - deckWasteGap / 2, yStartDeck + i * padding);
             }
         }
 

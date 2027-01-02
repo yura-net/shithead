@@ -84,13 +84,13 @@ class GameViewTest {
     private static final int[]    REMOTE_CENTRE_Y = { 269,    114,     114,     269   };
 
     // -------------------------------------------------------------------------
-    // Deck: 3 visible cards stacked at x=115 (=160 - CARD_W - padding/2 = 160-44-1)
+    // Deck: 3 visible cards stacked at x=113 (=160 - CARD_W - deckWasteGap/2 = 160-44-3)
     //
     // lowestY  = ALICE_Y_DOWN - adjustSizeToDensity(20) - padding = 418 - 20 - 2 = 396
     // stackH   = CARD_H + (3-1)*padding = 80 + 4 = 84
     // yStart   = min(lowestY - stackH, CENTER_Y - stackH/2) = min(312, 238) = 238
     // -------------------------------------------------------------------------
-    private static final int   DECK_X  = 115;
+    private static final int   DECK_X  = 113;
     private static final int[] DECK_YS = { 238, 240, 242 };  // yStart + i*padding
 
     @BeforeAll
@@ -123,11 +123,11 @@ class GameViewTest {
     }
 
     // -------------------------------------------------------------------------
-    // Waste pile: stacked at x=161 (=160 + padding/2), same yStart as the deck (238)
+    // Waste pile: stacked at x=163 (=160 + deckWasteGap/2), same yStart as the deck (238)
     // older cards step by dip(1), the last 3 by padding(2),
     // cards that need their rank visible step by CARD_H/10 (8)
     // -------------------------------------------------------------------------
-    private static final int WASTE_X = 161;
+    private static final int WASTE_X = 163;
 
     /**
      * 5, 3, 4, 8, 8 with no invisible card: only the 8, 8 run on top is spread out
