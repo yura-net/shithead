@@ -243,7 +243,7 @@ public class GameView extends Panel {
             burned.forEach(c -> c.setPosition(getWidth(), 0));
         }
 
-        int wasteX = getWidth() / 2 - deckWasteGap / 2 + deckWasteGap;
+        int wasteX = getWidth() / 2 + deckWasteGap / 2;
         List<UICard> oldPile = tableUICards.stream().filter(c -> c.getLocation() == CardLocation.WASTE && c.getX() == wasteX).collect(Collectors.toList());
         // if a player has more cards then the waste pile was picked up, otherwise any cards missing from it were burned
         boolean pickedUp = playerHands.values().stream().anyMatch(h -> h.player.getNoCards() > h.getUiCards().size());
