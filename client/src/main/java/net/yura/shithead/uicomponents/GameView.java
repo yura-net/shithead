@@ -45,9 +45,6 @@ public class GameView extends Panel {
     private final AtomicReference<Runnable> lastPlayed = new AtomicReference<>();
 
     private final int padding = XULLoader.adjustSizeToDensity(2);
-    /**
-     * the gap between the deck and the waste pile
-     */
     private final int deckWasteGap = padding * 3;
     private static final Font bigFont = new Font(javax.microedition.lcdui.Font.FACE_PROPORTIONAL, javax.microedition.lcdui.Font.STYLE_PLAIN, javax.microedition.lcdui.Font.SIZE_LARGE);
     private static final int LOSER_BANNER_COLOR = 0xFF111111; // near black
