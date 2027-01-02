@@ -48,7 +48,7 @@ public class GameView extends Panel {
     /**
      * the gap between the deck and the waste pile
      */
-    private static final int deckWasteGap = UICard.playableBorderThickness * 3;
+    private final int deckWasteGap = padding * 3;
     private static final Font bigFont = new Font(javax.microedition.lcdui.Font.FACE_PROPORTIONAL, javax.microedition.lcdui.Font.STYLE_PLAIN, javax.microedition.lcdui.Font.SIZE_LARGE);
     private static final int LOSER_BANNER_COLOR = 0xFF111111; // near black
     private static final int LOSER_BANNER_FOREGROUND_COLOR = 0xFFFFFFFF; // white, for the border and text
