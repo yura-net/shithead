@@ -256,10 +256,7 @@ public class GameView extends Panel {
             available.addAll(removedFromWaste);
         }
         else {
-            removedFromWaste.forEach(c -> {
-                c.setLocation(CardLocation.BURNED);
-                c.setPlayable(false);
-            });
+            removedFromWaste.forEach(c -> c.setLocation(CardLocation.BURNED));
         }
         available.forEach(tableUICards::remove);
 
@@ -298,9 +295,6 @@ public class GameView extends Panel {
 
 
 
-        // on our turn we can always click on the deck or waste pile, only the top card of each is highlighted
-        boolean myTurn = isMyTurn();
-
         // Waste Pile
         int dip = XULLoader.adjustSizeToDensity(1);
         List<Card> wastePile = game.getWastePile();
@@ -315,7 +309,6 @@ public class GameView extends Panel {
 
                 UICard wastePileCard = getUICard(available, existingWasteUiCards, card, CardLocation.WASTE, true);
                 wastePileCard.setPosition(wasteX, yStartWaste);
-                wastePileCard.setPlayable(myTurn && i == wastePileSize - 1);
                 if (i >= wastePileSize - cardsToShow) {
                     yStartWaste = yStartWaste + CardImageManager.cardHeight / 10;
                 }
@@ -347,7 +340,8 @@ public class GameView extends Panel {
             for (int i = 0; i < deckCardsToShow; i++) {
                 UICard deckCard = deckUICards.get(i);
                 deckCard.setPosition(centerX - CardImageManager.cardWidth - deckWasteGap / 2, yStartDeck + i * padding);
-                deckCard.setPlayable(myTurn && i == deckCardsToShow - 1);
+                // only highlight the top card, the waste pile can also be clicked on our turn, but highlighting both is too much
+                deckCard.setPlayable(i == deckCardsToShow - 1 && isMyTurn());
             }
         }
 

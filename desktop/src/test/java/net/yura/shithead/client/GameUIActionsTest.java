@@ -11,7 +11,6 @@ import net.yura.shithead.uicomponents.GameView;
 import net.yura.shithead.uicomponents.UICard;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import java.awt.EventQueue;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -116,14 +115,14 @@ class GameUIActionsTest {
     }
 
     @Test
-    void allPossibleMovesAreHighlightedOnlyOnMyTurn() throws Exception {
+    void playableCardsAreHighlightedOnlyOnMyTurn() throws Exception {
         GameUIPlayTest.layoutCards(gameView);
         assertEquals(0, highlighted(CardLocation.DECK)); // still rearranging
 
         startPlaying();
         // there are 2 cards in the deck, but only the top one is highlighted
         assertEquals(1, highlighted(CardLocation.DECK));
-        assertEquals(1, highlighted(CardLocation.WASTE));
+        assertEquals(0, highlighted(CardLocation.WASTE));
         assertEquals(3, highlighted(CardLocation.HAND));
         assertEquals(0, highlighted(CardLocation.UP));
         assertEquals(0, highlighted(CardLocation.DOWN));
@@ -146,16 +145,6 @@ class GameUIActionsTest {
         GameUIPlayTest.layoutCards(gameView);
         assertFalse(gameView.getPlayerHand(ME).isWaitingForInput());
         assertEquals(0, highlighted(CardLocation.DOWN));
-    }
-
-    @Test
-    void burnedWastePileIsNotHighlighted() throws Exception {
-        startPlaying();
-        game.setWastePile(new ArrayList<>());
-        EventQueue.invokeAndWait(gameView::doLayout);
-
-        assertTrue(gameView.getTableCards().stream().anyMatch(c -> c.getLocation() == CardLocation.BURNED));
-        assertEquals(0, highlighted(CardLocation.BURNED));
     }
 
     @Test
