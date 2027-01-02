@@ -232,7 +232,7 @@ public class PlayerHand {
                             }
                         }
                     }
-                    else if (!game.isFinished()) {
+                    else {
                         Player player = game.getCurrentPlayer();
                         if (player.getHand().isEmpty() && player.getUpcards().isEmpty()) {
                             // TODO do we want to be able to pick the index of the downcard we play

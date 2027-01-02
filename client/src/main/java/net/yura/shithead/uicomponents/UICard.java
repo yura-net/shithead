@@ -24,7 +24,7 @@ public class UICard {
      */
     private boolean selected;
     /**
-     * used by the UI to draw a yellow border to indicate this card can be played right now
+     * used by the UI to draw an amber border to indicate this card can be played right now
      */
     private boolean playable;
 

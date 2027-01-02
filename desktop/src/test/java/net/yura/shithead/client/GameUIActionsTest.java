@@ -16,6 +16,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import javax.microedition.lcdui.Image;
 
 import static org.awaitility.Awaitility.await;
@@ -114,6 +115,39 @@ class GameUIActionsTest {
     }
 
     @Test
+    void playableCardsAreHighlightedOnlyOnMyTurn() throws Exception {
+        GameUIPlayTest.layoutCards(gameView);
+        assertEquals(0, highlighted(CardLocation.DECK)); // still rearranging
+
+        startPlaying();
+        // there are 2 cards in the deck, but only the top one is highlighted
+        assertEquals(1, highlighted(CardLocation.DECK));
+        assertEquals(0, highlighted(CardLocation.WASTE));
+        assertEquals(3, highlighted(CardLocation.HAND));
+        assertEquals(0, highlighted(CardLocation.UP));
+        assertEquals(0, highlighted(CardLocation.DOWN));
+
+        game.setCurrentPlayer(1);
+        GameUIPlayTest.layoutCards(gameView);
+        for (CardLocation location : CardLocation.values()) {
+            assertEquals(0, highlighted(location), location.name());
+        }
+    }
+
+    @Test
+    void downCardsAreHighlightedWhenTheyAreTheOnlyCardsLeft() throws Exception {
+        me.getHand().clear();
+        me.getUpcards().clear();
+        startPlaying();
+        assertEquals(3, highlighted(CardLocation.DOWN));
+
+        game.setPlayers(Collections.singletonList(me)); // game over
+        GameUIPlayTest.layoutCards(gameView);
+        assertFalse(gameView.getPlayerHand(ME).isWaitingForInput());
+        assertEquals(0, highlighted(CardLocation.DOWN));
+    }
+
+    @Test
     void sortButtonSortsMyHand() {
         assertTrue(RemoteTest.clickText("Sort"));
         // the hand is already sorted, so this reverses it
@@ -143,6 +177,11 @@ class GameUIActionsTest {
         }
         game.setCurrentPlayer(0);
         GameUIPlayTest.layoutCards(gameView);
+    }
+
+    private long highlighted(CardLocation location) {
+        return Stream.concat(gameView.getTableCards().stream(), gameView.getPlayerHand(ME).getUiCards().stream())
+                .filter(c -> c.getLocation() == location && c.isPlayable()).count();
     }
 
     private UICard myCard(String card) {

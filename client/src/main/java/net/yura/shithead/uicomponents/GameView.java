@@ -340,6 +340,8 @@ public class GameView extends Panel {
             for (int i = 0; i < deckCardsToShow; i++) {
                 UICard deckCard = deckUICards.get(i);
                 deckCard.setPosition(centerX - CardImageManager.cardWidth - deckWasteGap / 2, yStartDeck + i * padding);
+                // only highlight the top card, the waste pile can also be clicked on our turn, but highlighting both is too much
+                deckCard.setPlayable(i == deckCardsToShow - 1 && isMyTurn());
             }
         }
 
@@ -429,7 +431,8 @@ public class GameView extends Panel {
         }
         // this can get updated if the player resigns
         hand.isLocalPlayer = isLocalPlayer;
-        hand.setWaitingForInput(game.isRearranging() ? !game.getPlayersReady().contains(player) : game.getCurrentPlayer() == player);
+        hand.setWaitingForInput(!game.isFinished()
+                && (game.isRearranging() ? !game.getPlayersReady().contains(player) : game.getCurrentPlayer() == player));
 
         Card top = game.getTopCard();
 
@@ -468,6 +471,10 @@ public class GameView extends Panel {
             }
             if (upcardsActive) {
                 upUiCards.forEach(c -> c.setPlayable(game.isPlayable(c.getCard().getRank(), top)));
+            }
+            if (!handActive && !upcardsActive) {
+                // we do not know what these cards are, so any of them can be tried
+                downUiCards.forEach(c -> c.setPlayable(true));
             }
         }
 
@@ -561,6 +568,11 @@ public class GameView extends Panel {
         }
     }
 
+    private boolean isMyTurn() {
+        Player currentPlayer = game.getCurrentPlayer();
+        return currentPlayer != null && currentPlayer.getName().equals(myUsername) && game.isPlaying();
+    }
+
     @Override
     public void processMouseEvent(int type, int x, int y, KeyEvent buttons) {
 
@@ -568,8 +580,7 @@ public class GameView extends Panel {
             for (int i = tableUICards.size() - 1; i >= 0; i--) {
                 UICard uiCard = tableUICards.get(i);
                 // if user clicks on waste pile during our turn, this mean we should pick up the waste pile
-                Player currentPlayer = game.getCurrentPlayer();
-                if (uiCard.contains(x, y) && currentPlayer != null && currentPlayer.getName().equals(myUsername) && game.isPlaying()) {
+                if (uiCard.contains(x, y) && isMyTurn()) {
                     if (uiCard.getLocation() == CardLocation.WASTE) {
                         clearSelectedCards();
                         gameCommandListener.pickUpWaste();
