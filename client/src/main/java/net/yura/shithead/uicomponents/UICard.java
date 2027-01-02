@@ -29,7 +29,8 @@ public class UICard {
     private boolean playable;
 
     private static final Border selectionBorder = new LineBorder(0xFF87CEEB, XULLoader.adjustSizeToDensity(4));
-    private static final Border playableBorder = new LineBorder(0xFFFFBF00, XULLoader.adjustSizeToDensity(2));
+    static final int playableBorderThickness = XULLoader.adjustSizeToDensity(2);
+    private static final Border playableBorder = new LineBorder(0xFFFFBF00, playableBorderThickness);
 
     private static final Font font = new Font(javax.microedition.lcdui.Font.FACE_PROPORTIONAL, javax.microedition.lcdui.Font.STYLE_PLAIN, javax.microedition.lcdui.Font.SIZE_SMALL);
 
